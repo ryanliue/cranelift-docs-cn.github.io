@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用给定值覆写某个内存位置，而不读取或丢弃旧值。"><title>write_unaligned 位于 wasmtime_environ::__core::ptr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">write_unaligned</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">write_<wbr>unaligned</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#safety" title="Safety">Safety</a><ul><li><a href="#on-packed-structs" title="On `packed` structs">On <code>packed</code> structs</a></li></ul></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>ptr</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">ptr</a></div><h1>函数 <span class="fn">write_<wbr>unaligned</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.17.0, const since 1.83.0">1.17.0 (const: 1.83.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/ptr/mod.rs.html#2043">源码</a> </span></div><pre class="rust item-decl"><code>pub const unsafe fn write_unaligned&lt;T&gt;(dst: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*mut T</a>, src: T)</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用给定值覆写某个内存位置，而不读取或丢弃旧值。</p>
+<p>与 <a href="fn.write.html" title="fn wasmtime_environ::__core::ptr::write"><code>write()</code></a> 不同，该指针可以是未对齐的。</p>
+<p><code>write_unaligned</code> 不会丢弃 <code>dst</code> 处的内容。这是安全的，但可能会导致内存分配或资源泄漏，因此应小心避免覆写本应被丢弃的对象。</p>
+<p>此外，它也不会丢弃 <code>src</code>。从语义上讲，<code>src</code> 被移动到了 <code>dst</code> 所指向的位置。</p>
+<p>这适用于初始化未初始化的内存，或覆写先前已通过 <a href="fn.read_unaligned.html" title="fn wasmtime_environ::__core::ptr::read_unaligned"><code>read_unaligned</code></a> 读取过的内存。</p>
+<h2 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h2>
+<p>若违反以下任一条件，则行为未定义：</p>
+<ul>
+<li><code>dst</code> 在写入时必须是 <a href="index.html#safety" title="mod wasmtime_environ::__core::ptr">valid</a> 的。</li>
+</ul>
+<h3 id="on-packed-structs"><a class="doc-anchor" href="#on-packed-structs">§</a>关于 <code>packed</code> 结构体</h3>
+<p>尝试使用诸如 <code>&amp;packed.unaligned as *const FieldType</code> 这样的表达式为 <code>unaligned</code> 结构体字段创建裸指针时，会在将其转换为裸指针之前先创建一个中间的未对齐引用。该引用是临时的且会被立即强制转换，这一点无关紧要，因为编译器始终要求引用是正确对齐的。因此，使用 <code>&amp;packed.unaligned as *const FieldType</code> 会立即在你的程序中引发 <em>未定义行为</em>。</p>
+<p>相反，你必须使用 <code>&amp;raw mut</code> 语法来创建该指针。你可以将这样构造出的指针与本函数配合使用。</p>
+<p>一个展示正确做法及其与 <code>write_unaligned</code> 之间关系的示例如下：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[repr(packed, C)]
+</span><span class="kw">struct </span>Packed {
+    _padding: u8,
+    unaligned: u32,
+}
+
+<span class="kw">let </span><span class="kw-2">mut </span>packed: Packed = <span class="kw">unsafe </span>{ std::mem::zeroed() };
+
+<span class="comment">// Take the address of a 32-bit integer which is not aligned.
+// In contrast to `&amp;packed.unaligned as *mut _`, this has no undefined behavior.
+</span><span class="kw">let </span>unaligned = <span class="kw-2">&amp;</span><span class="kw">raw </span><span class="kw-2">mut </span>packed.unaligned;
+
+<span class="kw">unsafe </span>{ std::ptr::write_unaligned(unaligned, <span class="number">42</span>) };
+
+<span class="macro">assert_eq!</span>({packed.unaligned}, <span class="number">42</span>); <span class="comment">// `{...}` forces copying the field instead of creating a reference.</span></code></pre></div>
+<p>不过，直接使用例如 <code>packed.unaligned</code> 来访问未对齐字段是安全的（正如在上面的 <code>assert_eq!</code> 中所见）。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>将一个 <code>usize</code> 值写入字节缓冲区：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>write_usize(x: <span class="kw-2">&amp;mut </span>[u8], val: usize) {
+    <span class="macro">assert!</span>(x.len() &gt;= size_of::&lt;usize&gt;());
+
+    <span class="kw">let </span>ptr = x.as_mut_ptr() <span class="kw">as </span><span class="kw-2">*mut </span>usize;
+
+    <span class="kw">unsafe </span>{ ptr.write_unaligned(val) }
+}</code></pre></div></div></details></section></div></main></body></html>

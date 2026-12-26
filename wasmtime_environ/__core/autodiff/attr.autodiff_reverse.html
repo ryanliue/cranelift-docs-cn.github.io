@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="此宏使用反向模式自动微分来生成一个新函数。它只能应用于函数。新函数将计算应用了该宏的函数的导数。"><title>autodiff_reverse 位于 wasmtime_environ::__core::autodiff - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc attr"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">autodiff_reverse</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">autodiff_<wbr>reverse</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#usage-examples" title="Usage examples:">Usage examples:</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>autodiff</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">autodiff</a></div><h1>属性宏 <span class="attr">autodiff_<wbr>reverse</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/macros/mod.rs.html#1635">源码</a> </span></div><pre class="rust item-decl"><code>#[autodiff_reverse]</code></pre><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>autodiff</code>)</span></div></span><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>此宏使用反向模式自动微分来生成一个新函数。它只能应用于函数。新函数将计算应用了该宏的函数的导数。</p>
+<p>预期的用法语法为：<code>#[autodiff_reverse(NAME, INPUT_ACTIVITIES, OUTPUT_ACTIVITY)]</code></p>
+<ul>
+<li><code>NAME</code>：表示有效函数名的字符串。</li>
+<li><code>INPUT_ACTIVITIES</code>：为每个输入参数指定一种有效的活跃状态（activity）。</li>
+<li><code>OUTPUT_ACTIVITY</code>：如果函数隐式不返回任何值（或显式返回 <code>-&gt; ()</code>），则不得设置此项。否则，必须将其设为允许的活跃状态之一。</li>
+</ul>
+<p>活跃状态（ACTIVITIES）可以是 <code>Active</code>、<code>Duplicated</code> 或 <code>Const</code>，后续将会提供更多选项。</p>
+<p><code>Active</code> 可用于浮点标量值。若用于输入，一个新的浮点数将被追加到所生成函数的返回元组中。如果函数返回浮点标量，<code>Active</code> 也可用于返回值。在这种情况下，一个浮点标量将被追加到参数列表中，充当种子值（seed）。</p>
+<p><code>Duplicated</code> 可用于引用、裸指针或其他间接输入参数。它会在原始参数之后创建一个类型相同的新影子参数。const 引用或指针参数将接收一个可变引用或指针作为其影子。</p>
+<p>对于非浮点参数，或者当我们不关心计算关于该参数的导数时作为优化手段对基于浮点数的参数，应使用 <code>Const</code>。</p>
+<h4 id="usage-examples"><a class="doc-anchor" href="#usage-examples">§</a>用法示例：</h4>
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(autodiff)]
+</span><span class="kw">use </span>std::autodiff::<span class="kw-2">*</span>;
+<span class="attr">#[autodiff_reverse(rb_rev, Active, Active, Active)]
+</span><span class="kw">fn </span>rosenbrock(x: f64, y: f64) -&gt; f64 {
+    (<span class="number">1.0 </span>- x).powi(<span class="number">2</span>) + <span class="number">100.0 </span>* (y - x.powi(<span class="number">2</span>)).powi(<span class="number">2</span>)
+}
+<span class="attr">#[autodiff_reverse(rb_inp_rev, Active, Active, Duplicated)]
+</span><span class="kw">fn </span>rosenbrock_inp(x: f64, y: f64, out: <span class="kw-2">&amp;mut </span>f64) {
+    <span class="kw-2">*</span>out = (<span class="number">1.0 </span>- x).powi(<span class="number">2</span>) + <span class="number">100.0 </span>* (y - x.powi(<span class="number">2</span>)).powi(<span class="number">2</span>);
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>(output1, dx1, dy1) = rb_rev(<span class="number">1.0</span>, <span class="number">3.0</span>, <span class="number">1.0</span>);
+    <span class="macro">dbg!</span>(output1, dx1, dy1); <span class="comment">// (400.0, -800.0, 400.0)
+    </span><span class="kw">let </span><span class="kw-2">mut </span>output2 = <span class="number">0.0</span>;
+    <span class="kw">let </span><span class="kw-2">mut </span>seed = <span class="number">1.0</span>;
+    <span class="kw">let </span>(dx2, dy2) = rb_inp_rev(<span class="number">1.0</span>, <span class="number">3.0</span>, <span class="kw-2">&amp;mut </span>output2, <span class="kw-2">&amp;mut </span>seed);
+    <span class="comment">// (dx2, dy2, output2, seed) == (-800.0, 400.0, 400.0, 0.0)
+</span>}</code></pre></div>
+<p>我们通常希望追踪一个或多个输入浮点数如何影响一个输出浮点数。该输出可以是标量返回值，也可以是可变引用或指针参数。在后一种情况下，可变输入应标记为 duplicated，且其影子初始化为 <code>0.0</code>。输出的影子应标记为 active 或 duplicated，并初始化为 <code>1.0</code>。调用生成的函数后，输入的影子将包含导数，而输出的影子（“种子”）将被重置为零。如果函数有多个标记为 active 或 duplicated 的输出浮点数，用户可能希望将其中一个设为 <code>1.0</code> 而将其他设为 <code>0.0</code>，以计算偏导数。与前向模式不同，调用生成的函数不会重置输入的影子。如果处于 active/duplicated 的输入浮点数多于输出浮点数，反向模式通常更高效。</p>
+<p>相关信息也可在术语“雅可比-向量积”（JVP）下找到。</p>
+</div></details></section></div></main></body></html>

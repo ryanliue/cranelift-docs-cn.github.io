@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["frame_iterator","get_stack_pointer","visit_frames"],"struct":["ExceptionHandler","ExceptionTable","ExceptionTableBuilder","Frame","FrameCursor","Handler","UnwindHost"],"trait":["Unwind"]};

@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="使智能指针能够与 Trait 对象配合使用的派生宏。"><title>CoercePointee 位于 wasmtime_environ::__core::marker - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc derive"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">CoercePointee</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Coerce<wbr>Pointee</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#what-this-macro-does" title="What this macro does">What this macro does</a><ul><li><a href="#unsizing-coercions-of-the-pointee" title="Unsizing coercions of the pointee">Unsizing coercions of the pointee</a></li><li><a href="#dyn-compatibility-1" title="Dyn compatibility">Dyn compatibility</a></li></ul></li><li><a href="#requirements-for-using-the-macro" title="Requirements for using the macro">Requirements for using the macro</a><ul><li><a href="#multiple-type-parameters" title="Multiple type parameters">Multiple type parameters</a></li></ul></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>marker</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">marker</a></div><h1>派生宏 <span class="derive">Coerce<wbr>Pointee</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/marker.rs.html#1339">源码</a> </span></div><pre class="rust item-decl"><code>#[derive(CoercePointee)]</code></pre><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>derive_coerce_pointee</code>)</span></div></span><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>使智能指针能够与 Trait 对象配合使用的派生宏。</p>
+<h2 id="what-this-macro-does"><a class="doc-anchor" href="#what-this-macro-does">§</a>此宏的作用</h2>
+<p>此宏旨在与用户自定义的指针类型配合使用，使对用户自定义指针的被指对象执行类型强制转换成为可能。这包含两个方面：</p>
+<h3 id="unsizing-coercions-of-the-pointee"><a class="doc-anchor" href="#unsizing-coercions-of-the-pointee">§</a>被指对象的动态大小转换</h3>
+<p>使用此宏后，以下示例即可编译通过：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(derive_coerce_pointee)]
+</span><span class="kw">use </span>std::marker::CoercePointee;
+<span class="kw">use </span>std::ops::Deref;
+
+<span class="attr">#[derive(CoercePointee)]
+#[repr(transparent)]
+</span><span class="kw">struct </span>MySmartPointer&lt;T: <span class="question-mark">?</span>Sized&gt;(Box&lt;T&gt;);
+
+<span class="kw">impl</span>&lt;T: <span class="question-mark">?</span>Sized&gt; Deref <span class="kw">for </span>MySmartPointer&lt;T&gt; {
+    <span class="kw">type </span>Target = T;
+    <span class="kw">fn </span>deref(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span>T {
+        <span class="kw-2">&amp;</span><span class="self">self</span>.<span class="number">0
+    </span>}
+}
+
+<span class="kw">trait </span>MyTrait {}
+
+<span class="kw">impl </span>MyTrait <span class="kw">for </span>i32 {}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>ptr: MySmartPointer&lt;i32&gt; = MySmartPointer(Box::new(<span class="number">4</span>));
+
+    <span class="comment">// This coercion would be an error without the derive.
+    </span><span class="kw">let </span>ptr: MySmartPointer&lt;<span class="kw">dyn </span>MyTrait&gt; = ptr;
+}</code></pre></div>
+<p>如果没有 <code>#[derive(CoercePointee)]</code> 宏，此示例将因以下错误而编译失败：</p>
+<div class="example-wrap"><pre class="language-text"><code>error[E0308]: mismatched types
+  --&gt; src/main.rs:11:44
+   |
+11 |     let ptr: MySmartPointer&lt;dyn MyTrait&gt; = ptr;
+   |              ---------------------------   ^^^ expected `MySmartPointer&lt;dyn MyTrait&gt;`, found `MySmartPointer&lt;i32&gt;`
+   |              |
+   |              expected due to this
+   |
+   = note: expected struct `MySmartPointer&lt;dyn MyTrait&gt;`
+              found struct `MySmartPointer&lt;i32&gt;`
+   = help: `i32` implements `MyTrait` so you could box the found value and coerce it to the trait object `Box&lt;dyn MyTrait&gt;`, you will have to change the expected type as well</code></pre></div><h3 id="dyn-compatibility-1"><a class="doc-anchor" href="#dyn-compatibility-1">§</a>Dyn 兼容性</h3>
+<p>此宏允许你在用户自定义指针类型上进行动态分发。也就是说，以该类型作为接收者的 Trait 是 dyn 兼容的。例如，以下代码可以编译通过：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(arbitrary_self_types, derive_coerce_pointee)]
+</span><span class="kw">use </span>std::marker::CoercePointee;
+<span class="kw">use </span>std::ops::Deref;
+
+<span class="attr">#[derive(CoercePointee)]
+#[repr(transparent)]
+</span><span class="kw">struct </span>MySmartPointer&lt;T: <span class="question-mark">?</span>Sized&gt;(Box&lt;T&gt;);
+
+<span class="kw">impl</span>&lt;T: <span class="question-mark">?</span>Sized&gt; Deref <span class="kw">for </span>MySmartPointer&lt;T&gt; {
+    <span class="kw">type </span>Target = T;
+    <span class="kw">fn </span>deref(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span>T {
+        <span class="kw-2">&amp;</span><span class="self">self</span>.<span class="number">0
+    </span>}
+}
+
+<span class="comment">// You can always define this trait. (as long as you have #![feature(arbitrary_self_types)])
+</span><span class="kw">trait </span>MyTrait {
+    <span class="kw">fn </span>func(<span class="self">self</span>: MySmartPointer&lt;<span class="self">Self</span>&gt;);
+}
+
+<span class="comment">// But using `dyn MyTrait` requires #[derive(CoercePointee)].
+</span><span class="kw">fn </span>call_func(value: MySmartPointer&lt;<span class="kw">dyn </span>MyTrait&gt;) {
+    value.func();
+}</code></pre></div>
+<p>如果从该结构体上移除 <code>#[derive(CoercePointee)]</code> 标注，则上述示例将因以下错误消息而编译失败：</p>
+<div class="example-wrap"><pre class="language-text"><code>error[E0038]: the trait `MyTrait` is not dyn compatible
+  --&gt; src/lib.rs:21:36
+   |
+17 |     fn func(self: MySmartPointer&lt;Self&gt;);
+   |                   -------------------- help: consider changing method `func`&#39;s `self` parameter to be `&amp;self`: `&amp;Self`
+...
+21 | fn call_func(value: MySmartPointer&lt;dyn MyTrait&gt;) {
+   |                                    ^^^^^^^^^^^ `MyTrait` is not dyn compatible
+   |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit &lt;https://doc.rust-lang.org/reference/items/traits.html#object-safety&gt;
+  --&gt; src/lib.rs:17:19
+   |
+16 | trait MyTrait {
+   |       ------- this trait is not dyn compatible...
+17 |     fn func(self: MySmartPointer&lt;Self&gt;);
+   |                   ^^^^^^^^^^^^^^^^^^^^ ...because method `func`&#39;s `self` parameter cannot be dispatched on</code></pre></div><h2 id="requirements-for-using-the-macro"><a class="doc-anchor" href="#requirements-for-using-the-macro">§</a>使用此宏的要求</h2>
+<p>仅在满足以下条件时才能使用此宏：</p>
+<ul>
+<li>该类型是一个 <code>#[repr(transparent)]</code> 结构体。</li>
+<li>其非零大小字段的类型必须是标准库指针类型（引用、裸指针、<code>NonNull</code>、<code>Box</code>、<code>Rc</code>、<code>Arc</code> 等），或者是另一个同样使用了 <code>#[derive(CoercePointee)]</code> 宏的用户自定义类型。</li>
+<li>零大小字段不得提及任何泛型参数，除非该零大小字段的类型为 <a href="struct.PhantomData.html" title="struct wasmtime_environ::__core::marker::PhantomData"><code>PhantomData</code></a>。</li>
+</ul>
+<h3 id="multiple-type-parameters"><a class="doc-anchor" href="#multiple-type-parameters">§</a>多个类型参数</h3>
+<p>如果该类型有多个类型参数，则你必须显式指定将哪一个用于动态分发。例如：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(CoercePointee)]
+#[repr(transparent)]
+</span><span class="kw">struct </span>MySmartPointer&lt;<span class="attr">#[pointee] </span>T: <span class="question-mark">?</span>Sized, U&gt; {
+    ptr: Box&lt;T&gt;,
+    _phantom: PhantomData&lt;U&gt;,
+}</code></pre></div>
+<p>当结构体只有一个类型参数时，允许指定 <code>#[pointee]</code>，但这不是必需的。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p><code>Rc</code> 类型的自定义实现：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(derive_coerce_pointee)]
+</span><span class="kw">use </span>std::marker::CoercePointee;
+<span class="kw">use </span>std::ops::Deref;
+<span class="kw">use </span>std::ptr::NonNull;
+
+<span class="attr">#[derive(CoercePointee)]
+#[repr(transparent)]
+</span><span class="kw">pub struct </span>Rc&lt;T: <span class="question-mark">?</span>Sized&gt; {
+    inner: NonNull&lt;RcInner&lt;T&gt;&gt;,
+}
+
+<span class="kw">struct </span>RcInner&lt;T: <span class="question-mark">?</span>Sized&gt; {
+    refcount: usize,
+    value: T,
+}
+
+<span class="kw">impl</span>&lt;T: <span class="question-mark">?</span>Sized&gt; Deref <span class="kw">for </span>Rc&lt;T&gt; {
+    <span class="kw">type </span>Target = T;
+    <span class="kw">fn </span>deref(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span>T {
+        <span class="kw">let </span>ptr = <span class="self">self</span>.inner.as_ptr();
+        <span class="kw">unsafe </span>{ <span class="kw-2">&amp;</span>(<span class="kw-2">*</span>ptr).value }
+    }
+}
+
+<span class="kw">impl</span>&lt;T&gt; Rc&lt;T&gt; {
+    <span class="kw">pub fn </span>new(value: T) -&gt; <span class="self">Self </span>{
+        <span class="kw">let </span>inner = Box::new(RcInner {
+            refcount: <span class="number">1</span>,
+            value,
+        });
+        <span class="self">Self </span>{
+            inner: Box::into_non_null(inner),
+        }
+    }
+}
+
+<span class="kw">impl</span>&lt;T: <span class="question-mark">?</span>Sized&gt; Clone <span class="kw">for </span>Rc&lt;T&gt; {
+    <span class="kw">fn </span>clone(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="self">Self </span>{
+        <span class="comment">// A real implementation would handle overflow here.
+        </span><span class="kw">unsafe </span>{ (<span class="kw-2">*</span><span class="self">self</span>.inner.as_ptr()).refcount += <span class="number">1 </span>};
+        <span class="self">Self </span>{ inner: <span class="self">self</span>.inner }
+    }
+}
+
+<span class="kw">impl</span>&lt;T: <span class="question-mark">?</span>Sized&gt; Drop <span class="kw">for </span>Rc&lt;T&gt; {
+    <span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
+        <span class="kw">let </span>ptr = <span class="self">self</span>.inner.as_ptr();
+        <span class="kw">unsafe </span>{ (<span class="kw-2">*</span>ptr).refcount -= <span class="number">1 </span>};
+        <span class="kw">if unsafe </span>{ (<span class="kw-2">*</span>ptr).refcount } == <span class="number">0 </span>{
+            drop(<span class="kw">unsafe </span>{ Box::from_raw(ptr) });
+        }
+    }
+}</code></pre></div></div></details></section></div></main></body></html>

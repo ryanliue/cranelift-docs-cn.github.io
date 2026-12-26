@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用于自定义 `strtime` 风格解析与格式化的接口。"><title>Custom 位于 jiff::fmt::strtime - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="jiff" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc trait"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Custom</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../jiff/index.html">jiff</a><span class="version">0.2.46</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Custom</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#motivation" title="Motivation">Motivation</a></li><li><a href="#supported-conversion-specifiers" title="Supported conversion specifiers">Supported conversion specifiers</a></li><li><a href="#unsupported-behavior" title="Unsupported behavior">Unsupported behavior</a></li><li><a href="#example" title="Example">Example</a></li></ul><h3><a href="#provided-methods">提供方法</a></h3><ul class="block"><li><a href="#method.format_12hour_time" title="format_12hour_time">format_12hour_time</a></li><li><a href="#method.format_date" title="format_date">format_date</a></li><li><a href="#method.format_datetime" title="format_datetime">format_datetime</a></li><li><a href="#method.format_time" title="format_time">format_time</a></li></ul><h3><a href="#dyn-compatibility">Dyn 兼容性</a></h3><h3><a href="#implementors">实现者</a></h3></section><div id="rustdoc-modnav"><h2><a href="index.html">In jiff::<wbr>fmt::<wbr>strtime</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">jiff</a>::<wbr><a href="../index.html">fmt</a>::<wbr><a href="index.html">strtime</a></div><h1>Trait <span class="trait">Custom</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/jiff/fmt/strtime/mod.rs.html#664-725">源码</a> </span></div><pre class="rust item-decl"><code>pub trait Custom: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a> {
+    // Provided methods
+    fn <a href="#method.format_datetime" class="fn">format_datetime</a>&lt;W: <a class="trait" href="../trait.Write.html" title="trait jiff::fmt::Write">Write</a>&gt;(
+        &amp;self,
+        config: &amp;<a class="struct" href="struct.Config.html" title="struct jiff::fmt::strtime::Config">Config</a>&lt;Self&gt;,
+        ext: &amp;<a class="struct" href="struct.Extension.html" title="struct jiff::fmt::strtime::Extension">Extension</a>,
+        tm: &amp;<a class="struct" href="struct.BrokenDownTime.html" title="struct jiff::fmt::strtime::BrokenDownTime">BrokenDownTime</a>,
+        wtr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut W</a>,
+    ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt; { ... }
+<span class="item-spacer"></span>    fn <a href="#method.format_date" class="fn">format_date</a>&lt;W: <a class="trait" href="../trait.Write.html" title="trait jiff::fmt::Write">Write</a>&gt;(
+        &amp;self,
+        config: &amp;<a class="struct" href="struct.Config.html" title="struct jiff::fmt::strtime::Config">Config</a>&lt;Self&gt;,
+        _ext: &amp;<a class="struct" href="struct.Extension.html" title="struct jiff::fmt::strtime::Extension">Extension</a>,
+        tm: &amp;<a class="struct" href="struct.BrokenDownTime.html" title="struct jiff::fmt::strtime::BrokenDownTime">BrokenDownTime</a>,
+        wtr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut W</a>,
+    ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt; { ... }
+<span class="item-spacer"></span>    fn <a href="#method.format_time" class="fn">format_time</a>&lt;W: <a class="trait" href="../trait.Write.html" title="trait jiff::fmt::Write">Write</a>&gt;(
+        &amp;self,
+        config: &amp;<a class="struct" href="struct.Config.html" title="struct jiff::fmt::strtime::Config">Config</a>&lt;Self&gt;,
+        _ext: &amp;<a class="struct" href="struct.Extension.html" title="struct jiff::fmt::strtime::Extension">Extension</a>,
+        tm: &amp;<a class="struct" href="struct.BrokenDownTime.html" title="struct jiff::fmt::strtime::BrokenDownTime">BrokenDownTime</a>,
+        wtr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut W</a>,
+    ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt; { ... }
+<span class="item-spacer"></span>    fn <a href="#method.format_12hour_time" class="fn">format_12hour_time</a>&lt;W: <a class="trait" href="../trait.Write.html" title="trait jiff::fmt::Write">Write</a>&gt;(
+        &amp;self,
+        config: &amp;<a class="struct" href="struct.Config.html" title="struct jiff::fmt::strtime::Config">Config</a>&lt;Self&gt;,
+        ext: &amp;<a class="struct" href="struct.Extension.html" title="struct jiff::fmt::strtime::Extension">Extension</a>,
+        tm: &amp;<a class="struct" href="struct.BrokenDownTime.html" title="struct jiff::fmt::strtime::BrokenDownTime">BrokenDownTime</a>,
+        wtr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut W</a>,
+    ) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt; { ... }
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用于自定义 <code>strtime</code> 风格解析和格式化的接口。</p>
+<p>此 Trait 的每个方法都带有一个与 <a href="struct.DefaultCustom.html" title="struct jiff::fmt::strtime::DefaultCustom"><code>DefaultCustom</code></a> 行为相对应的默认实现。未来可能会在此 Trait 上添加更多方法。</p>
+<p>此 Trait 的实现可以附加到 <a href="struct.Config.html" title="struct jiff::fmt::strtime::Config"><code>Config</code></a>，随后再将其传递给 <a href="struct.BrokenDownTime.html#method.format_with_config" title="method jiff::fmt::strtime::BrokenDownTime::format_with_config"><code>BrokenDownTime::format_with_config</code></a> 或 <a href="struct.BrokenDownTime.html#method.to_string_with_config" title="method jiff::fmt::strtime::BrokenDownTime::to_string_with_config"><code>BrokenDownTime::to_string_with_config</code></a>。</p>
+<p>在 Jiff 遵循语义化版本兼容的发布版本中，可能会向此 Trait 添加带有默认实现的新方法。</p>
+<h2 id="motivation"><a class="doc-anchor" href="#motivation">§</a>设计动机</h2>
+<p>尽管 Jiff 的 API 通常与区域设置无关，但此 Trait 旨在提供一个尽力而为的“钩子（hook）”，用于定制 <code>strtime</code> 例程的行为。更具体地说，用于定制 <code>strtime</code> 风格 API 中受区域设置影响的转换说明符。</p>
+<p>一般而言，<code>strtime</code> 风格的 API 并不适合用于本地化——它既过于灵活，又不够具表达力。因此，将本地化与 <code>strtime</code> 风格的 API 混用通常并非明智之举。然而，出于遗留系统兼容性或便利性原因，有时确实需要这样做，这正是 Jiff 提供此钩子的原因。</p>
+<p>如果你确实需要对日期时间进行本地化，但并不要求它与 <code>strtime</code> 风格的 API 集成，那么应通过 <a href="https://docs.rs/jiff-icu"><code>jiff-icu</code></a> 使用 <a href="https://docs.rs/icu"><code>icu</code></a> crate 进行类型转换，然后参照 <code>icu::datetime</code> API 中的示例来格式化日期时间。</p>
+<h2 id="supported-conversion-specifiers"><a class="doc-anchor" href="#supported-conversion-specifiers">§</a>支持的转换说明符</h2>
+<p>目前仅支持对以下说明符进行格式化：</p>
+<ul>
+<li><code>%c</code> - 格式化日期和时间。</li>
+<li><code>%r</code> - 格式化 12 小时制时钟时间。</li>
+<li><code>%X</code> - 格式化时钟时间。</li>
+<li><code>%x</code> - 格式化日期。</li>
+</ul>
+<h2 id="unsupported-behavior"><a class="doc-anchor" href="#unsupported-behavior">§</a>不支持的行为</h2>
+<p>此 Trait 目前完全不支持基于区域设置的解析。</p>
+<p>此 Trait 也不支持 <code>%a</code>/<code>%A</code>（星期几）、<code>%b</code>/<code>%B</code>（月份名称）或 <code>%p</code>/<code>%P</code>（上午或下午）的区域设置相关行为。在现代本地化 API 中支持这些行为存在困难，因为现代 API 并未提供脱离其他内容单独对这些项进行本地化的选项；相反，它们被整体地归并到诸如“以当前区域设置打印日期的长格式”这样的操作中。</p>
+<p>由于此 Trait 的初衷并非提供最佳的日期时间本地化方式，而是为了提供便利并促进与遗留系统的互操作，因此 Jiff 未来有可能支持上述行为。如果你需要上述功能，请<a href="https://github.com/BurntSushi/jiff/issues/new">提交一个新的 issue</a>并附上你的建议。</p>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<p>此示例展示了默认区域设置与 POSIX 区域设置之间的差异：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil, fmt::strtime::{BrokenDownTime, PosixCustom, Config}};
+
+<span class="kw">let </span>dt = civil::date(<span class="number">2025</span>, <span class="number">7</span>, <span class="number">1</span>).at(<span class="number">17</span>, <span class="number">30</span>, <span class="number">0</span>, <span class="number">0</span>);
+<span class="kw">let </span>tm = BrokenDownTime::from(dt);
+<span class="macro">assert_eq!</span>(
+    tm.to_string(<span class="string">"%c"</span>)<span class="question-mark">?</span>,
+    <span class="string">"2025 M07 1, Tue 17:30:00"</span>,
+);
+
+<span class="kw">let </span>config = Config::new().custom(PosixCustom::new());
+<span class="macro">assert_eq!</span>(
+    tm.to_string_with_config(<span class="kw-2">&amp;</span>config, <span class="string">"%c"</span>)<span class="question-mark">?</span>,
+    <span class="string">"Tue Jul  1 17:30:00 2025"</span>,
+);
+</code></pre></div></div></details><h2 id="provided-methods" class="section-header">提供方法<a href="#provided-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="method.format_datetime" class="method"><a class="src rightside" href="../../../src/jiff/fmt/strtime/mod.rs.html#668-680">源码</a><h4 class="code-header">fn <a href="#method.format_datetime" class="fn">format_datetime</a>&lt;W: <a class="trait" href="../trait.Write.html" title="trait jiff::fmt::Write">Write</a>&gt;(
+    &amp;self,
+    config: &amp;<a class="struct" href="struct.Config.html" title="struct jiff::fmt::strtime::Config">Config</a>&lt;Self&gt;,
+    ext: &amp;<a class="struct" href="struct.Extension.html" title="struct jiff::fmt::strtime::Extension">Extension</a>,
+    tm: &amp;<a class="struct" href="struct.BrokenDownTime.html" title="struct jiff::fmt::strtime::BrokenDownTime">BrokenDownTime</a>,
+    wtr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut W</a>,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt;</h4></section></summary><div class="docblock"><p>在使用 <code>%c</code> 标志格式化日期时间时被调用。</p>
+<p>此方法默认采用 <a href="struct.DefaultCustom.html" title="struct jiff::fmt::strtime::DefaultCustom"><code>DefaultCustom</code></a> 的实现。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.format_date" class="method"><a class="src rightside" href="../../../src/jiff/fmt/strtime/mod.rs.html#685-694">源码</a><h4 class="code-header">fn <a href="#method.format_date" class="fn">format_date</a>&lt;W: <a class="trait" href="../trait.Write.html" title="trait jiff::fmt::Write">Write</a>&gt;(
+    &amp;self,
+    config: &amp;<a class="struct" href="struct.Config.html" title="struct jiff::fmt::strtime::Config">Config</a>&lt;Self&gt;,
+    _ext: &amp;<a class="struct" href="struct.Extension.html" title="struct jiff::fmt::strtime::Extension">Extension</a>,
+    tm: &amp;<a class="struct" href="struct.BrokenDownTime.html" title="struct jiff::fmt::strtime::BrokenDownTime">BrokenDownTime</a>,
+    wtr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut W</a>,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt;</h4></section></summary><div class="docblock"><p>在使用 <code>%x</code> 标志格式化日期时间时被调用。</p>
+<p>此方法默认采用 <a href="struct.DefaultCustom.html" title="struct jiff::fmt::strtime::DefaultCustom"><code>DefaultCustom</code></a> 的实现。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.format_time" class="method"><a class="src rightside" href="../../../src/jiff/fmt/strtime/mod.rs.html#699-707">源码</a><h4 class="code-header">fn <a href="#method.format_time" class="fn">format_time</a>&lt;W: <a class="trait" href="../trait.Write.html" title="trait jiff::fmt::Write">Write</a>&gt;(
+    &amp;self,
+    config: &amp;<a class="struct" href="struct.Config.html" title="struct jiff::fmt::strtime::Config">Config</a>&lt;Self&gt;,
+    _ext: &amp;<a class="struct" href="struct.Extension.html" title="struct jiff::fmt::strtime::Extension">Extension</a>,
+    tm: &amp;<a class="struct" href="struct.BrokenDownTime.html" title="struct jiff::fmt::strtime::BrokenDownTime">BrokenDownTime</a>,
+    wtr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut W</a>,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt;</h4></section></summary><div class="docblock"><p>在使用 <code>%X</code> 标志格式化日期时间时被调用。</p>
+<p>此方法默认采用 <a href="struct.DefaultCustom.html" title="struct jiff::fmt::strtime::DefaultCustom"><code>DefaultCustom</code></a> 的实现。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.format_12hour_time" class="method"><a class="src rightside" href="../../../src/jiff/fmt/strtime/mod.rs.html#712-724">源码</a><h4 class="code-header">fn <a href="#method.format_12hour_time" class="fn">format_12hour_time</a>&lt;W: <a class="trait" href="../trait.Write.html" title="trait jiff::fmt::Write">Write</a>&gt;(
+    &amp;self,
+    config: &amp;<a class="struct" href="struct.Config.html" title="struct jiff::fmt::strtime::Config">Config</a>&lt;Self&gt;,
+    ext: &amp;<a class="struct" href="struct.Extension.html" title="struct jiff::fmt::strtime::Extension">Extension</a>,
+    tm: &amp;<a class="struct" href="struct.BrokenDownTime.html" title="struct jiff::fmt::strtime::BrokenDownTime">BrokenDownTime</a>,
+    wtr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut W</a>,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt;</h4></section></summary><div class="docblock"><p>在使用 <code>%r</code> 标志格式化日期时间时被调用。</p>
+<p>此方法默认采用 <a href="struct.DefaultCustom.html" title="struct jiff::fmt::strtime::DefaultCustom"><code>DefaultCustom</code></a> 的实现。</p>
+</div></details></div><h2 id="dyn-compatibility" class="section-header">Dyn 兼容性<a href="#dyn-compatibility" class="anchor">§</a></h2><div class="dyn-compatibility-info"><p>此 Trait <b>不是</b> <a href="https://doc.rust-lang.org/1.101.0/reference/items/traits.html#dyn-compatibility">dyn 兼容的</a>。</p><p><i>在旧版本的 Rust 中，dyn 兼容性被称为“对象安全（object safety）”。</i></p></div><h2 id="implementors" class="section-header">实现者<a href="#implementors" class="anchor">§</a></h2><div id="implementors-list"><div class="negative-marker"></div><section id="impl-Custom-for-DefaultCustom" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/strtime/mod.rs.html#764">源码</a><a href="#impl-Custom-for-DefaultCustom" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="trait.Custom.html" title="trait jiff::fmt::strtime::Custom">Custom</a> for <a class="struct" href="struct.DefaultCustom.html" title="struct jiff::fmt::strtime::DefaultCustom">DefaultCustom</a></h3></section><section id="impl-Custom-for-PosixCustom" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/strtime/mod.rs.html#798-846">源码</a><a href="#impl-Custom-for-PosixCustom" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="trait.Custom.html" title="trait jiff::fmt::strtime::Custom">Custom</a> for <a class="struct" href="struct.PosixCustom.html" title="struct jiff::fmt::strtime::PosixCustom">PosixCustom</a></h3></section></div><script src="../../../trait.impl/jiff/fmt/strtime/trait.Custom.js" async></script></section></div></main></body></html>

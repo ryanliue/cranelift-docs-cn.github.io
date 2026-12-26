@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="平台支持"><title>jiff::_documentation::platform - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="jiff" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module platform</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../jiff/index.html">jiff</a><span class="version">0.2.46</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module platform</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#platform-support" title="Platform support">Platform support</a><ul><li><a href="#vocabulary" title="Vocabulary">Vocabulary</a></li><li><a href="#environment-variables" title="Environment variables">Environment variables</a></li><li><a href="#platforms" title="Platforms">Platforms</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In jiff::<wbr>_<wbr>documentation</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">jiff</a>::<wbr><a href="../index.html">_documentation</a></div><h1>模块 <span>platform</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/jiff/lib.rs.html#809">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><h2 id="platform-support"><a class="doc-anchor" href="#platform-support">§</a>平台支持</h2>
+<p>本文档介绍了 Jiff 的平台支持情况，即描述了该库与其运行环境之间的交互点。本文档中的大部分细节在各个单独的 API 文档中也有记载，但本文档旨在将所有内容集中在一处。</p>
+<p>一般而言，与环境交互需要启用 Jiff 的 <code>std</code> 特性。例如，正是 <code>std</code> 特性允许 Jiff 读取环境变量和文件。</p>
+<p>在开始之前，我们先来了解一些术语。</p>
+<h3 id="vocabulary"><a class="doc-anchor" href="#vocabulary">§</a>术语表</h3>
+<p>本节定义了下文描述平台支持时所用的关键术语。我们还尝试结合具体语境来说明这些概念，通过希望能与你的日常经验产生共鸣的方式，使它们的含义更加具体直观。</p>
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/Civil_time">民用时间（Civil time）</a>：你在时钟上看到的时间，通常也是与你地理邻近的人所看到的时间。也就是说，民用时间是人类在特定地理区域内为沟通时间而达成的协同约定。民用时间也被称为：本地时间、纯时间、朴素时间、时钟时间等。</li>
+<li><a href="https://en.wikipedia.org/wiki/Time_zone">时区（Time zone）</a>：一组用于通过相对于 UTC 的偏移量来确定特定地理区域内民用（或“本地”）时间的规则。在许多情况下，特定时区中的偏移量会在一年中随着进入和退出 <a href="https://en.wikipedia.org/wiki/Daylight_saving_time">daylight saving time</a> 的切换而发生变化。要将民用时间转换为精确且无歧义的时间时刻，时区是必不可少的。</li>
+<li><a href="https://en.wikipedia.org/wiki/Tz_database">IANA 时区数据库</a>：系统上的一个目录，其中存储了一组文件，每个时区对应一个文件，用于编码特定地理区域内 UTC 偏移量发生切换的时间。实际上，每个时区文件都提供了民用（或“本地”）时间与 UTC 之间的映射。每个文件的格式称为 TZif，由 <a href="https://datatracker.ietf.org/doc/html/rfc8536">RFC 8536</a> 规定。该数据库通常位于 <code>/usr/share/zoneinfo</code>，且仅存在于 Unix 系统（包括 macOS）上。其他环境（如 Windows 和 WASM）没有标准的时区数据库副本。（在这些平台上，Jiff 会默认将其嵌入到你的程序中。）</li>
+<li><a href="https://data.iana.org/time-zones/theory.html#naming">IANA 时区标识符</a>：用于标识 IANA 时区数据库中某个时区的简短 ASCII 人类可读字符串。例如我居住地的时区 <code>America/New_York</code>，在我系统中的对应条目位于 <code>/usr/share/zoneinfo/America/New_York</code>。Jiff 的 <code>Zoned</code> 类型使用 IANA 时区标识符，通过 <a href="https://tc39.es/proposal-temporal">Temporal</a> 规定、并借鉴了 <a href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a>、<a href="https://www.rfc-editor.org/rfc/rfc9557.html">RFC 9557</a> 和 <a href="https://www.iso.org/iso-8601-date-and-time-format.html">ISO 8601</a> 的交换格式，实现日期时间的无损往返序列化与反序列化。</li>
+</ul>
+<h3 id="environment-variables"><a class="doc-anchor" href="#environment-variables">§</a>环境变量</h3>
+<p>Jiff 通常只读取两个环境变量。在所有支持环境变量的平台上，都会读取这些变量。例如，在 Windows 上 Jiff 也会遵循 <code>TZ</code>。但请注意，某些环境（如 <code>wasm32-wasip1</code> 或 <code>wasm32-unknown-emscripten</code>）默认处于沙箱之中。沙箱环境通常无法读取在沙箱外部设置的环境变量（或者需要选择启用支持，例如 <a href="https://wasmtime.dev/">wasmtime</a> 的 <code>-S inherit-env</code> 或 <code>--env</code> 标志）。</p>
+<p>Jiff 可能会读取额外的环境变量，以进行特定平台的集成。</p>
+<h4 id="tzdir"><a class="doc-anchor" href="#tzdir">§</a><code>TZDIR</code></h4>
+<p><code>TZDIR</code> 环境变量告诉 Jiff 去哪里寻找 <a href="https://en.wikipedia.org/wiki/Tz_database">IANA 时区数据库</a>。当未设置该变量时，Jiff 会检查几个存放该数据库的标准位置，通常位于 <code>/usr/share/zoneinfo</code>。</p>
+<p>在非标准环境中，或者当你特别希望 Jiff 优先使用非系统副本的数据库时，设置此变量会很有用。（如果你希望 Jiff <em>只</em>使用非系统副本的数据库，则需要使用 <code>TimeZoneDatabase::from_dir</code> 并显式使用返回的句柄。）</p>
+<p>如果在 <code>TZDIR</code> 找不到 IANA 时区数据库，Jiff 仍会尝试在标准位置（例如 <code>/usr/share/zoneinfo</code>）查找数据库。</p>
+<h4 id="tz"><a class="doc-anchor" href="#tz">§</a><code>TZ</code></h4>
+<p><code>TZ</code> 环境变量用于覆盖并设置默认的系统时区。它是 <a href="https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap08.html">specified by POSIX</a>。Jiff 实现了 POSIX 规范（即使在 Windows 等非 POSIX 平台上也是如此），并包含了一些常见扩展。</p>
+<p>当 Jiff 无法检测系统时区（或检测时出现问题），或者在特定情况下系统时区有误时，设置 <code>TZ</code> 会很有帮助。</p>
+<p>概括 POSIX（以及 GNU libc 和 musl 所支持的常见扩展）规范，<code>TZ</code> 环境变量接受以下几类值：</p>
+<ul>
+<li><code>America/New_York</code> 通过 IANA 时区标识符设置时区。</li>
+<li><code>/usr/share/zoneinfo/America/New_York</code> 通过提供 TZif 格式文件的路径来设置时区。</li>
+<li><code>EST5EDT,M3.2.0,M11.1.0</code> 使用 POSIX 夏令时规则设置时区。这里展示的规则是撰写本文时（2024 年）适用于 <code>America/New_York</code> 的规则。这对于在不生成 TZif 数据的情况下指定自定义时区很有用，但在实践中很少使用。</li>
+</ul>
+<p>当未设置 <code>TZ</code> 时，Jiff 会使用启发式方法检测系统配置的时区。如果此自动检测失败，请先查看是否已有 <a href="https://github.com/BurntSushi/jiff/issues?q=label%3Aplatform">适用于你所在平台的现有 issue</a>，如果没有，请 <a href="https://github.com/BurntSushi/jiff/issues/new">提交一个新 issue</a>。在此之前，可考虑通过设置 <code>TZ</code> 作为变通方案。</p>
+<h4 id="android_root-and-android_data"><a class="doc-anchor" href="#android_root-and-android_data">§</a><code>ANDROID_ROOT</code> 和 <code>ANDROID_DATA</code></h4>
+<p>读取这些环境变量是为了帮助确定 Android <a href="https://android.googlesource.com/platform/libcore/+/jb-mr2-release/luni/src/main/java/libcore/util/ZoneInfoDB.java">拼接时区数据库</a> 的位置。如果未定义 <code>ANDROID_ROOT</code>，Jiff 会使用 <code>/system</code> 作为其默认值；如果未定义 <code>ANDROID_DATA</code>，Jiff 会使用 <code>/data/misc</code> 作为其默认值。</p>
+<p>请注意，这些环境变量并非仅在 Android 上被读取，尽管它们可能只有在 Android 环境下才有意义。这是因为 Jiff 对拼接时区数据库的支持是平台无关的。例如，Jiff 允许用户在 <em>任意</em> 平台上通过 <code>TimeZoneDatabase::from_concatenated_path</code> API 从拼接时区数据库文件创建数据库。这样设计是为了提供最大的灵活性，同时也因为没有特别的理由将拼接时区数据库格式限定为 Android 专属。</p>
+<h3 id="platforms"><a class="doc-anchor" href="#platforms">§</a>平台</h3>
+<p>本节列出了 Jiff 明确支持的各个平台。支持可能并非尽善尽美，因此如果有任何功能未按预期工作，请查看 <a href="https://github.com/BurntSushi/jiff/issues?q=label%3Aplatform">现有的平台相关 issue 列表</a>。如果找不到与你遇到的具体问题相匹配的条目，请 <a href="https://github.com/BurntSushi/jiff/issues/new">创建新的 issue</a>。</p>
+<p>对于每个平台，通常需要考虑三个方面：</p>
+<ol>
+<li>是否支持获取当前时间。</li>
+<li>Jiff 如何查找 IANA 时区数据库。</li>
+<li>Jiff 如何查找系统配置的时区。</li>
+</ol>
+<p>我们将在下文中逐一说明各个平台的这些情况。</p>
+<h4 id="unix"><a class="doc-anchor" href="#unix">§</a>Unix</h4><h5 id="current-time"><a class="doc-anchor" href="#current-time">§</a>当前时间</h5>
+<p>在获取当前时间方面，所有 Unix 平台都应受到支持。这一支持来自 Rust 标准库。</p>
+<h5 id="iana-time-zone-database"><a class="doc-anchor" href="#iana-time-zone-database">§</a>IANA 时区数据库</h5>
+<p>绝大多数 Unix 系统（包括 macOS）都将 IANA 时区数据库的一份副本存储在 <code>/usr/share/zoneinfo</code>，Jiff 会自动检测到该目录。如果你的 Unix 系统使用了不同的目录，你可以尝试提交 PR 在 Jiff 正式代码中添加对它的支持，或者直接设置 <code>TZDIR</code> 环境变量。</p>
+<p>并非所有 Unix 环境都保证存在 <code>/usr/share/zoneinfo</code>。例如，精简版 Docker 容器可能没有包含完整的时区数据库副本。Jiff 在此类环境中仍可运行，但所有按 IANA 时区标识符进行的查找都会失败。要解决此问题，你可以在环境中安装 IANA 时区数据库，也可以启用 Jiff 的 <code>tzdb-bundle-always</code> crate 特性。这项编译期设置会让 Jiff 依赖 <code>jiff-tzdb</code>，从而将一份完整的 IANA 时区数据库副本嵌入到编译产物中。</p>
+<p>将 IANA 时区数据库打包进二进制文件应当仅作为万不得已的备选方案。尤其是在 Unix 系统上，强烈建议优先使用系统上的数据库副本，因为数据库通常每年会更新数次。使用系统副本时，Jiff 无需重新编译即可自动获取更新。</p>
+<p>不过，如果确实需要内置打包，这也是一个不错的解决方案。这只是意味着当新的 IANA 时区数据库版本发布并更新 <code>jiff-tzdb</code> 后，需要重新编译 Jiff。</p>
+<h5 id="system-time-zone"><a class="doc-anchor" href="#system-time-zone">§</a>系统时区</h5>
+<p>在大多数 Unix 系统上，系统配置的时区表现为 <code>/etc/localtime</code> 处的一个符号链接。该符号链接通常指向你系统 IANA 时区数据库副本中的某个文件。例如，在我的 Linux 系统上：</p>
+<div class="example-wrap"><pre class="language-text"><code>$ ls -l /etc/localtime
+lrwxrwxrwx 1 root root 36 Jul 15 20:26 /etc/localtime -&gt; /usr/share/zoneinfo/America/New_York</code></pre></div>
+<p>以及我的 macOS 系统上：</p>
+<div class="example-wrap"><pre class="language-text"><code>$ ls -l /etc/localtime
+lrwxr-xr-x  1 root  wheel  42 Jun 20 07:13 /etc/localtime -&gt; /var/db/timezone/zoneinfo/America/New_York</code></pre></div>
+<p>Jiff 会检查符号链接的元数据，从文件路径中提取出 IANA 时区标识符。在上面两个示例中，该标识符为 <code>America/New_York</code>。随后，Jiff 会使用该标识符在系统的 IANA 时区数据库副本中进行查找。</p>
+<p>如果 <code>/etc/localtime</code> 不是符号链接，Jiff 会将其直接作为 TZif 文件读取。此时，Jiff 无法获知对应的 IANA 时区标识符。虽然对得到的 <code>Zoned</code> 值执行算术运算仍然支持夏令时安全，但无法对其进行无损的序列化与反序列化，因为 Jiff 无法在序列化格式中包含 IANA 时区标识符。当此类 <code>Zoned</code> 值被序列化时，会使用该日期时间的偏移量来代替 IANA 时区标识符。</p>
+<p>（注意：并非所有 Unix 系统都遵循这一模式。如果你的系统使用不同方式配置系统时区，请在 <a href="https://github.com/BurntSushi/jiff/issues?q=label%3Aplatform">available
+platform issues</a> 中查看是否有相关 issue。如果没有，请 <a href="https://github.com/BurntSushi/jiff/issues/new">创建新 issue</a>。）</p>
+<h4 id="android"><a class="doc-anchor" href="#android">§</a>Android</h4><h5 id="current-time-1"><a class="doc-anchor" href="#current-time-1">§</a>当前时间</h5>
+<p>在获取当前时间方面，所有 Android 平台都应受到支持。这一支持来自 Rust 标准库。</p>
+<h5 id="iana-time-zone-database-1"><a class="doc-anchor" href="#iana-time-zone-database-1">§</a>IANA 时区数据库</h5>
+<p>与几乎所有其他 Unix 系统不同，Android 拥有自己专门的时区数据库格式。尽管它在定义时区转换本身时仍使用 TZif 格式的数据，但并不采用 <code>zoneinfo</code> 目录格式（即每个时区对应一个文件），而是将所有时区文件 <em>拼接</em> 为单个文件，并辅以一些元数据，从而能够按 IANA 时区标识符快速搜索时区。</p>
+<p>这种格式严格来说没有正式名称，但 Jiff 将其称为 <a href="https://android.googlesource.com/platform/libcore/+/jb-mr2-release/luni/src/main/java/libcore/util/ZoneInfoDB.java">拼接时区数据库</a> 格式。它没有正式规范。Jiff 的实现是通过推断 Android 平台以及 <a href="https://github.com/golang/go/blob/19e923182e590ae6568c2c714f20f32512aeb3e3/src/time/zoneinfo_android.go">Go 标准库</a> 中所实现的格式完成的。在实践中这通常运行良好，尽管显然没有任何保证。鉴于目前似乎没有更好的替代方案，这是一种务实的权衡。此外，其他项目（例如由维护 Android 的同一家公司维护的 Go）也已经采用了类似做法，因此如果 Android 决定对该格式做出破坏性变更，他们很可能需要通过某种方式为其引入版本号，以避免破坏整个生态系统。</p>
+<p>请注意，Jiff 在所有平台上都支持读取这种格式，而不仅限于 Android。例如，Jiff 用户可以在任意平台上使用 <code>TimeZoneDatabase::from_concatenated_path</code> API，从拼接的 <code>tzdata</code> 文件创建 <code>TimeZoneDatabase</code>。</p>
+<p>如果 Jiff 用户不希望依赖 Android“不稳定”的时区数据库格式，那么在禁用 <code>tzdb-concatenated</code> crate 特性后，还有以下几种选择：</p>
+<ul>
+<li>你可以自行负责在环境中安装标准的 <code>zoneinfo</code> 数据库，然后将 <code>TZDIR</code> 环境变量指向该安装目录，Jiff 便会自动使用它。</li>
+<li>启用 <code>tzdb-bundle-always</code> crate 特性。这会将整个时区数据库编译进你的二进制文件中，无需执行其他操作，Jiff 会自动使用内置副本。</li>
+<li>通过 <code>TimeZone::tzif</code> 从 TZif 格式数据手动创建 <code>TimeZone</code> 值。采用这种方式时，在某些情况下你可能需要调整使用 Jiff 的方式。例如，任何 <code>in_tz</code> 方法都需要改为使用对应的 <code>to_zoned</code> 方法。</li>
+<li>使用 <code>jiff::tz::get</code> 或 <code>jiff::tz::include</code> 将特定时区嵌入到你的二进制文件中。这需要启用 Jiff 的 <code>static</code> 特性。</li>
+</ul>
+<h5 id="system-time-zone-1"><a class="doc-anchor" href="#system-time-zone-1">§</a>系统时区</h5>
+<p>在 Android 上，系统时区是通过读取 <code>persist.sys.timezone</code> 系统属性来发现的。</p>
+<p>请注意，Android 开发者除了指出 <a href="https://android.googlesource.com/platform/libcore/+/jb-mr2-release/luni/src/main/java/libcore/util/ZoneInfoDB.java">拼接时区数据库</a> 格式不稳定之外，也不鼓励通过系统属性来发现系统时区。（有关此话题的一些讨论，参见 <a href="https://github.com/chronotope/chrono/pull/1018">chrono#1018</a> 和 <a href="https://github.com/chronotope/chrono/pull/1148">chrono#1148</a>。）至少对 Jiff 而言，目前没有可行的替代方案。显然，官方推荐的 API 是使用他们的 Java 库，但这在 Jiff 内部似乎不可行，因为作为 Jiff 的作者，我并不知道如何轻松地从 Rust 调用 Java 代码。剩下的唯一选择就是使用他们的 <code>libc</code> API——他们确实至少对其进行了改进使其线程安全，但这对 Jiff 来说还不够。对于 Jiff 而言，我们真正需要的是实际的 IANA 时区标识符，而如何从他们的 <code>libc</code> API 中获取这一点尚不明确。此外，Jiff 支持对时区进行复杂得多的操作（例如处理民用时间中的不连续点），而这些操作无法建立在 <code>libc</code> 风格的 API 之上。使用 Android 的 <code>libc</code> API 来处理时间，相比其他所有平台都会是一次巨大的倒退。</p>
+<p>值得注意的是，所有其他主流 Unix 系统都至少提供了某种可靠的方式，既能查询时区数据库，<em>又能</em>发现系统范围的 IANA 时区标识符。至于为什么 Android 无法遵循 Unix 系统的既有惯例，目前尚不清楚。</p>
+<p>如果 Jiff 用户不希望依赖 Android 的 <code>persist.sys.timezone</code> 属性，那么应避免使用 <code>Zoned::now</code> 和 <code>TimeZone::system</code> 之类的 API。相反，他们可以使用 <code>TimeZone::unknown()</code>，它就是在无法发现系统时区时所使用的回退时区。</p>
+<h4 id="windows"><a class="doc-anchor" href="#windows">§</a>Windows</h4><h5 id="current-time-2"><a class="doc-anchor" href="#current-time-2">§</a>当前时间</h5>
+<p>在获取当前时间方面，所有 Windows 平台都应受到支持。这一支持来自 Rust 标准库。</p>
+<h5 id="iana-time-zone-database-2"><a class="doc-anchor" href="#iana-time-zone-database-2">§</a>IANA 时区数据库</h5>
+<p>与 Unix 不同，Windows 没有标准安装的 IANA 时区数据库。正因如此，同时考虑到时区支持对 Jiff 设计的重要性，在 Windows 上 Jiff 会自动将完整的 IANA 时区数据库副本嵌入到你的二进制文件中。</p>
+<p>自动内置打包是通过 Jiff 的 <code>tzdb-bundle-platform</code> crate 特性实现的。这是一个 <em>按目标平台激活的特性</em>。也就是说，它默认处于启用状态，但仅会在枚举的特定平台集合上（Windows 便是其中之一）实际打包数据库。如果你不想在 Windows 上打包数据库，则需要禁用此特性。</p>
+<p>将 IANA 时区数据库打包进二进制文件并非理想做法，因为每当数据库发布新版本后，你都需要等待 <code>jiff-tzdb</code> crate 更新，然后再更新你的依赖版本并重新编译软件，才能获得数据库更新。</p>
+<p>另一种选择是通过 <code>TZDIR</code> 环境变量将 Jiff 指向一份 IANA 时区数据库副本。即使在 Windows 上，Jiff 也会尝试读取所指定的目录作为时区数据库，但你可能需要自行管理该数据库。</p>
+<h5 id="system-time-zone-2"><a class="doc-anchor" href="#system-time-zone-2">§</a>系统时区</h5>
+<p>Jiff 目前使用 Windows C API 中的 <a href="https://learn.microsoft.com/en-us/windows/win32/api/timezoneapi/nf-timezoneapi-getdynamictimezoneinformation"><code>GetDynamicTimeZoneInformation</code></a> 来查询当前时区信息。该函数会返回一个类型为 <a href="https://learn.microsoft.com/en-us/windows/win32/api/timezoneapi/ns-timezoneapi-dynamic_time_zone_information"><code>DYNAMIC_TIME_ZONE_INFORMATION</code></a> 的值。Jiff 使用该类型的 <code>TimeZoneKeyName</code> 成员在 Unicode 的 <a href="https://github.com/unicode-org/cldr/raw/main/common/supplemental/windowsZones.xml">CLDR XML 数据</a> 中查找将 Windows 时区名称映射到 IANA 时区标识符的对应关系。随后，得到的 IANA 时区标识符会作为键，用于在已配置的 IANA 时区数据库中查找对应的时区。</p>
+<h4 id="wasm"><a class="doc-anchor" href="#wasm">§</a>WASM</h4>
+<p>Rust 提供了多种服务于不同用例的 WASM 编译目标。以下是一份可能并不完整的目标列表，以及对它们简要而粗略的说明：</p>
+<ul>
+<li><code>wasm32-unknown-emscripten</code>：受沙箱隔离，并尽可能模拟 Unix 环境。</li>
+<li><code>wasm32-wasi</code> 和 <code>wasm32-wasip1</code>：提供基于能力安全的沙箱环境，通常不在 Web 浏览器中使用。<a href="https://wasmtime.dev/">wasmtime</a> 就是能够运行为这些目标编译的程序的运行时示例。</li>
+<li><code>wasm{32,64}-unknown-unknown</code>：通常用于 Web 部署，通过 <code>wasm-pack</code> 在浏览器中运行。但至关重要的是，它的用途并不局限于此。</li>
+</ul>
+<p>Jiff 支持所有这些目标，但支持的具体方式各不相同。下文各节将逐一讨论每个目标。</p>
+<h5 id="the-js-crate-feature"><a class="doc-anchor" href="#the-js-crate-feature">§</a><code>js</code> crate 特性</h5>
+<p>Jiff 提供了一个默认禁用的 <code>js</code> crate 特性。这是一个 <em>按目标平台激活的特性</em>，用于启用对 <code>js-sys</code> 和 <code>wasm-bindgen</code> crate 的依赖。该特性仅适用于在已知代码将运行于 Web 上下文时，于二进制程序、测试和基准测试中启用。因此，此特性只会针对 <code>wasm{32,64}-unknown-unknown</code> 目标激活该支持，对其他任何目标（包括其他 WASM 目标）均不起作用。</p>
+<p>库 crate 通常绝不应启用 Jiff 的 <code>js</code> 特性，甚至也不应转发该特性。使用你的库的应用程序可以直接依赖 Jiff 并自行启用此特性。</p>
+<h5 id="current-time-3"><a class="doc-anchor" href="#current-time-3">§</a>当前时间</h5>
+<ul>
+<li><code>wasm32-unknown-emscripten</code>：通过 Rust 标准库提供支持。</li>
+<li><code>wasm32-wasi*</code>：通过 Rust 标准库提供支持。</li>
+<li><code>wasm{32,64}-unknown-unknown</code>：在 Jiff 的默认配置下，<code>std::time::SystemTime::now()</code>（从而 <code>Zoned::now()</code>）会发生 panic。启用 Jiff 的 <code>js</code> 特性后，Jiff 将假定处于 Web 上下文，并使用 JavaScript 的 <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/now"><code>Date.now</code></a> API 来确定当前时间。</li>
+</ul>
+<h5 id="iana-time-zone-database-3"><a class="doc-anchor" href="#iana-time-zone-database-3">§</a>IANA 时区数据库</h5>
+<p>没有任何 WASM 目标具有标准安装的 IANA 时区数据库。正因如此，同时考虑到时区支持对 Jiff 设计的重要性，在所有 WASM 目标上 Jiff 都会自动将完整的 IANA 时区数据库副本嵌入到你的二进制文件中。</p>
+<p>自动内置打包是通过 Jiff 的 <code>tzdb-bundle-platform</code> crate 特性实现的。这是一个 <em>按目标平台激活的特性</em>。也就是说，它默认处于启用状态，但仅会在枚举的特定平台集合上（WASM 便是其中之一）实际打包数据库。如果你不想在 WASM 目标上打包数据库，则需要禁用此特性。</p>
+<p>将 IANA 时区数据库打包进二进制文件并非理想做法，因为每当数据库发布新版本后，你都需要等待 <code>jiff-tzdb</code> crate 更新，然后再更新你的依赖版本并重新编译软件，才能获得数据库更新。</p>
+<p>某些 WASM 目标（如 <code>wasm32-wasip1</code>）实际上可以读取宿主机的 IANA 时区数据库（例如在 Unix 上），但这需要放宽其沙箱限制，以便代码能够读取 <code>/usr/share/zoneinfo</code> 之类的系统目录。也就是说，它无法开箱即用。<code>wasm32-unknown-emscripten</code> 目标也是同样的情况。（尽管本文作者未能弄清楚如何放宽 Emscripten 的沙箱限制。）</p>
+<h5 id="system-time-zone-3"><a class="doc-anchor" href="#system-time-zone-3">§</a>系统时区</h5>
+<ul>
+<li><code>wasm32-unknown-emscripten</code>：不支持。</li>
+<li><code>wasm32-wasi*</code>：不支持。但你可以通过 WASM 运行时设置 <code>TZ</code> 环境变量，Jiff 会遵循该设置。例如，使用 <a href="https://wasmtime.dev/">wasmtime</a> 时，即为 <code>--env TZ=America/New_York</code>。</li>
+<li><code>wasm{32,64}-unknown-unknown</code>：在 Jiff 的默认配置下不受支持。启用 Jiff 的 <code>js</code> 特性后，Jiff 将假定处于 Web 上下文，并使用 JavaScript 的 <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/resolvedOptions#timezone"><code>Intl.DateTimeFormat</code></a> API 来确定系统配置的 IANA 时区标识符。随后，该时区标识符会用于在 Jiff 已配置的 IANA 时区数据库中查找对应的时区。</li>
+</ul>
+</div></details></section></div></main></body></html>

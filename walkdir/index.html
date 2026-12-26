@@ -1,0 +1,121 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="高效、跨平台的递归目录遍历。"><title>walkdir - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="walkdir" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate walkdir</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../walkdir/index.html">walkdir</a><span class="version">3.1.0</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#installation" title="Installation">Installation</a></li><li><a href="#when-to-use-walkdir" title="When to use `walkdir`?">When to use <code>walkdir</code>?</a></li><li><a href="#types" title="Types">Types</a></li><li><a href="#examples" title="Examples">Examples</a><ul><li><a href="#example-walk-a-directory-tree-in-depth-first-order" title="Example: walk a directory tree in depth-first order">Example: walk a directory tree in depth-first order</a></li></ul></li><li><a href="#example-follow-symbolic-links" title="Example: follow symbolic links">Example: follow symbolic links</a></li><li><a href="#example-ignoring-errors" title="Example: ignoring errors">Example: ignoring errors</a></li><li><a href="#example-skip-hidden-files-and-directories" title="Example: skip hidden files and directories">Example: skip hidden files and directories</a></li></ul><h3><a href="#modules">Crate 条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>walkdir</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/walkdir/lib.rs.html#1-264">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>高效、跨平台的递归目录遍历。</p>
+<p><a href="struct.WalkDir.html" title="struct walkdir::WalkDir"><code>WalkDir</code></a> 会构建一个迭代器，用于产出拥有所有权的 <a href="struct.DirEntry.html" title="struct walkdir::DirEntry"><code>DirEntry</code></a> 值。它可以跟随符号链接、限制打开的文件描述符数量以及跳过整个目录。<a href="struct.Error.html" title="struct walkdir::Error"><code>Error</code></a> 提供诸如发生 I/O 错误或符号链接循环的路径等上下文信息。</p>
+<p>使用 <a href="cursor/struct.Cursor.html" title="struct walkdir::cursor::Cursor"><code>cursor::Cursor</code></a> 可在遍历期间借用条目并访问父目录句柄。</p>
+<p>此 crate 在处理长路径名和检查时到使用时（TOCTOU）错误方面具有良好的健壮性。</p>
+<h2 id="installation"><a class="doc-anchor" href="#installation">§</a>安装</h2>
+<p>要将 <code>walkdir</code> 添加到你的项目中，请将以下内容添加到你的 <code>Cargo.toml</code> 中：</p>
+<div class="example-wrap"><pre class="language-text"><code>[dependencies]
+walkdir = &quot;3&quot;</code></pre></div>
+<p>或者运行 <code>cargo add walkdir</code>。安装完成后，仅递归遍历目录的基本用法非常简单：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>walkdir::WalkDir;
+
+<span class="kw">for </span>result <span class="kw">in </span>WalkDir::new(<span class="string">"path/to/directory"</span>) {
+    <span class="kw">let </span>entry = result<span class="question-mark">?</span>;
+    <span class="macro">println!</span>(<span class="string">"{}"</span>, entry.path().display());
+}
+</code></pre></div><h2 id="when-to-use-walkdir"><a class="doc-anchor" href="#when-to-use-walkdir">§</a>何时使用 <code>walkdir</code>？</h2>
+<p>仅使用 <a href="https://doc.rust-lang.org/1.101.0/std/fs/fn.read_dir.html" title="fn std::fs::read_dir"><code>std::fs::read_dir</code></a> 来实现你自己的递归目录遍历（甚至无需实际使用递归）也并非难事：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::{io, path::{Path, PathBuf}};
+
+<span class="kw">fn </span>list_files_recursively(dir: <span class="kw-2">&amp;</span>Path) -&gt; io::Result&lt;Vec&lt;PathBuf&gt;&gt; {
+    <span class="kw">let </span><span class="kw-2">mut </span>res = Vec::new();
+    <span class="kw">let </span><span class="kw-2">mut </span>work = <span class="macro">vec!</span>[dir.to_path_buf()];
+    <span class="kw">while let </span><span class="prelude-val">Some</span>(dir) = work.pop() {
+        <span class="kw">for </span>entry <span class="kw">in </span>dir.read_dir()<span class="question-mark">? </span>{
+            <span class="kw">let </span>entry = entry<span class="question-mark">?</span>;
+            <span class="kw">let </span>file_type = entry.file_type()<span class="question-mark">?</span>;
+            <span class="kw">if </span>file_type.is_dir() {
+                work.push(entry.path())
+            } <span class="kw">else if </span>file_type.is_file() {
+                res.push(entry.path())
+            }
+        }
+    }
+    <span class="prelude-val">Ok</span>(res)
+}</code></pre></div>
+<p>上述实现存在几个问题，而 walkdir 解决了这些问题：</p>
+<ul>
+<li>上述代码执行的是<em>广度优先</em>遍历，而 walkdir 始终执行<em>深度优先</em>遍历。广度优先遍历通常会消耗更多内存，因为目录树往往宽度大于深度。</li>
+<li>walkdir 支持更多配置选项以更改遍历行为。例如，上述代码不会跟随符号链接——walkdir 默认也是如此——但要让 walkdir 跟随符号链接，只需通过 <a href="struct.WalkDir.html#method.follow_links" title="method walkdir::WalkDir::follow_links"><code>WalkDir::follow_links</code></a> 进行简单的配置切换即可。调整上述代码来实现这一点并不简单，因为符号链接可能会形成循环。walkdir 会自动为你执行循环检测，并在发生循环时产出错误。</li>
+<li>上述代码在遍历期间面对目录重命名（无论处于任意深度）时并不健壮。walkdir 在 Unix 上使用 <code>openat</code> 等 API，并在 Windows 上使用相应的例程，从而具备健壮性。</li>
+</ul>
+<p>总而言之，如果你不需要 walkdir 提供的健壮性和自定义能力，那么像上面那样的简单方案可能就足够了。但如果你需要远不止于此的功能，或者希望尽可能高效且健壮，那么 walkdir 很可能是更合适的选择。</p>
+<h2 id="types"><a class="doc-anchor" href="#types">§</a>类型</h2>
+<p>使用此 crate 时有一点需要注意：其实现需要重新构建标准库自身 <code>std::fs</code> 实现的大部分内容。特别是，<code>walkdir</code> 提供了其<em>自有</em>的 <a href="struct.OpenOptions.html" title="struct walkdir::OpenOptions"><code>OpenOptions</code></a>、<a href="struct.Metadata.html" title="struct walkdir::Metadata"><code>Metadata</code></a> 和 <a href="struct.FileType.html" title="struct walkdir::FileType"><code>FileType</code></a> 等类型的副本。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>在此 crate 的文档中，我们使用内部辅助例程 <code>setup_tree</code> 和 <code>output_tree</code> 分别用于创建目录结构，以及输出从 <code>WalkDir</code> 迭代器读取的目录结构。</p>
+<h3 id="example-walk-a-directory-tree-in-depth-first-order"><a class="doc-anchor" href="#example-walk-a-directory-tree-in-depth-first-order">§</a>示例：按深度优先顺序遍历目录树</h3>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>walkdir::WalkDir;
+
+<span class="kw">let </span>layout = <span class="string">"\
+project/
+  src/
+    lib.rs
+"</span>;
+<span class="kw">let </span>tree = setup_tree(layout)<span class="question-mark">?</span>;
+<span class="kw">let </span>walk = WalkDir::new(tree.path().join(<span class="string">"project"</span>));
+<span class="macro">assert_eq!</span>(output_tree(walk), layout);</code></pre></div><h2 id="example-follow-symbolic-links"><a class="doc-anchor" href="#example-follow-symbolic-links">§</a>示例：跟随符号链接</h2>
+<p>启用 <a href="struct.WalkDir.html#method.follow_links" title="method walkdir::WalkDir::follow_links"><code>WalkDir::follow_links</code></a> 以遍历符号链接。此处，<code>docs</code> 指向 <code>shared</code>，并且 <code>readme.txt</code> 会在该链接的路径下被访问。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>walkdir::WalkDir;
+
+<span class="kw">let </span>tree = setup_tree(<span class="string">"
+shared/
+  readme.txt
+project/
+  docs -&gt; ../shared/
+"</span>);
+<span class="kw">let </span>tree = tree<span class="question-mark">?</span>;
+
+<span class="kw">let </span>walk = WalkDir::new(tree.path().join(<span class="string">"project"</span>)).follow_links(<span class="bool-val">true</span>);
+<span class="macro">assert_eq!</span>(output_tree(walk), <span class="string">"\
+project/
+  docs/
+    readme.txt
+"</span>);</code></pre></div><h2 id="example-ignoring-errors"><a class="doc-anchor" href="#example-ignoring-errors">§</a>示例：忽略错误</h2>
+<p>使用 <a href="https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#method.filter_map" title="method core::iter::traits::iterator::Iterator::filter_map"><code>Iterator::filter_map</code></a> 忽略错误。跟随 <code>broken</code> 会产出错误，因为其目标不存在。输出内容包含遍历期间成功访问的条目。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>walkdir::WalkDir;
+
+<span class="kw">let </span>tree = setup_tree(<span class="string">"
+project/
+  broken -&gt; ../missing/
+  src/
+    lib.rs
+"</span>);
+<span class="kw">let </span>tree = tree<span class="question-mark">?</span>;
+
+<span class="kw">let </span>project = tree.path().join(<span class="string">"project"</span>);
+<span class="kw">let </span>entries = WalkDir::new(<span class="kw-2">&amp;</span>project)
+    .follow_links(<span class="bool-val">true</span>)
+    .sort_by_file_name()
+    .into_iter()
+    .filter_map(Result::ok);
+<span class="macro">assert_eq!</span>(output_tree(entries.map(<span class="prelude-val">Ok</span>)), <span class="string">"\
+project/
+  src/
+    lib.rs
+"</span>);</code></pre></div><h2 id="example-skip-hidden-files-and-directories"><a class="doc-anchor" href="#example-skip-hidden-files-and-directories">§</a>示例：跳过隐藏文件和目录</h2>
+<p>使用 <a href="struct.IntoIter.html#method.filter_entry" title="method walkdir::IntoIter::filter_entry"><code>IntoIter::filter_entry</code></a> 和 <a href="struct.DirEntry.html#method.is_hidden" title="method walkdir::DirEntry::is_hidden"><code>DirEntry::is_hidden</code></a> 来跳过隐藏文件并对隐藏目录进行剪枝。输出会跳过 <code>.env</code> 和 <code>.cache</code> 子树。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>walkdir::WalkDir;
+
+<span class="kw">let </span>tree = setup_tree(<span class="string">"
+project/
+  .env
+  .cache/
+    index.txt
+  src/
+    lib.rs
+"</span>)<span class="question-mark">?</span>;
+
+<span class="kw">let </span>walk = WalkDir::new(tree.path().join(<span class="string">"project"</span>))
+    .into_iter()
+    .filter_entry(|entry| !entry.is_hidden());
+<span class="macro">assert_eq!</span>(output_tree(walk), <span class="string">"\
+project/
+  src/
+    lib.rs
+"</span>);</code></pre></div></div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="cursor/index.html" title="mod walkdir::cursor">cursor</a></dt><dd>用于递归目录遍历的底层、更高效且更健壮的 API。</dd><dt><a class="mod" href="os/index.html" title="mod walkdir::os">os</a></dt><dd>文件系统类型的平台特定扩展。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.DirEntry.html" title="struct walkdir::DirEntry">DirEntry</a></dt><dd>由 <a href="struct.IntoIter.html" title="struct walkdir::IntoIter"><code>IntoIter</code></a> 产出的拥有所有权的目录条目。</dd><dt><a class="struct" href="struct.Error.html" title="struct walkdir::Error">Error</a></dt><dd>递归遍历目录时产生的错误。</dd><dt><a class="struct" href="struct.FileType.html" title="struct walkdir::FileType">File<wbr>Type</a></dt><dd>表示某种文件类型的结构体，并为每种文件类型提供访问器。</dd><dt><a class="struct" href="struct.FilterEntry.html" title="struct walkdir::FilterEntry">Filter<wbr>Entry</a></dt><dd>产出经谓词接受的条目的迭代器。</dd><dt><a class="struct" href="struct.IntoIter.html" title="struct walkdir::IntoIter">Into<wbr>Iter</a></dt><dd>用于递归深入遍历目录的迭代器。</dd><dt><a class="struct" href="struct.Metadata.html" title="struct walkdir::Metadata">Metadata</a></dt><dd>关于文件的元数据信息。</dd><dt><a class="struct" href="struct.OpenOptions.html" title="struct walkdir::OpenOptions">Open<wbr>Options</a></dt><dd>控制文件或目录打开方式的选项。</dd><dt><a class="struct" href="struct.Permissions.html" title="struct walkdir::Permissions">Permissions</a></dt><dd>文件权限的快照。</dd><dt><a class="struct" href="struct.TryFilterEntry.html" title="struct walkdir::TryFilterEntry">TryFilter<wbr>Entry</a></dt><dd>产出经可失败谓词接受的条目的迭代器。</dd><dt><a class="struct" href="struct.WalkDir.html" title="struct walkdir::WalkDir">WalkDir</a></dt><dd>用于递归遍历目录的迭代器的构建器。</dd></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.metadata.html" title="fn walkdir::metadata">metadata</a></dt><dd>返回 <code>path</code> 的元数据，并跟随符号链接。</dd><dt><a class="fn" href="fn.symlink_metadata.html" title="fn walkdir::symlink_metadata">symlink_<wbr>metadata</a></dt><dd>返回 <code>path</code> 的元数据，不跟随符号链接。</dd></dl></section></div></main></body></html>

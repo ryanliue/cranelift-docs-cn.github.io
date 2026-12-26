@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="将 `count * size_of::&lt;T&gt;()` 个字节从 `src` 复制到 `dst`。源和目标不得重叠。"><title>copy_nonoverlapping 位于 wasmtime_environ::__core::ptr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">copy_nonoverlapping</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">copy_<wbr>nonoverlapping</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#safety" title="Safety">Safety</a></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>ptr</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">ptr</a></div><h1>函数 <span class="fn">copy_<wbr>nonoverlapping</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0, const since 1.83.0">1.6.0 (const: 1.83.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/ptr/mod.rs.html#549">源码</a> </span></div><pre class="rust item-decl"><code>pub const unsafe fn copy_nonoverlapping&lt;T&gt;(
+    src: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*const T</a>,
+    dst: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*mut T</a>,
+    count: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a>,
+)</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>将 <code>count * size_of::&lt;T&gt;()</code> 个字节从 <code>src</code> 复制到 <code>dst</code>。源和目标<em>不得</em>重叠。</p>
+<p>对于可能重叠的内存区域，请改用 <a href="fn.copy.html" title="fn wasmtime_environ::__core::ptr::copy"><code>copy</code></a>。</p>
+<p><code>copy_nonoverlapping</code> 在语义上等价于 C 的 <a href="https://en.cppreference.com/w/c/string/byte/memcpy"><code>memcpy</code></a>，只是源参数和目标参数互换了位置，且 <code>count</code> 计数的是 <code>T</code> 的个数而非字节数。</p>
+<p>此复制是“无类型的”，这意味着数据可能未初始化，或以其他方式违反 <code>T</code> 的要求。数据的初始化状态将被原样保留。</p>
+<h2 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h2>
+<p>若违反以下任一条件，则行为未定义：</p>
+<ul>
+<li>
+<p><code>src</code> 对读取 <code>count * size_of::&lt;T&gt;()</code> 个字节必须是 <a href="index.html#safety" title="mod wasmtime_environ::__core::ptr">valid</a>，或者该数量必须为 0。</p>
+</li>
+<li>
+<p><code>dst</code> 对写入 <code>count * size_of::&lt;T&gt;()</code> 个字节必须是 <a href="index.html#safety" title="mod wasmtime_environ::__core::ptr">valid</a>，或者该数量必须为 0。</p>
+</li>
+<li>
+<p><code>src</code> 和 <code>dst</code> 都必须正确对齐。</p>
+</li>
+<li>
+<p>起始于 <code>src</code> 且大小为 <code>count * size_of::&lt;T&gt;()</code> 字节的内存区域，<em>不得</em>与起始于 <code>dst</code> 且大小相同的内存区域重叠。</p>
+</li>
+</ul>
+<p>与 <a href="fn.read.html" title="fn wasmtime_environ::__core::ptr::read"><code>read</code></a> 类似，<code>copy_nonoverlapping</code> 会创建 <code>T</code> 的按位副本，无论 <code>T</code> 是否实现了 <a href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy"><code>Copy</code></a>。如果 <code>T</code> 未实现 <a href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy"><code>Copy</code></a>，那么<em>同时</em>使用起始于 <code>*src</code> 的区域和起始于 <code>*dst</code> 的区域中的值可能会<a href="fn.read.html#ownership-of-the-returned-value" title="fn wasmtime_environ::__core::ptr::read">violate memory safety</a>。</p>
+<p>请注意，即使实际复制的大小（<code>count * size_of::&lt;T&gt;()</code>）为 <code>0</code>，指针也必须正确对齐。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>手动实现 <a href="../../std/vec/struct.Vec.html#method.append"><code>Vec::append</code></a>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::ptr;
+
+<span class="doccomment">/// Moves all the elements of `src` into `dst`, leaving `src` empty.
+</span><span class="kw">fn </span>append&lt;T&gt;(dst: <span class="kw-2">&amp;mut </span>Vec&lt;T&gt;, src: <span class="kw-2">&amp;mut </span>Vec&lt;T&gt;) {
+    <span class="kw">let </span>src_len = src.len();
+    <span class="kw">let </span>dst_len = dst.len();
+
+    <span class="comment">// Ensure that `dst` has enough capacity to hold all of `src`.
+    </span>dst.reserve(src_len);
+
+    <span class="kw">unsafe </span>{
+        <span class="comment">// The call to add is always safe because `Vec` will never
+        // allocate more than `isize::MAX` bytes.
+        </span><span class="kw">let </span>dst_ptr = dst.as_mut_ptr().add(dst_len);
+        <span class="kw">let </span>src_ptr = src.as_ptr();
+
+        <span class="comment">// Truncate `src` without dropping its contents. We do this first,
+        // to avoid problems in case something further down panics.
+        </span>src.set_len(<span class="number">0</span>);
+
+        <span class="comment">// The two regions cannot overlap because mutable references do
+        // not alias, and two different vectors cannot own the same
+        // memory.
+        </span>ptr::copy_nonoverlapping(src_ptr, dst_ptr, src_len);
+
+        <span class="comment">// Notify `dst` that it now holds the contents of `src`.
+        </span>dst.set_len(dst_len + src_len);
+    }
+}
+
+<span class="kw">let </span><span class="kw-2">mut </span>a = <span class="macro">vec!</span>[<span class="string">'r'</span>];
+<span class="kw">let </span><span class="kw-2">mut </span>b = <span class="macro">vec!</span>[<span class="string">'u'</span>, <span class="string">'s'</span>, <span class="string">'t'</span>];
+
+append(<span class="kw-2">&amp;mut </span>a, <span class="kw-2">&amp;mut </span>b);
+
+<span class="macro">assert_eq!</span>(a, <span class="kw-2">&amp;</span>[<span class="string">'r'</span>, <span class="string">'u'</span>, <span class="string">'s'</span>, <span class="string">'t'</span>]);
+<span class="macro">assert!</span>(b.is_empty());</code></pre></div></div></details></section></div></main></body></html>

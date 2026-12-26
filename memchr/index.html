@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="此库为字符串搜索原语提供了经过深度优化的例程。"><title>memchr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="memchr" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate memchr</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../memchr/index.html">memchr</a><span class="version">2.7.6</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#overview" title="Overview">Overview</a></li><li><a href="#example-using-memchr" title="Example: using `memchr`">Example: using <code>memchr</code></a></li><li><a href="#example-matching-one-of-three-possible-bytes" title="Example: matching one of three possible bytes">Example: matching one of three possible bytes</a></li><li><a href="#example-iterating-over-substring-matches" title="Example: iterating over substring matches">Example: iterating over substring matches</a></li><li><a href="#example-repeating-a-search-for-the-same-needle" title="Example: repeating a search for the same needle">Example: repeating a search for the same needle</a></li><li><a href="#why-use-this-crate" title="Why use this crate?">Why use this crate?</a></li><li><a href="#crate-features" title="Crate features">Crate features</a></li></ul><h3><a href="#modules">Crate 条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>memchr</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/memchr/lib.rs.html#1-221">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>此库为字符串搜索原语提供了经过深度优化的例程。</p>
+<h2 id="overview"><a class="doc-anchor" href="#overview">§</a>概述</h2>
+<p>本节将对此 crate 提供的功能进行简要的高层概述。</p>
+<ul>
+<li>顶层模块提供了用于在正向或反向搜索 1 个、2 个或 3 个字节的例程。当搜索多个字节时，只要某个位置上的字节与其中任意一个字节匹配，该位置即视为匹配。</li>
+<li><a href="memmem/index.html" title="mod memchr::memmem"><code>memmem</code></a> 子模块提供了正向和反向的子串搜索例程。</li>
+</ul>
+<p>在所有这些情况下，例程都直接基于 <code>&amp;[u8]</code> 操作，而不考虑编码方式。这正是在搜索 UTF-8 或任意字节时所需要的。</p>
+<h2 id="example-using-memchr"><a class="doc-anchor" href="#example-using-memchr">§</a>示例：使用 <code>memchr</code></h2>
+<p>此示例展示了如何使用 <code>memchr</code> 在目标字节串中查找 <code>z</code> 的首次出现位置：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>memchr::memchr;
+
+<span class="kw">let </span>haystack = <span class="string">b"foo bar baz quuz"</span>;
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(<span class="number">10</span>), memchr(<span class="string">b'z'</span>, haystack));</code></pre></div><h2 id="example-matching-one-of-three-possible-bytes"><a class="doc-anchor" href="#example-matching-one-of-three-possible-bytes">§</a>示例：匹配三个可能字节中的任意一个</h2>
+<p>此示例展示了如何使用 <code>memrchr3</code> 从目标字节串的末尾开始，查找 <code>a</code>、<code>b</code> 或 <code>c</code> 的出现位置。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>memchr::memchr3_iter;
+
+<span class="kw">let </span>haystack = <span class="string">b"xyzaxyzbxyzc"</span>;
+
+<span class="kw">let </span><span class="kw-2">mut </span>it = memchr3_iter(<span class="string">b'a'</span>, <span class="string">b'b'</span>, <span class="string">b'c'</span>, haystack).rev();
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(<span class="number">11</span>), it.next());
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(<span class="number">7</span>), it.next());
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(<span class="number">3</span>), it.next());
+<span class="macro">assert_eq!</span>(<span class="prelude-val">None</span>, it.next());</code></pre></div><h2 id="example-iterating-over-substring-matches"><a class="doc-anchor" href="#example-iterating-over-substring-matches">§</a>示例：遍历子串匹配项</h2>
+<p>此示例展示了如何使用 <a href="memmem/index.html" title="mod memchr::memmem"><code>memmem</code></a> 子模块在目标字节串中查找子串的出现位置。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>memchr::memmem;
+
+<span class="kw">let </span>haystack = <span class="string">b"foo bar foo baz foo"</span>;
+
+<span class="kw">let </span><span class="kw-2">mut </span>it = memmem::find_iter(haystack, <span class="string">"foo"</span>);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(<span class="number">0</span>), it.next());
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(<span class="number">8</span>), it.next());
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(<span class="number">16</span>), it.next());
+<span class="macro">assert_eq!</span>(<span class="prelude-val">None</span>, it.next());</code></pre></div><h2 id="example-repeating-a-search-for-the-same-needle"><a class="doc-anchor" href="#example-repeating-a-search-for-the-same-needle">§</a>示例：对相同目标串重复执行搜索</h2>
+<p>在某些工作负载中，构造子串搜索器的开销可能明显到足以被测量出来。当需要使用相同目标串搜索多个目标字节串时，可以只构造一次，从而避免在后续搜索中重复构造。这可以通过 <a href="memmem/struct.Finder.html" title="struct memchr::memmem::Finder"><code>memmem::Finder</code></a> 来实现：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>memchr::memmem;
+
+<span class="kw">let </span>finder = memmem::Finder::new(<span class="string">"foo"</span>);
+
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(<span class="number">4</span>), finder.find(<span class="string">b"baz foo quux"</span>));
+<span class="macro">assert_eq!</span>(<span class="prelude-val">None</span>, finder.find(<span class="string">b"quux baz bar"</span>));</code></pre></div><h2 id="why-use-this-crate"><a class="doc-anchor" href="#why-use-this-crate">§</a>为什么使用此 crate？</h2>
+<p>乍看之下，此 crate 提供的 API 可能显得有些奇怪。为什么专门提供像 <code>memchr</code> 这样的例程，去完成一行代码就能清晰简单地实现的功能呢：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>memchr(needle: u8, haystack: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Option</span>&lt;usize&gt; {
+    haystack.iter().position(|<span class="kw-2">&amp;</span>b| b == needle)
+}</code></pre></div>
+<p>同样地，既然 Rust 核心库已经提供了子串搜索例程，为什么此 crate 还要提供它们呢？</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>search(haystack: <span class="kw-2">&amp;</span>str, needle: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;usize&gt; {
+    haystack.find(needle)
+}</code></pre></div>
+<p>两者存在的首要原因都是性能。至少从高层视角来看，衡量性能主要有两个维度：</p>
+<ul>
+<li><strong>吞吐量</strong>：对此可以这样理解：“给定一个非常大的目标字节串以及一个从未出现在该目标字节串中的字节，完整扫描一遍并确认它确实不存在需要多长时间？”</li>
+<li><strong>延迟</strong>：对此可以这样理解：“给定一个极小的目标字节串——仅有几个字节——判断某个字节是否在其中需要多长时间？”</li>
+</ul>
+<p>此 crate 中的 <code>memchr</code> 例程在延迟上比上面给出的方案<em>略差</em>，但它的吞吐量可以轻松快出一个数量级以上。这是一种很好的通用权衡：你几乎不会吃亏，却往往能获得显著收益。</p>
+<p><strong>注意：</strong> 名称 <code>memchr</code> 源自 <code>libc</code> 中的同名例程。使用此库的一个关键优势在于，其性能不会受限于你所使用的 <code>libc</code> 中该例程的实现质量——后者在不同平台之间可能差异巨大。</p>
+<p>那么子串搜索呢？这个问题要稍微复杂一些。它存在的首要原因确实仍然是性能，但另一个实用原因在于，Rust 核心库实际上并未公开针对任意字节的子串搜索例程。现有的唯一子串搜索例程只能作用于有效的 UTF-8。</p>
+<p>那么，如果你拥有有效的 UTF-8，是否还有理由优先使用它而不是标准库的子串搜索例程？答案是肯定的。该例程在几乎所有指标上都更快，包括延迟。那么随之而来的自然疑问便是：为什么连仅针对 UTF-8 搜索的实现都没有放入标准库中？原因在于，在标准库中使用 SIMD 的实现细节尚未完全敲定。</p>
+<p><strong>注意：</strong> 目前，只有 <code>x86_64</code>、<code>wasm32</code> 和 <code>aarch64</code> 目标具有 <code>memchr</code>（及相关函数）和 <code>memmem</code> 的向量加速实现。</p>
+<h2 id="crate-features"><a class="doc-anchor" href="#crate-features">§</a>Crate 特性</h2>
+<ul>
+<li><strong>std</strong> - 启用时（默认启用），将允许使用特定于标准库的功能。目前，从标准库中用到的唯一功能是运行时 SIMD CPU 特性检测。例如，若要在 <code>x86_64</code> 目标上无需在编译时启用 <code>avx2</code> 特性即可获得 AVX2 加速例程，就必须启用此特性。当未启用 <code>std</code> 时，此 crate 在 <code>x86_64</code> 上仍会尝试使用 SSE2 加速例程；在编译时启用了 <code>avx2</code> 特性的情况下，它同样会使用 AVX2 加速例程。通常情况下，只要条件允许就应启用此特性。</li>
+<li><strong>alloc</strong> - 启用时（默认启用），此 crate 中需要某种内存分配的 API 将变为可用。例如 <a href="memmem/struct.Finder.html#method.into_owned" title="method memchr::memmem::Finder::into_owned"><code>memmem::Finder::into_owned</code></a> API 以及 <a href="arch/all/shiftor/index.html" title="mod memchr::arch::all::shiftor"><code>arch::all::shiftor</code></a> 子串搜索实现。除此之外，此 crate 从一开始就被设计为可在仅依赖 core 的环境中使用，因此 <code>alloc</code> 特性目前带来的额外能力并不多。值得注意的是，禁用 <code>std</code> 但启用 <code>alloc</code> <strong>不会</strong>导致在 <code>x86_64</code> 目标上使用 AVX2，除非在编译时启用了 <code>avx2</code> 特性。（在启用 <code>std</code> 的情况下，即使编译时未启用 <code>avx2</code> 特性，也可以通过运行时 CPU 特性检测来使用 AVX2。）</li>
+<li><strong>logging</strong> - 启用时（默认禁用），将使用 <code>log</code> crate 输出有关具体使用了何种 <code>memchr</code> 和 <code>memmem</code> 算法的日志消息。也就是说，<code>memchr</code> 和 <code>memmem</code> 都会根据目标架构和 CPU 提供多种不同的实现选择，而日志消息可以帮助显示当前实际使用的是哪些具体实现。通常，这对调试性能问题很有帮助。</li>
+<li><strong>libc</strong> - <strong>已弃用</strong>。此前，启用此特性会使用链接到程序中的 <code>libc</code> 所提供的目标 <code>memchr</code> 函数。此特性现在为空操作，因为此 crate 对 <code>memchr</code> 的实现在多个平台上都已足够快，不再需要 <code>libc</code>。（此特性在某种程度上是该 crate 早期历史的遗留产物。最初，此 crate 实际上只是对 <code>libc</code> 中 <code>memchr</code> 函数的一层安全封装。）</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="arch/index.html" title="mod memchr::arch">arch</a></dt><dd>包含底层架构相关例程的模块。</dd><dt><a class="mod" href="memmem/index.html" title="mod memchr::memmem">memmem</a></dt><dd>此模块提供正向和反向的子串搜索例程。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Memchr.html" title="struct memchr::Memchr">Memchr</a></dt><dd>遍历目标字节串中单个字节所有出现位置的迭代器。</dd><dt><a class="struct" href="struct.Memchr2.html" title="struct memchr::Memchr2">Memchr2</a></dt><dd>遍历目标字节串中两个可能字节所有出现位置的迭代器。</dd><dt><a class="struct" href="struct.Memchr3.html" title="struct memchr::Memchr3">Memchr3</a></dt><dd>遍历目标字节串中三个可能字节所有出现位置的迭代器。</dd></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.memchr.html" title="fn memchr::memchr">memchr</a></dt><dd>在切片中搜索某个字节的首次出现位置。</dd><dt><a class="fn" href="fn.memchr2.html" title="fn memchr::memchr2">memchr2</a></dt><dd>在目标字节串中搜索两个可能字节中任意一个的首次出现位置。</dd><dt><a class="fn" href="fn.memchr3.html" title="fn memchr::memchr3">memchr3</a></dt><dd>在目标字节串中搜索三个可能字节中任意一个的首次出现位置。</dd><dt><a class="fn" href="fn.memchr2_iter.html" title="fn memchr::memchr2_iter">memchr2_<wbr>iter</a></dt><dd>返回一个迭代器，用于遍历目标字节串中各目标字节的所有出现位置。</dd><dt><a class="fn" href="fn.memchr3_iter.html" title="fn memchr::memchr3_iter">memchr3_<wbr>iter</a></dt><dd>返回一个迭代器，用于遍历目标字节串中各目标字节的所有出现位置。</dd><dt><a class="fn" href="fn.memchr_iter.html" title="fn memchr::memchr_iter">memchr_<wbr>iter</a></dt><dd>返回一个迭代器，用于遍历目标字节串中目标字节的所有出现位置。</dd><dt><a class="fn" href="fn.memrchr.html" title="fn memchr::memrchr">memrchr</a></dt><dd>在切片中搜索某个字节的最后一次出现位置。</dd><dt><a class="fn" href="fn.memrchr2.html" title="fn memchr::memrchr2">memrchr2</a></dt><dd>在目标字节串中搜索两个可能字节中任意一个的最后一次出现位置。</dd><dt><a class="fn" href="fn.memrchr3.html" title="fn memchr::memrchr3">memrchr3</a></dt><dd>在目标字节串中搜索三个可能字节中任意一个的最后一次出现位置。</dd><dt><a class="fn" href="fn.memrchr2_iter.html" title="fn memchr::memrchr2_iter">memrchr2_<wbr>iter</a></dt><dd>返回一个按相反顺序遍历目标字节串中各目标字节所有出现位置的迭代器。</dd><dt><a class="fn" href="fn.memrchr3_iter.html" title="fn memchr::memrchr3_iter">memrchr3_<wbr>iter</a></dt><dd>返回一个按相反顺序遍历目标字节串中各目标字节所有出现位置的迭代器。</dd><dt><a class="fn" href="fn.memrchr_iter.html" title="fn memchr::memrchr_iter">memrchr_<wbr>iter</a></dt><dd>返回一个按相反顺序遍历目标字节串中目标字节所有出现位置的迭代器。</dd></dl></section></div></main></body></html>

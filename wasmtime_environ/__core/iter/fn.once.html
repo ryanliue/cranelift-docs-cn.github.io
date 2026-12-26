@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="创建一个恰好产出一次元素的迭代器。"><title>once 位于 wasmtime_environ::__core::iter - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">once</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">once</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>iter</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">iter</a></div><h1>函数 <span class="fn">once</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0">1.6.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/iter/sources/once.rs.html#56">源码</a> </span></div><pre class="rust item-decl"><code>pub fn once&lt;T&gt;(value: T) -&gt; <a class="struct" href="struct.Once.html" title="struct wasmtime_environ::__core::iter::Once">Once</a>&lt;T&gt; <a href="#" class="tooltip" data-notable-ty="Once&lt;T&gt;">ⓘ</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>创建一个恰好产出一次元素的迭代器。</p>
+<p>这通常用于将单个值适配进其他迭代类型的 <a href="trait.Iterator.html#method.chain" title="method wasmtime_environ::__core::iter::Iterator::chain"><code>chain()</code></a> 中。也许你有一个几乎覆盖所有情况的迭代器，但还需要一个额外的特例；又或者你有一个作用于迭代器的函数，但你只需要处理单个值。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>基本用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::iter;
+
+<span class="comment">// one is the loneliest number
+</span><span class="kw">let </span><span class="kw-2">mut </span>one = iter::once(<span class="number">1</span>);
+
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(<span class="number">1</span>), one.next());
+
+<span class="comment">// just one, that's all we get
+</span><span class="macro">assert_eq!</span>(<span class="prelude-val">None</span>, one.next());</code></pre></div>
+<p>与另一个迭代器串联。假设我们想遍历 <code>.foo</code> 目录中的每个文件，同时还包括一个配置文件 <code>.foorc</code>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::iter;
+<span class="kw">use </span>std::fs;
+<span class="kw">use </span>std::path::PathBuf;
+
+<span class="kw">let </span>dirs = fs::read_dir(<span class="string">".foo"</span>)<span class="question-mark">?</span>;
+
+<span class="comment">// we need to convert from an iterator of DirEntry-s to an iterator of
+// PathBufs, so we use map
+</span><span class="kw">let </span>dirs = dirs.map(|file| file.unwrap().path());
+
+<span class="comment">// now, our iterator just for our config file
+</span><span class="kw">let </span>config = iter::once(PathBuf::from(<span class="string">".foorc"</span>));
+
+<span class="comment">// chain the two iterators together into one big iterator
+</span><span class="kw">let </span>files = dirs.chain(config);
+
+<span class="comment">// this will give us all of the files in .foo as well as .foorc
+</span><span class="kw">for </span>f <span class="kw">in </span>files {
+    <span class="macro">println!</span>(<span class="string">"{f:?}"</span>);
+}</code></pre></div></div></details><script type="text/json" id="notable-traits-data">{"Once<T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"struct.Once.html\" title=\"struct wasmtime_environ::__core::iter::Once\">Once</a>&lt;T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;T&gt; <a class=\"trait\" href=\"trait.Iterator.html\" title=\"trait wasmtime_environ::__core::iter::Iterator\">Iterator</a> for <a class=\"struct\" href=\"struct.Once.html\" title=\"struct wasmtime_environ::__core::iter::Once\">Once</a>&lt;T&gt;</div><div class=\"where\">    type <a href=\"trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = T;</div></code></pre>"}</script></section></div></main></body></html>

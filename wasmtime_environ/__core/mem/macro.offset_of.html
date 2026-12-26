@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="展开为字段相对于给定类型起始位置的字节偏移量。"><title>offset_of 位于 wasmtime_environ::__core::mem - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">offset_of</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">offset_<wbr>of</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#offsets-of-and-in-dynamically-sized-types" title="Offsets of, and in, dynamically sized types">Offsets of, and in, dynamically sized types</a></li><li><a href="#layout-is-subject-to-change" title="Layout is subject to change">Layout is subject to change</a></li><li><a href="#unstable-features" title="Unstable features">Unstable features</a></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>mem</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">mem</a></div><h1>宏 <span class="macro">offset_<wbr>of</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.77.0">1.77.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/mod.rs.html#1797">源码</a> </span></div><pre class="rust item-decl"><code>pub macro offset_of($Container:ty, $($fields:expr)+ $(,)?) {
+    ...
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>展开为字段相对于给定类型起始位置的字节偏移量。</p>
+<p>该类型可以是 <code>struct</code>、<code>enum</code>、<code>union</code> 或元组。</p>
+<p>该字段可以是嵌套字段（<code>field1.field2</code>），但不能是数组索引。该字段必须对调用点可见。</p>
+<p>偏移量以 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html" title="primitive usize"><code>usize</code></a> 的形式返回。</p>
+<h2 id="offsets-of-and-in-dynamically-sized-types"><a class="doc-anchor" href="#offsets-of-and-in-dynamically-sized-types">§</a>动态大小类型本身的偏移量及其内部字段的偏移量</h2>
+<p>字段的类型必须是 <a href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized"><code>Sized</code></a>，但它可以位于 <a href="https://doc.rust-lang.org/reference/dynamically-sized-types.html">dynamically sized</a> 容器中。如果字段类型是动态大小的，则你不能使用 <code>offset_of!</code>（因为字段的对齐以及由此决定的偏移量也可能在运行时动态变化），而必须改为从指向该容器的实际指针获取偏移量。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[repr(C)]
+</span><span class="kw">pub struct </span>Struct&lt;T: <span class="question-mark">?</span>Sized&gt; {
+    a: u8,
+    b: T,
+}
+
+<span class="attr">#[derive(Debug)]
+#[repr(C, align(<span class="number">4</span>))]
+</span><span class="kw">struct </span>Align4(u32);
+
+<span class="macro">assert_eq!</span>(<span class="macro">mem::offset_of!</span>(Struct&lt;<span class="kw">dyn </span>Debug&gt;, a), <span class="number">0</span>); <span class="comment">// OK — Sized field
+</span><span class="macro">assert_eq!</span>(<span class="macro">mem::offset_of!</span>(Struct&lt;Align4&gt;, b), <span class="number">4</span>); <span class="comment">// OK — not DST
+
+// assert_eq!(mem::offset_of!(Struct&lt;dyn Debug&gt;, b), 1);
+// ^^^ error[E0277]: ... cannot be known at compilation time
+
+// To obtain the offset of a !Sized field, examine a concrete value
+// instead of using offset_of!.
+</span><span class="kw">let </span>value: Struct&lt;Align4&gt; = Struct { a: <span class="number">1</span>, b: Align4(<span class="number">2</span>) };
+<span class="kw">let </span>ref_unsized: <span class="kw-2">&amp;</span>Struct&lt;<span class="kw">dyn </span>Debug&gt; = <span class="kw-2">&amp;</span>value;
+<span class="kw">let </span>offset_of_b = <span class="kw">unsafe </span>{
+    (<span class="kw-2">&amp;</span><span class="kw">raw const </span>ref_unsized.b).byte_offset_from_unsigned(ref_unsized)
+};
+<span class="macro">assert_eq!</span>(offset_of_b, <span class="number">4</span>);</code></pre></div>
+<p>如果你需要获取 <code>!Sized</code> 类型中某个字段的偏移量，那么由于该偏移量可能取决于所存储的特定值（特别是 <code>dyn Trait</code> 值具有动态确定的对齐），你必须从具体的引用或指针中获取偏移量，因此无法在没有引用或指针的情况下使用 <code>offset_of!</code>。</p>
+<h2 id="layout-is-subject-to-change"><a class="doc-anchor" href="#layout-is-subject-to-change">§</a>布局可能发生变化</h2>
+<p>请注意，类型布局通常<a href="https://doc.rust-lang.org/reference/type-layout.html">可能发生变化且依赖于特定平台</a>。如果需要布局稳定性，请考虑使用 <a href="https://doc.rust-lang.org/reference/type-layout.html#representations">显式的 <code>repr</code> 属性</a>。</p>
+<p>Rust 保证给定类型中给定字段的偏移量在程序的整个生命周期内不会改变。然而，同一程序的两次不同编译可能会产生不同的布局。此外，即使在单次程序执行中，对于<em>相似</em>但<em>不相同</em>的类型，Rust 也不提供任何保证，例如：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">struct </span>Wrapper&lt;T, U&gt;(T, U);
+
+<span class="kw">type </span>A = Wrapper&lt;u8, u8&gt;;
+<span class="kw">type </span>B = Wrapper&lt;u8, i8&gt;;
+
+<span class="comment">// Not necessarily identical even though `u8` and `i8` have the same layout!
+// assert_eq!(mem::offset_of!(A, 1), mem::offset_of!(B, 1));
+
+</span><span class="attr">#[repr(transparent)]
+</span><span class="kw">struct </span>U8(u8);
+
+<span class="kw">type </span>C = Wrapper&lt;u8, U8&gt;;
+
+<span class="comment">// Not necessarily identical even though `u8` and `U8` have the same layout!
+// assert_eq!(mem::offset_of!(A, 1), mem::offset_of!(C, 1));
+
+</span><span class="kw">struct </span>Empty&lt;T&gt;(core::marker::PhantomData&lt;T&gt;);
+
+<span class="comment">// Not necessarily identical even though `PhantomData` always has the same layout!
+// assert_eq!(mem::offset_of!(Empty&lt;u8&gt;, 0), mem::offset_of!(Empty&lt;i8&gt;, 0));</span></code></pre></div><h2 id="unstable-features"><a class="doc-anchor" href="#unstable-features">§</a>不稳定特性</h2>
+<p>以下不稳定特性扩展了 <code>offset_of!</code> 的功能：</p>
+<ul>
+<li><a href="https://doc.rust-lang.org/nightly/unstable-book/language-features/offset-of-enum.html"><code>offset_of_enum</code></a> — 允许像遍历字段一样遍历 <code>enum</code> 变体。</li>
+<li><a href="https://doc.rust-lang.org/nightly/unstable-book/language-features/offset-of-slice.html"><code>offset_of_slice</code></a> — 允许获取类型为 <code>[T]</code> 的字段的偏移量。</li>
+</ul>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem;
+<span class="attr">#[repr(C)]
+</span><span class="kw">struct </span>FieldStruct {
+    first: u8,
+    second: u16,
+    third: u8
+}
+
+<span class="macro">assert_eq!</span>(<span class="macro">mem::offset_of!</span>(FieldStruct, first), <span class="number">0</span>);
+<span class="macro">assert_eq!</span>(<span class="macro">mem::offset_of!</span>(FieldStruct, second), <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(<span class="macro">mem::offset_of!</span>(FieldStruct, third), <span class="number">4</span>);
+
+<span class="attr">#[repr(C)]
+</span><span class="kw">struct </span>NestedA {
+    b: NestedB
+}
+
+<span class="attr">#[repr(C)]
+</span><span class="kw">struct </span>NestedB(u8);
+
+<span class="macro">assert_eq!</span>(<span class="macro">mem::offset_of!</span>(NestedA, b.<span class="number">0</span>), <span class="number">0</span>);</code></pre></div></div></details></section></div></main></body></html>

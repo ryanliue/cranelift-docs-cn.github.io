@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["NonMaxU16","NonMaxU32","NonMaxU64","NonMaxU8","NonMaxUsize"]};

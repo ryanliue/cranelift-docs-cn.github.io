@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["GoffComdat","GoffComdatIterator","GoffComdatSectionIterator","GoffFile","GoffRelocationIterator","GoffSection","GoffSectionIterator","GoffSegment","GoffSegmentIterator","GoffSymbol","GoffSymbolIterator","GoffSymbolTable","LengthIterator","LogicalRecord","RelocationIterator"]};

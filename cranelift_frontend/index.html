@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Cranelift IR 构建器库。"><title>cranelift_frontend - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="cranelift_frontend" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate cranelift_frontend</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../cranelift_frontend/index.html">cranelift_<wbr>frontend</a><span class="version">0.140.0-dev</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#mutable-variables-and-cranelift-ir-values" title="Mutable variables and Cranelift IR values">Mutable variables and Cranelift IR values</a></li><li><a href="#example" title="Example">Example</a></li></ul><h3><a href="#structs">Crate 条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#constants" title="Constants">Constants</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>cranelift_<wbr>frontend</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/cranelift_frontend/lib.rs.html#1-206">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>Cranelift IR 构建器库。</p>
+<p>提供了一种直观的方式来创建 Cranelift IR 函数，并填充与你用其他语言编写的源程序相对应的指令。</p>
+<p>要开始使用，请创建一个 <a href="struct.FunctionBuilderContext.html"><code>FunctionBuilderContext</code></a>，并将其作为参数传递给 <a href="struct.FunctionBuilder.html" title="struct cranelift_frontend::FunctionBuilder"><code>FunctionBuilder</code></a>。</p>
+<h2 id="mutable-variables-and-cranelift-ir-values"><a class="doc-anchor" href="#mutable-variables-and-cranelift-ir-values">§</a>可变变量与 Cranelift IR 值</h2>
+<p>此 API 最有趣的特性在于，它提供了一种统一的方式来处理你所有的变量问题。具体而言，<a href="struct.FunctionBuilder.html" title="struct cranelift_frontend::FunctionBuilder"><code>FunctionBuilder</code></a> 结构体具有一个类型 <code>Variable</code>，它应当是你源语言变量的索引。然后，通过调用 <a href="struct.FunctionBuilder.html#method.declare_var" title="method cranelift_frontend::FunctionBuilder::declare_var"><code>declare_var</code></a>、<a href="struct.FunctionBuilder.html#method.def_var" title="method cranelift_frontend::FunctionBuilder::def_var"><code>def_var</code></a> 和 <a href="struct.FunctionBuilder.html#method.use_var" title="method cranelift_frontend::FunctionBuilder::use_var"><code>use_var</code></a> 函数，<a href="struct.FunctionBuilder.html" title="struct cranelift_frontend::FunctionBuilder"><code>FunctionBuilder</code></a> 将为你创建与你的变量相对应的所有 Cranelift IR 值。</p>
+<p>此 API 旨在帮助你将可变变量转换为 <a href="https://en.wikipedia.org/wiki/Static_single_assignment_form"><code>SSA</code></a> 形式。<a href="struct.FunctionBuilder.html#method.use_var" title="method cranelift_frontend::FunctionBuilder::use_var"><code>use_var</code></a> 将返回在程序中某一确切位置与你的可变变量相对应的 Cranelift IR 值。不过，如果你事先知道某个变量只会被定义一次——例如它是在基于表达式的语言中某个中间表达式的结果——那么你可以直接使用指令构建器返回的 Cranelift IR 值来翻译它。对这类不可变变量使用 <a href="struct.FunctionBuilder.html#method.use_var" title="method cranelift_frontend::FunctionBuilder::use_var"><code>use_var</code></a> API 同样可行，但会带来轻微的额外开销（因为 SSA 算法事先并不知道某个变量是否不可变）。</p>
+<p>总之，你应该使用这三个函数来处理所有的可变变量，即便某些变量并不存在于源代码中，而是翻译过程产生的产物。你需要自行维护你的语言中的可变变量与 Cranelift 所使用的 <a href="struct.Variable.html" title="struct cranelift_frontend::Variable"><code>Variable</code></a> 索引之间的映射关系。注意：由于 Cranelift 使用 <a href="struct.Variable.html" title="struct cranelift_frontend::Variable"><code>Variable</code></a> 来索引包含你的可变变量信息的数组，因此当你使用 <code>Variable::new(var_index)</code> 创建新的 <a href="struct.Variable.html" title="struct cranelift_frontend::Variable"><code>Variable</code></a> 时，应确保 <code>var_index</code> 由每遇到一个新的可变变量就加 1 的计数器来提供。</p>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<p>下面是一个我们希望转换为 Cranelift IR 的伪程序：</p>
+<div class="example-wrap"><pre class="language-clif"><code>function(x) {
+x, y, z : i32
+block0:
+   y = 2;
+   z = x + y;
+   jump block1
+block1:
+   z = z + y;
+   brif y, block3, block2
+block2:
+   z = z - x;
+   return y
+block3:
+   y = y - x
+   jump block1
+}</code></pre></div>
+<p>下面介绍如何使用 <a href="struct.FunctionBuilderContext.html" title="struct cranelift_frontend::FunctionBuilderContext"><code>FunctionBuilderContext</code></a> 构建对应的 Cranelift IR 函数：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>cranelift_codegen::ir::types::<span class="kw-2">*</span>;
+<span class="kw">use </span>cranelift_codegen::ir::{AbiParam, UserFuncName, Function, InstBuilder, Signature};
+<span class="kw">use </span>cranelift_codegen::isa::CallConv;
+<span class="kw">use </span>cranelift_codegen::settings;
+<span class="kw">use </span>cranelift_codegen::verifier::verify_function;
+<span class="kw">use </span>cranelift_frontend::{FunctionBuilder, FunctionBuilderContext};
+
+<span class="kw">let </span><span class="kw-2">mut </span>sig = Signature::new(CallConv::SystemV);
+sig.returns.push(AbiParam::new(I32));
+sig.params.push(AbiParam::new(I32));
+<span class="kw">let </span><span class="kw-2">mut </span>fn_builder_ctx = FunctionBuilderContext::new();
+<span class="kw">let </span><span class="kw-2">mut </span>func = Function::with_name_signature(UserFuncName::user(<span class="number">0</span>, <span class="number">0</span>), sig);
+{
+    <span class="kw">let </span><span class="kw-2">mut </span>builder = FunctionBuilder::new(<span class="kw-2">&amp;mut </span>func, <span class="kw-2">&amp;mut </span>fn_builder_ctx);
+
+    <span class="kw">let </span>block0 = builder.create_block();
+    <span class="kw">let </span>block1 = builder.create_block();
+    <span class="kw">let </span>block2 = builder.create_block();
+    <span class="kw">let </span>block3 = builder.create_block();
+    <span class="kw">let </span>x = builder.declare_var(I32);
+    <span class="kw">let </span>y = builder.declare_var(I32);
+    <span class="kw">let </span>z = builder.declare_var(I32);
+    builder.append_block_params_for_function_params(block0);
+
+    builder.switch_to_block(block0);
+    builder.seal_block(block0);
+    {
+        <span class="kw">let </span>tmp = builder.block_params(block0)[<span class="number">0</span>]; <span class="comment">// the first function parameter
+        </span>builder.def_var(x, tmp);
+    }
+    {
+        <span class="kw">let </span>tmp = builder.ins().iconst(I32, <span class="number">2</span>);
+        builder.def_var(y, tmp);
+    }
+    {
+        <span class="kw">let </span>arg1 = builder.use_var(x);
+        <span class="kw">let </span>arg2 = builder.use_var(y);
+        <span class="kw">let </span>tmp = builder.ins().iadd(arg1, arg2);
+        builder.def_var(z, tmp);
+    }
+    builder.ins().jump(block1, <span class="kw-2">&amp;</span>[]);
+
+    builder.switch_to_block(block1);
+    {
+        <span class="kw">let </span>arg1 = builder.use_var(y);
+        <span class="kw">let </span>arg2 = builder.use_var(z);
+        <span class="kw">let </span>tmp = builder.ins().iadd(arg1, arg2);
+        builder.def_var(z, tmp);
+    }
+    {
+        <span class="kw">let </span>arg = builder.use_var(y);
+        builder.ins().brif(arg, block3, <span class="kw-2">&amp;</span>[], block2, <span class="kw-2">&amp;</span>[]);
+    }
+
+    builder.switch_to_block(block2);
+    builder.seal_block(block2);
+    {
+        <span class="kw">let </span>arg1 = builder.use_var(z);
+        <span class="kw">let </span>arg2 = builder.use_var(x);
+        <span class="kw">let </span>tmp = builder.ins().isub(arg1, arg2);
+        builder.def_var(z, tmp);
+    }
+    {
+        <span class="kw">let </span>arg = builder.use_var(y);
+        builder.ins().return_(<span class="kw-2">&amp;</span>[arg]);
+    }
+
+    builder.switch_to_block(block3);
+    builder.seal_block(block3);
+
+    {
+        <span class="kw">let </span>arg1 = builder.use_var(y);
+        <span class="kw">let </span>arg2 = builder.use_var(x);
+        <span class="kw">let </span>tmp = builder.ins().isub(arg1, arg2);
+        builder.def_var(y, tmp);
+    }
+    builder.ins().jump(block1, <span class="kw-2">&amp;</span>[]);
+    builder.seal_block(block1);
+
+    builder.finalize();
+}
+
+<span class="kw">let </span>flags = settings::Flags::new(settings::builder());
+<span class="kw">let </span>res = verify_function(<span class="kw-2">&amp;</span>func, <span class="kw-2">&amp;</span>flags);
+<span class="macro">println!</span>(<span class="string">"{}"</span>, func.display());
+<span class="kw">if let </span><span class="prelude-val">Err</span>(errors) = res {
+    <span class="macro">panic!</span>(<span class="string">"{}"</span>, errors);
+}</code></pre></div></div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.FuncInstBuilder.html" title="struct cranelift_frontend::FuncInstBuilder">Func<wbr>Inst<wbr>Builder</a></dt><dd><a href="../cranelift_codegen/ir/builder/trait.InstBuilder.html" title="trait cranelift_codegen::ir::builder::InstBuilder"><code>InstBuilder</code></a> Trait 的实现，为每条 Cranelift IR 指令提供了一个便捷方法。</dd><dt><a class="struct" href="struct.FunctionBuilder.html" title="struct cranelift_frontend::FunctionBuilder">Function<wbr>Builder</a></dt><dd>用于构建单个 Cranelift IR <a href="../cranelift_codegen/ir/function/struct.Function.html" title="struct cranelift_codegen::ir::function::Function"><code>Function</code></a> 的临时对象。</dd><dt><a class="struct" href="struct.FunctionBuilderContext.html" title="struct cranelift_frontend::FunctionBuilderContext">Function<wbr>Builder<wbr>Context</a></dt><dd>用于将一系列函数翻译为 Cranelift IR 的结构体。</dd><dt><a class="struct" href="struct.Switch.html" title="struct cranelift_frontend::Switch">Switch</a></dt><dd>与 <code>br_table</code> 不同，<code>Switch</code> 的分支情况可以是稀疏的或非从 0 开始的。它们会使用分支、跳转表或两者的组合来生成高效的代码。</dd><dt><a class="struct" href="struct.Variable.html" title="struct cranelift_frontend::Variable">Variable</a></dt><dd>指向变量的不透明引用。</dd></dl><h2 id="constants" class="section-header">常量<a href="#constants" class="anchor">§</a></h2><dl class="item-table"><dt><a class="constant" href="constant.VERSION.html" title="constant cranelift_frontend::VERSION">VERSION</a></dt><dd>此 crate 的版本号。</dd></dl></section></div></main></body></html>

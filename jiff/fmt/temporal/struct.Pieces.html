@@ -1,0 +1,607 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="已解析的 Temporal ISO 8601 日期时间字符串的底层表示。"><title>Pieces 位于 jiff::fmt::temporal - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="jiff" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc struct"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Pieces</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../jiff/index.html">jiff</a><span class="version">0.2.46</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Pieces</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#example-distinguishing-between-z-0000-and--0000" title="Example: distinguishing between `Z`, `+00:00` and `-00:00`">Example: distinguishing between <code>Z</code>, <code>+00:00</code> and <code>-00:00</code></a></li><li><a href="#example-it-is-very-easy-to-misuse-pieces" title="Example: it is very easy to misuse `Pieces`">Example: it is very easy to misuse <code>Pieces</code></a></li><li><a href="#case-study-how-to-parse-2025-01-03t1728-05-into-zoned" title="Case study: how to parse `2025-01-03T17:28-05` into `Zoned`">Case study: how to parse <code>2025-01-03T17:28-05</code> into <code>Zoned</code></a></li><li><a href="#case-study-inferring-the-time-zone-of-rfc-3339-timestamps" title="Case study: inferring the time zone of RFC 3339 timestamps">Case study: inferring the time zone of RFC 3339 timestamps</a></li></ul><h3><a href="#implementations">关联函数</a></h3><ul class="block method"><li><a href="#method.parse" title="parse">parse</a></li></ul><h3><a href="#implementations">方法</a></h3><ul class="block method"><li><a href="#method.date" title="date">date</a></li><li><a href="#method.into_owned" title="into_owned">into_owned</a></li><li><a href="#method.offset" title="offset">offset</a></li><li><a href="#method.time" title="time">time</a></li><li><a href="#method.time_zone_annotation" title="time_zone_annotation">time_zone_annotation</a></li><li><a href="#method.to_numeric_offset" title="to_numeric_offset">to_numeric_offset</a></li><li><a href="#method.to_time_zone" title="to_time_zone">to_time_zone</a></li><li><a href="#method.to_time_zone_with" title="to_time_zone_with">to_time_zone_with</a></li><li><a href="#method.with_date" title="with_date">with_date</a></li><li><a href="#method.with_offset" title="with_offset">with_offset</a></li><li><a href="#method.with_time" title="with_time">with_time</a></li><li><a href="#method.with_time_zone_annotation" title="with_time_zone_annotation">with_time_zone_annotation</a></li><li><a href="#method.with_time_zone_name" title="with_time_zone_name">with_time_zone_name</a></li><li><a href="#method.with_time_zone_offset" title="with_time_zone_offset">with_time_zone_offset</a></li></ul><h3><a href="#trait-implementations">Trait 实现</a></h3><ul class="block trait-implementation"><li><a href="#impl-Clone-for-Pieces%3C'n%3E" title="Clone">Clone</a></li><li><a href="#impl-Debug-for-Pieces%3C'n%3E" title="Debug">Debug</a></li><li><a href="#impl-Display-for-Pieces%3C'n%3E" title="Display">Display</a></li><li><a href="#impl-Eq-for-Pieces%3C'n%3E" title="Eq">Eq</a></li><li><a href="#impl-From%3C%26Zoned%3E-for-Pieces%3C'a%3E" title="From&#60;&#38;&#39;a Zoned&#62;">From&#60;&#38;&#39;a Zoned&#62;</a></li><li><a href="#impl-From%3C(Timestamp,+Offset)%3E-for-Pieces%3C'static%3E" title="From&#60;(Timestamp, Offset)&#62;">From&#60;(Timestamp, Offset)&#62;</a></li><li><a href="#impl-From%3CDate%3E-for-Pieces%3C'static%3E" title="From&#60;Date&#62;">From&#60;Date&#62;</a></li><li><a href="#impl-From%3CDateTime%3E-for-Pieces%3C'static%3E" title="From&#60;DateTime&#62;">From&#60;DateTime&#62;</a></li><li><a href="#impl-From%3CTimestamp%3E-for-Pieces%3C'static%3E" title="From&#60;Timestamp&#62;">From&#60;Timestamp&#62;</a></li><li><a href="#impl-Hash-for-Pieces%3C'n%3E" title="Hash">Hash</a></li><li><a href="#impl-PartialEq-for-Pieces%3C'n%3E" title="PartialEq">PartialEq</a></li><li><a href="#impl-StructuralPartialEq-for-Pieces%3C'n%3E" title="StructuralPartialEq">StructuralPartialEq</a></li></ul><h3><a href="#synthetic-implementations">自动 Trait 实现</a></h3><ul class="block synthetic-implementation"><li><a href="#impl-Forget-for-Pieces%3C'n%3E" title="Forget">Forget</a></li><li><a href="#impl-Freeze-for-Pieces%3C'n%3E" title="Freeze">Freeze</a></li><li><a href="#impl-RefUnwindSafe-for-Pieces%3C'n%3E" title="RefUnwindSafe">RefUnwindSafe</a></li><li><a href="#impl-Send-for-Pieces%3C'n%3E" title="Send">Send</a></li><li><a href="#impl-Sync-for-Pieces%3C'n%3E" title="Sync">Sync</a></li><li><a href="#impl-Unpin-for-Pieces%3C'n%3E" title="Unpin">Unpin</a></li><li><a href="#impl-UnsafeUnpin-for-Pieces%3C'n%3E" title="UnsafeUnpin">UnsafeUnpin</a></li><li><a href="#impl-UnwindSafe-for-Pieces%3C'n%3E" title="UnwindSafe">UnwindSafe</a></li></ul><h3><a href="#blanket-implementations">通用实现</a></h3><ul class="block blanket-implementation"><li><a href="#impl-Any-for-T" title="Any">Any</a></li><li><a href="#impl-Borrow%3CT%3E-for-T" title="Borrow&#60;T&#62;">Borrow&#60;T&#62;</a></li><li><a href="#impl-BorrowMut%3CT%3E-for-T" title="BorrowMut&#60;T&#62;">BorrowMut&#60;T&#62;</a></li><li><a href="#impl-CloneToUninit-for-T" title="CloneToUninit">CloneToUninit</a></li><li><a href="#impl-From%3CT%3E-for-T" title="From&#60;T&#62;">From&#60;T&#62;</a></li><li><a href="#impl-Into%3CU%3E-for-T" title="Into&#60;U&#62;">Into&#60;U&#62;</a></li><li><a href="#impl-ToOwned-for-T" title="ToOwned">ToOwned</a></li><li><a href="#impl-ToString-for-T" title="ToString">ToString</a></li><li><a href="#impl-TryFrom%3CU%3E-for-T" title="TryFrom&#60;U&#62;">TryFrom&#60;U&#62;</a></li><li><a href="#impl-TryInto%3CU%3E-for-T" title="TryInto&#60;U&#62;">TryInto&#60;U&#62;</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In jiff::<wbr>fmt::<wbr>temporal</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">jiff</a>::<wbr><a href="../index.html">fmt</a>::<wbr><a href="index.html">temporal</a></div><h1>结构体 <span class="struct">Pieces</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/jiff/fmt/temporal/pieces.rs.html#416-421">源码</a> </span></div><pre class="rust item-decl"><code>pub struct Pieces&lt;'n&gt; { <span class="comment">/* private fields */</span> }</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>已解析的 Temporal ISO 8601 日期时间字符串的底层表示。</p>
+<p>大多数用户应该无需使用或关心此类型。它的用途是在使用需要时，表示日期时间字符串的各个独立分量，以实现更灵活的解析。</p>
+<p>可以通过 <a href="struct.Pieces.html#method.parse" title="associated function jiff::fmt::temporal::Pieces::parse"><code>Pieces::parse</code></a> 将字符串解析为 <code>Pieces</code>。其中的日期、时间（可选）、偏移量（可选）和时区注解（可选）都可以独立查询。每个分量在日期时间字符串中分别对应以下内容：</p>
+<div class="example-wrap"><pre class="language-text"><code>{date}T{time}{offset}[{time-zone-annotation}]</code></pre></div>
+<p>例如：</p>
+<div class="example-wrap"><pre class="language-text"><code>2025-01-03T19:54-05[America/New_York]</code></pre></div>
+<p>日期是唯一必需的分量。</p>
+<p>也可以通过其 <code>From</code> Trait 实现从结构化值构造 <code>Pieces</code>。<code>From</code> Trait 提供以下实现：</p>
+<ul>
+<li><code>From&lt;Date&gt;</code> 仅使用民用 <a href="../../civil/struct.Date.html" title="struct jiff::civil::Date"><code>Date</code></a> 创建 <code>Pieces</code>。所有其他分量均留空。</li>
+<li><code>From&lt;DateTime&gt;</code> 使用民用 <a href="../../civil/struct.Date.html" title="struct jiff::civil::Date"><code>Date</code></a> 和 <a href="../../civil/struct.Time.html" title="struct jiff::civil::Time"><code>Time</code></a> 创建 <code>Pieces</code>。偏移量和时区注解均留空。</li>
+<li><code>From&lt;Timestamp&gt;</code> 使用 Zulu 偏移量从 <a href="../../struct.Timestamp.html" title="struct jiff::Timestamp"><code>Timestamp</code></a>（时间戳）创建 <code>Pieces</code>。这表示精确的时间点是已知的，但本地时间相对于 UTC 的偏移量未知。<a href="../../civil/struct.Date.html" title="struct jiff::civil::Date"><code>Date</code></a> 和 <a href="../../civil/struct.Time.html" title="struct jiff::civil::Time"><code>Time</code></a> 通过 <code>Offset::UTC.to_datetime(timestamp)</code> 确定。时区注解留空。</li>
+<li><code>From&lt;(Timestamp, Offset)&gt;</code> 从 <a href="../../struct.Timestamp.html" title="struct jiff::Timestamp"><code>Timestamp</code></a>（时间戳）和 <a href="../../tz/struct.Offset.html" title="struct jiff::tz::Offset"><code>Offset</code></a> 创建 <code>Pieces</code>。<a href="../../civil/struct.Date.html" title="struct jiff::civil::Date"><code>Date</code></a> 和 <a href="../../civil/struct.Time.html" title="struct jiff::civil::Time"><code>Time</code></a> 通过 <code>offset.to_datetime(timestamp)</code> 确定。时区注解留空。</li>
+<li><code>From&lt;&amp;Zoned&gt;</code> 从 <a href="../../struct.Zoned.html" title="struct jiff::Zoned"><code>Zoned</code></a>（带时区的时间点）创建 <code>Pieces</code>。这会填充 <code>Pieces</code> 的所有字段。</li>
+</ul>
+<p><code>Pieces</code> 可以通过其 <code>Display</code> Trait 实现转换为 Temporal ISO 8601 字符串。</p>
+<h2 id="example-distinguishing-between-z-0000-and--0000"><a class="doc-anchor" href="#example-distinguishing-between-z-0000-and--0000">§</a>示例：区分 <code>Z</code>、<code>+00:00</code> 和 <code>-00:00</code></h2>
+<p>借助 <code>Pieces</code>，可以解析日期时间字符串并在偏移量为零时检查其“类型”。这用到了 <a href="enum.PiecesOffset.html" title="enum jiff::fmt::temporal::PiecesOffset"><code>PiecesOffset</code></a> 和 <a href="struct.PiecesNumericOffset.html" title="struct jiff::fmt::temporal::PiecesNumericOffset"><code>PiecesNumericOffset</code></a> 辅助类型。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{
+    fmt::temporal::{Pieces, PiecesNumericOffset, PiecesOffset},
+    tz::Offset,
+};
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"1970-01-01T00:00:00Z"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>off = pieces.offset().unwrap();
+<span class="comment">// Parsed as Zulu.
+</span><span class="macro">assert_eq!</span>(off, PiecesOffset::Zulu);
+<span class="comment">// Gets converted from Zulu to UTC, i.e., just zero.
+</span><span class="macro">assert_eq!</span>(off.to_numeric_offset(), Offset::UTC);
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"1970-01-01T00:00:00-00:00"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>off = pieces.offset().unwrap();
+<span class="comment">// Parsed as a negative zero.
+</span><span class="macro">assert_eq!</span>(off, PiecesOffset::from(
+    PiecesNumericOffset::from(Offset::UTC).with_negative_zero(),
+));
+<span class="comment">// Gets converted from -00:00 to UTC, i.e., just zero.
+</span><span class="macro">assert_eq!</span>(off.to_numeric_offset(), Offset::UTC);
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"1970-01-01T00:00:00+00:00"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>off = pieces.offset().unwrap();
+<span class="comment">// Parsed as a positive zero.
+</span><span class="macro">assert_eq!</span>(off, PiecesOffset::from(
+    PiecesNumericOffset::from(Offset::UTC),
+));
+<span class="comment">// Gets converted from -00:00 to UTC, i.e., just zero.
+</span><span class="macro">assert_eq!</span>(off.to_numeric_offset(), Offset::UTC);
+</code></pre></div>
+<p>很少需要关心这些差异，但上面的示例说明 <code>Pieces</code> 不会尝试为你做任何自动转换。</p>
+<h2 id="example-it-is-very-easy-to-misuse-pieces"><a class="doc-anchor" href="#example-it-is-very-easy-to-misuse-pieces">§</a>示例：<code>Pieces</code> 非常容易被误用</h2>
+<p>此示例展示了使用 <code>Pieces</code> 有多容易踩坑：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::{Pieces, TimeZoneAnnotation}, tz};
+
+<span class="kw">let </span><span class="kw-2">mut </span>pieces = Pieces::parse(<span class="string">"2025-01-03T07:55+02[Africa/Cairo]"</span>)<span class="question-mark">?</span>;
+pieces = pieces.with_offset(tz::offset(-<span class="number">10</span>));
+<span class="comment">// This is nonsense because the offset isn't compatible with the time zone!
+// Moreover, the actual instant that this timestamp represents has changed.
+</span><span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03T07:55:00-10:00[Africa/Cairo]"</span>);
+</code></pre></div>
+<p>在上面的示例中，我们取出一个已解析的 <code>Pieces</code>，修改它的偏移量，然后再将其格式化回字符串。整个过程既没有防呆机制，也不会报错。<code>Pieces</code> 只会盲目听从你的指令，哪怕产生的是毫无意义的结果。而这些毫无意义的结果依然可以被解析回 <code>Pieces</code>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil, fmt::temporal::Pieces, tz::{TimeZone, offset}};
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-03T07:55:00-10:00[Africa/Cairo]"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(pieces.date(), civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>));
+<span class="macro">assert_eq!</span>(pieces.time(), <span class="prelude-val">Some</span>(civil::time(<span class="number">7</span>, <span class="number">55</span>, <span class="number">0</span>, <span class="number">0</span>)));
+<span class="macro">assert_eq!</span>(pieces.to_numeric_offset(), <span class="prelude-val">Some</span>(offset(-<span class="number">10</span>)));
+<span class="macro">assert_eq!</span>(pieces.to_time_zone()<span class="question-mark">?</span>, <span class="prelude-val">Some</span>(TimeZone::get(<span class="string">"Africa/Cairo"</span>)<span class="question-mark">?</span>));
+</code></pre></div>
+<p>这充分说明了 <code>Pieces</code> 基本上是一个“愚钝”的透传类型，只是原样传递它所包含的数据，即便数据本身毫无意义。</p>
+<h2 id="case-study-how-to-parse-2025-01-03t1728-05-into-zoned"><a class="doc-anchor" href="#case-study-how-to-parse-2025-01-03t1728-05-into-zoned">§</a>案例分析：如何将 <code>2025-01-03T17:28-05</code> 解析为 <code>Zoned</code></h2>
+<p><code>Pieces</code> 让调用者能够做到的一件特别的事，就是绕过高层解析函数（例如 <code>Zoned</code> 的 <code>FromStr</code> Trait 实现）所施加的某些更严格的要求。例如，将日期时间字符串解析为 <code>Zoned</code> <em>要求</em>该字符串包含时区注解。也就是说，将 <code>2025-01-03T17:28-05</code> 解析为 <code>Zoned</code> 将会失败：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Zoned;
+
+<span class="macro">assert_eq!</span>(
+    <span class="string">"2025-01-03T17:28-05"</span>.parse::&lt;Zoned&gt;().unwrap_err().to_string(),
+    <span class="string">"failed to find time zone annotation in square brackets, \
+     which is required for parsing a zoned datetime"</span>,
+);</code></pre></div>
+<p>上述解析失败是因为 RFC 3339 时间戳仅包含偏移量而不含时区，因此生成的 <code>Zoned</code> 永远无法执行感知时区的算术运算。</p>
+<p>然而，在某些情况下，你可能希望绕过这些保护机制，仍然创建一个带有固定偏移量时区的 <code>Zoned</code> 值。例如，你的使用场景或许不需要感知时区的算术运算，但仍希望保留偏移量。这可以通过 <code>Pieces</code> 来实现：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::Pieces, tz::TimeZone};
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-03T17:28-05"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>time = pieces.time().unwrap_or_else(jiff::civil::Time::midnight);
+<span class="kw">let </span>dt = pieces.date().to_datetime(time);
+<span class="kw">let </span><span class="prelude-val">Some</span>(offset) = pieces.to_numeric_offset() <span class="kw">else </span>{
+    <span class="kw">let </span>msg = <span class="macro">format!</span>(
+        <span class="string">"datetime string has no offset, \
+         and thus cannot be parsed into an instant"</span>,
+    );
+    <span class="kw">return </span><span class="prelude-val">Err</span>(msg.into());
+};
+<span class="kw">let </span>zdt = TimeZone::fixed(offset).to_zoned(dt)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2025-01-03T17:28:00-05:00[-05:00]"</span>);
+</code></pre></div>
+<p>上面这段代码片段的一个问题在于，它完全忽略了是否存在时区注解。如果存在时区注解，使用它大概是更合理的；若不存在，则“回退”到固定偏移量时区（而高层的 <code>Zoned</code> 解析函数不会替你这样做）：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::Pieces, tz::TimeZone};
+
+<span class="kw">let </span>timestamp = <span class="string">"2025-01-02T15:13-05"</span>;
+
+<span class="kw">let </span>pieces = Pieces::parse(timestamp)<span class="question-mark">?</span>;
+<span class="kw">let </span>time = pieces.time().unwrap_or_else(jiff::civil::Time::midnight);
+<span class="kw">let </span>dt = pieces.date().to_datetime(time);
+<span class="kw">let </span>tz = <span class="kw">match </span>pieces.to_time_zone()<span class="question-mark">? </span>{
+    <span class="prelude-val">Some</span>(tz) =&gt; tz,
+    <span class="prelude-val">None </span>=&gt; {
+        <span class="kw">let </span><span class="prelude-val">Some</span>(offset) = pieces.to_numeric_offset() <span class="kw">else </span>{
+            <span class="kw">let </span>msg = <span class="macro">format!</span>(
+                <span class="string">"timestamp `{timestamp}` has no time zone \
+                 or offset, and thus cannot be parsed into \
+                 an instant"</span>,
+            );
+            <span class="kw">return </span><span class="prelude-val">Err</span>(msg.into());
+        };
+        TimeZone::fixed(offset)
+    }
+};
+<span class="comment">// We don't bother with offset conflict resolution. And note that
+// this uses automatic "compatible" disambiguation in the case of
+// discontinuities. Of course, this is all moot if `TimeZone` is
+// fixed. The above code handles the case where it isn't!
+</span><span class="kw">let </span>zdt = tz.to_zoned(dt)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2025-01-02T15:13:00-05:00[-05:00]"</span>);
+</code></pre></div>
+<p>这与上面的代码大体相同，但如果存在注解，我们会优先使用由该注解派生的 <code>TimeZone</code>，而不是已有的偏移量。</p>
+<p>不过，这仍然未能完整体现解析为 <code>Zoned</code> 值时实际发生的事情。特别是，解析为 <code>Zoned</code> <em>还</em>会替你执行偏移量冲突解决。当 RFC 3339 时间戳中的偏移量与 RFC 9557 时区注解中的时区不匹配时，就会发生偏移量冲突。</p>
+<p>例如，<code>2024-06-14T17:30-05[America/New_York]</code> 存在不匹配，因为该日期处于夏令时，但偏移量 <code>-05</code> 却是 <code>America/New_York</code> 标准时间的偏移量。如果将这个日期时间传入上面的代码，<code>-05</code> 偏移量将被完全忽略，而 <code>America/New_York</code> 会根据其自身规则来解析该日期时间。在这种情况下，你会得到 <code>2024-06-14T17:30-04</code>，而这对应的是与原始日期时间不同的另一个时刻！</p>
+<p>你可以自行实现冲突解决逻辑，也可以使用 <a href="../../tz/enum.OffsetConflict.html" title="enum jiff::tz::OffsetConflict"><code>tz::OffsetConflict</code></a> 来代劳。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::Pieces, tz::{OffsetConflict, TimeZone}};
+
+<span class="kw">let </span>timestamp = <span class="string">"2024-06-14T17:30-05[America/New_York]"</span>;
+<span class="comment">// The default for conflict resolution when parsing into a `Zoned` is
+// actually `Reject`, but we use `AlwaysOffset` here to show a different
+// strategy. You'll want to pick the conflict resolution that suits your
+// needs. The `Reject` strategy is what you should pick if you aren't
+// sure.
+</span><span class="kw">let </span>conflict_resolution = OffsetConflict::AlwaysOffset;
+
+<span class="kw">let </span>pieces = Pieces::parse(timestamp)<span class="question-mark">?</span>;
+<span class="kw">let </span>time = pieces.time().unwrap_or_else(jiff::civil::Time::midnight);
+<span class="kw">let </span>dt = pieces.date().to_datetime(time);
+<span class="kw">let </span>ambiguous_zdt = <span class="kw">match </span>pieces.to_time_zone()<span class="question-mark">? </span>{
+    <span class="prelude-val">Some</span>(tz) =&gt; {
+        <span class="kw">match </span>pieces.to_numeric_offset() {
+            <span class="prelude-val">None </span>=&gt; tz.into_ambiguous_zoned(dt),
+            <span class="prelude-val">Some</span>(offset) =&gt; {
+                conflict_resolution.resolve(dt, offset, tz)<span class="question-mark">?
+            </span>}
+        }
+    }
+    <span class="prelude-val">None </span>=&gt; {
+        <span class="kw">let </span><span class="prelude-val">Some</span>(offset) = pieces.to_numeric_offset() <span class="kw">else </span>{
+            <span class="kw">let </span>msg = <span class="macro">format!</span>(
+                <span class="string">"timestamp `{timestamp}` has no time zone \
+                 or offset, and thus cannot be parsed into \
+                 an instant"</span>,
+            );
+            <span class="kw">return </span><span class="prelude-val">Err</span>(msg.into());
+        };
+        <span class="comment">// Won't even be ambiguous, but gets us the same
+        // type as the branch above.
+        </span>TimeZone::fixed(offset).into_ambiguous_zoned(dt)
+    }
+};
+<span class="comment">// We do compatible disambiguation here like we do in the previous
+// examples, but you could choose any strategy. As with offset conflict
+// resolution, if you aren't sure what to pick, a safe choice here would
+// be `ambiguous_zdt.unambiguous()`, which will return an error if the
+// datetime is ambiguous in any way. Then, if you ever hit an error, you
+// can examine the case to see if it should be handled in a different way.
+</span><span class="kw">let </span>zdt = ambiguous_zdt.compatible()<span class="question-mark">?</span>;
+<span class="comment">// Notice that we now have a different civil time and offset, but the
+// instant it corresponds to is the same as the one we started with.
+</span><span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2024-06-14T18:30:00-04:00[America/New_York]"</span>);
+</code></pre></div>
+<p>上面的代码实际上完整重建了高层的 <code>Zoned</code> 解析例程，只是在不存在时区注解时会回退到固定时区。</p>
+<h2 id="case-study-inferring-the-time-zone-of-rfc-3339-timestamps"><a class="doc-anchor" href="#case-study-inferring-the-time-zone-of-rfc-3339-timestamps">§</a>案例分析：推断 RFC 3339 时间戳的时区</h2>
+<p>正如<a href="https://github.com/BurntSushi/jiff/discussions/181#discussioncomment-11729435">一个真实用例中的详述</a>，有时可能需要尝试推断偏移量各不相同的 RFC 3339 时间戳的时区。这可能适用于以下情况：</p>
+<ul>
+<li>你拥有带外信息（可能来自上下文），表明这些时间戳必定来自某一组固定的时区。</li>
+<li>这些时区具有不同的标准时间偏移量。</li>
+<li>你出于易用性及感知时区的处理能力，明确希望或需要使用 <a href="../../struct.Zoned.html" title="struct jiff::Zoned"><code>Zoned</code></a>（带时区的时间点）值。毕竟在这种情况下，你确信这些时间戳实际上是由某个特定时区生成的，但交换格式不支持携带该信息，或者源数据直接将其省略了。</li>
+</ul>
+<p>换句话说，你可能是在设法在不利条件下尽力而为。</p>
+<p><code>Pieces</code> 可以帮助你实现这一点，因为它让你能够访问已解析日期时间的各个分量，从而让你可以编写任意逻辑来将其转换为 <code>Zoned</code>。在这种情况下，存在 Jiff 不可能知晓的上下文信息。</p>
+<p>我们在此采用的总体思路是，利用 <a href="../../tz/enum.OffsetConflict.html" title="enum jiff::tz::OffsetConflict"><code>tz::OffsetConflict</code></a> 来查询时间戳的固定偏移量是否与某个特定时区兼容；如果兼容，我们便<em>大概</em>可以假定它来自该时区。一个潜在的复杂之处在于，该时间戳可能对多个时区都有效，因此我们也会对此进行检查。</p>
+<p>在上面链接的用例中，我们拥有分别来自 <code>America/Chicago</code> 和 <code>America/New_York</code> 的固定偏移量时间戳。让我们尝试实现上述策略。请注意，这里假定输入为 RFC 3339 固定偏移量时间戳，否则就报错，这只是为了保持简单。若要处理形式更为多样的数据，请参阅前面的案例分析：在存在时区注解时优先遵循它，不存在时则回退到固定偏移量时区。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::Pieces, tz::{OffsetConflict, TimeZone}, Zoned};
+
+<span class="comment">// The time zones we're allowed to choose from.
+</span><span class="kw">let </span>tzs = <span class="kw-2">&amp;</span>[
+    TimeZone::get(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>,
+    TimeZone::get(<span class="string">"America/Chicago"</span>)<span class="question-mark">?</span>,
+];
+
+<span class="comment">// Here's our data that lacks time zones. The task is to assign a time zone
+// from `tzs` to each below and convert it to a `Zoned`. If we fail on any
+// one, then we substitute `None`.
+</span><span class="kw">let </span>data = <span class="kw-2">&amp;</span>[
+    <span class="string">"2024-01-13T10:33-05"</span>,
+    <span class="string">"2024-01-25T12:15-06"</span>,
+    <span class="string">"2024-03-10T02:30-05"</span>,
+    <span class="string">"2024-06-08T14:01-05"</span>,
+    <span class="string">"2024-06-12T11:46-04"</span>,
+    <span class="string">"2024-11-03T01:30-05"</span>,
+];
+<span class="comment">// Our answers.
+</span><span class="kw">let </span><span class="kw-2">mut </span>zdts: Vec&lt;<span class="prelude-ty">Option</span>&lt;Zoned&gt;&gt; = <span class="macro">vec!</span>[];
+<span class="kw">for </span>string <span class="kw">in </span>data {
+    <span class="comment">// Parse and gather up the data that we can from the input.
+    // In this case, that's a civil datetime and an offset from UTC.
+    </span><span class="kw">let </span>pieces = Pieces::parse(string)<span class="question-mark">?</span>;
+    <span class="kw">let </span>time = pieces.time().unwrap_or_else(jiff::civil::Time::midnight);
+    <span class="kw">let </span>dt = pieces.date().to_datetime(time);
+    <span class="kw">let </span><span class="prelude-val">Some</span>(offset) = pieces.to_numeric_offset() <span class="kw">else </span>{
+        <span class="comment">// A robust implementation should use a TZ annotation if present.
+        </span><span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"missing offset"</span>.into());
+    };
+    <span class="comment">// Now collect all time zones that are valid for this timestamp.
+    </span><span class="kw">let </span><span class="kw-2">mut </span>candidates = <span class="macro">vec!</span>[];
+    <span class="kw">for </span>tz <span class="kw">in </span>tzs {
+        <span class="kw">let </span>result = OffsetConflict::Reject.resolve(dt, offset, tz.clone());
+        <span class="comment">// The parsed offset isn't valid for this time zone, so reject it.
+        </span><span class="kw">let </span><span class="prelude-val">Ok</span>(ambiguous_zdt) = result <span class="kw">else </span>{ <span class="kw">continue </span>};
+        <span class="comment">// This can never fail because we used the "reject" conflict
+        // resolution strategy. It will never return an ambiguous
+        // `Zoned` since we always have a valid offset that does
+        // disambiguation for us.
+        </span><span class="kw">let </span>zdt = ambiguous_zdt.unambiguous().unwrap();
+        candidates.push(zdt);
+    }
+    <span class="kw">if </span>candidates.len() == <span class="number">1 </span>{
+        zdts.push(<span class="prelude-val">Some</span>(candidates.pop().unwrap()));
+    } <span class="kw">else </span>{
+        zdts.push(<span class="prelude-val">None</span>);
+    }
+}
+<span class="macro">assert_eq!</span>(zdts, <span class="macro">vec!</span>[
+    <span class="prelude-val">Some</span>(<span class="string">"2024-01-13T10:33-05[America/New_York]"</span>.parse()<span class="question-mark">?</span>),
+    <span class="prelude-val">Some</span>(<span class="string">"2024-01-25T12:15-06[America/Chicago]"</span>.parse()<span class="question-mark">?</span>),
+    <span class="comment">// Failed because the clock time falls in a gap in the
+    // transition to daylight saving time, and it could be
+    // valid for either America/New_York or America/Chicago.
+    </span><span class="prelude-val">None</span>,
+    <span class="prelude-val">Some</span>(<span class="string">"2024-06-08T14:01-05[America/Chicago]"</span>.parse()<span class="question-mark">?</span>),
+    <span class="prelude-val">Some</span>(<span class="string">"2024-06-12T11:46-04[America/New_York]"</span>.parse()<span class="question-mark">?</span>),
+    <span class="comment">// Failed because the clock time falls in a fold in the
+    // transition out of daylight saving time, and it could be
+    // valid for either America/New_York or America/Chicago.
+    </span><span class="prelude-val">None</span>,
+]);
+</code></pre></div>
+<p>这里唯一的问题是，如果两个时区在地理上彼此邻近且都实行夏令时，那么某些 RFC 3339 时间戳就会真正产生歧义。例如，<code>2024-11-03T01:30-05</code> 对 <code>America/New_York</code> 和 <code>America/Chicago</code> 而言都是完全有效的。在这种情况下，无法判断该时间戳属于哪个时区。在这种情况下返回错误或忽略该时间戳可能都是合理的，具体取决于你的需求。</p>
+<p>如果多花些精力，还可以利用 <a href="../../tz/struct.TimeZone.html#method.preceding" title="method jiff::tz::TimeZone::preceding"><code>TimeZone::preceding</code></a> 和 <a href="../../tz/struct.TimeZone.html#method.following" title="method jiff::tz::TimeZone::following"><code>TimeZone::following</code></a> 获取每次时区切换的确切边界，从而优化上述例程。随后，你可以为每个范围使用偏移量查找表来确定合适的时区。</p>
+</div></details><h2 id="implementations" class="section-header">实现<a href="#implementations" class="anchor">§</a></h2><div id="implementations-list"><details class="toggle implementors-toggle" open><summary><section id="impl-Pieces%3C'n%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#423-1064">源码</a><a href="#impl-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.parse" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#451-456">源码</a><h4 class="code-header">pub fn <a href="#method.parse" class="fn">parse</a>&lt;I: ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.AsRef.html" title="trait core::convert::AsRef">AsRef</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>]&gt; + 'n&gt;(
+    input: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;'n I</a>,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt;</h4></section></summary><div class="docblock"><p>将 Temporal ISO 8601 日期时间字符串解析为 <code>Pieces</code>。</p>
+<p>这是 <a href="struct.DateTimeParser.html#method.parse_pieces" title="method jiff::fmt::temporal::DateTimeParser::parse_pieces"><code>DateTimeParser::parses_pieces</code></a> 的便捷例程。</p>
+<p>请注意，返回的 <code>Pieces</code> 以 <code>input</code> 的生命周期为参数。这是因为它可能会借用 <code>input</code> 的一个子切片来存储时区注解名称，例如 <code>2025-01-03T16:42-07[America/Whitehorse]</code> 中的 <code>America/Whitehorse</code>。</p>
+<h5 id="example"><a class="doc-anchor" href="#example">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil, fmt::temporal::Pieces, tz::TimeZone};
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-03T16:42[America/Whitehorse]"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(pieces.date(), civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>));
+<span class="macro">assert_eq!</span>(pieces.time(), <span class="prelude-val">Some</span>(civil::time(<span class="number">16</span>, <span class="number">42</span>, <span class="number">0</span>, <span class="number">0</span>)));
+<span class="macro">assert_eq!</span>(pieces.to_numeric_offset(), <span class="prelude-val">None</span>);
+<span class="macro">assert_eq!</span>(
+    pieces.to_time_zone()<span class="question-mark">?</span>,
+    <span class="prelude-val">Some</span>(TimeZone::get(<span class="string">"America/Whitehorse"</span>)<span class="question-mark">?</span>),
+);
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.date" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#473-475">源码</a><h4 class="code-header">pub fn <a href="#method.date" class="fn">date</a>(&amp;self) -&gt; <a class="struct" href="../../civil/struct.Date.html" title="struct jiff::civil::Date">Date</a></h4></section></summary><div class="docblock"><p>返回此 <code>Pieces</code> 中的民用日期。</p>
+<p>请注意，每个 <code>Pieces</code> 值都保证包含一个 <code>Date</code>。</p>
+<h5 id="example-1"><a class="doc-anchor" href="#example-1">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil, fmt::temporal::Pieces};
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-03"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(pieces.date(), civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>));
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.time" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#509-511">源码</a><h4 class="code-header">pub fn <a href="#method.time" class="fn">time</a>(&amp;self) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="../../civil/struct.Time.html" title="struct jiff::civil::Time">Time</a>&gt;</h4></section></summary><div class="docblock"><p>返回此 <code>Pieces</code> 中的民用时间。</p>
+<p>时间部分是可选的。在 <a href="struct.DateTimeParser.html" title="struct jiff::fmt::temporal::DateTimeParser"><code>DateTimeParser</code></a> 中，当缺少时间信息却解析为需要时间的类型（如 <a href="../../civil/struct.DateTime.html" title="struct jiff::civil::DateTime"><code>DateTime</code></a>）时，会自动将时间设置为午夜零点。（或者更准确地说，设置为当天的第一个时刻。）</p>
+<h5 id="example-2"><a class="doc-anchor" href="#example-2">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil, fmt::temporal::Pieces, Zoned};
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-03T14:49:01"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(pieces.date(), civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>));
+<span class="macro">assert_eq!</span>(pieces.time(), <span class="prelude-val">Some</span>(civil::time(<span class="number">14</span>, <span class="number">49</span>, <span class="number">1</span>, <span class="number">0</span>)));
+
+<span class="comment">// tricksy tricksy, the first instant of 2015-10-18 in Sao Paulo is
+// not midnight!
+</span><span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2015-10-18[America/Sao_Paulo]"</span>)<span class="question-mark">?</span>;
+<span class="comment">// Parsing into pieces just gives us the component parts, so no time:
+</span><span class="macro">assert_eq!</span>(pieces.time(), <span class="prelude-val">None</span>);
+
+<span class="comment">// But if this uses higher level routines to parse into a `Zoned`,
+// then we can see that the missing time implies the first instant
+// of the day:
+</span><span class="kw">let </span>zdt: Zoned = <span class="string">"2015-10-18[America/Sao_Paulo]"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt.time(), jiff::civil::time(<span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>));
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.offset" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#560-562">源码</a><h4 class="code-header">pub fn <a href="#method.offset" class="fn">offset</a>(&amp;self) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="enum" href="enum.PiecesOffset.html" title="enum jiff::fmt::temporal::PiecesOffset">PiecesOffset</a>&gt;</h4></section></summary><div class="docblock"><p>返回此 <code>Pieces</code> 中的偏移量。</p>
+<p>返回的偏移量可以无失败地转换为数值偏移量，即 <a href="../../tz/struct.Offset.html" title="struct jiff::tz::Offset"><code>Offset</code></a>。但它还包含额外的数据，用于指示解析的是 <code>Z</code> 还是 <code>-00:00</code>。（这两者都无法用 <code>Offset</code> 表示，因为后者不区分 Zulu 与 UTC，也不以不同方式表示负零与正零。）</p>
+<h5 id="example-3"><a class="doc-anchor" href="#example-3">§</a>示例</h5>
+<p>此示例展示了如何解析并检视不同形式的 <code>Offset::UTC</code>。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{
+    fmt::temporal::{Pieces, PiecesNumericOffset, PiecesOffset},
+    tz::Offset,
+};
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"1970-01-01T00:00:00Z"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>off = pieces.offset().unwrap();
+<span class="comment">// Parsed as Zulu.
+</span><span class="macro">assert_eq!</span>(off, PiecesOffset::Zulu);
+<span class="comment">// Gets converted from Zulu to UTC, i.e., just zero.
+</span><span class="macro">assert_eq!</span>(off.to_numeric_offset(), Offset::UTC);
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"1970-01-01T00:00:00-00:00"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>off = pieces.offset().unwrap();
+<span class="comment">// Parsed as a negative zero.
+</span><span class="macro">assert_eq!</span>(off, PiecesOffset::from(
+    PiecesNumericOffset::from(Offset::UTC).with_negative_zero(),
+));
+<span class="comment">// Gets converted from -00:00 to UTC, i.e., just zero.
+</span><span class="macro">assert_eq!</span>(off.to_numeric_offset(), Offset::UTC);
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"1970-01-01T00:00:00+00:00"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>off = pieces.offset().unwrap();
+<span class="comment">// Parsed as a positive zero.
+</span><span class="macro">assert_eq!</span>(off, PiecesOffset::from(
+    PiecesNumericOffset::from(Offset::UTC),
+));
+<span class="comment">// Gets converted from -00:00 to UTC, i.e., just zero.
+</span><span class="macro">assert_eq!</span>(off.to_numeric_offset(), Offset::UTC);
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.time_zone_annotation" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#595-597">源码</a><h4 class="code-header">pub fn <a href="#method.time_zone_annotation" class="fn">time_zone_annotation</a>(&amp;self) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;&amp;<a class="struct" href="struct.TimeZoneAnnotation.html" title="struct jiff::fmt::temporal::TimeZoneAnnotation">TimeZoneAnnotation</a>&lt;'n&gt;&gt;</h4></section></summary><div class="docblock"><p>返回此 <code>Pieces</code> 中的时区注解。</p>
+<p>时区注解是可选的。在解析为 <a href="../../struct.Zoned.html" title="struct jiff::Zoned"><code>Zoned</code></a>（带时区的时间点）时，更上层的 <a href="struct.DateTimeParser.html" title="struct jiff::fmt::temporal::DateTimeParser"><code>DateTimeParser</code></a> 要求必须存在时区注解。</p>
+<p>时区注解既可以是一个偏移量，也可以（更常见地）是一个 IANA 时区标识符。</p>
+<h5 id="example-4"><a class="doc-anchor" href="#example-4">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::{Pieces, TimeZoneAnnotation}, tz::offset};
+
+<span class="comment">// A time zone annotation from a name:
+</span><span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-02T16:47-05[America/New_York]"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(
+    pieces.time_zone_annotation().unwrap(),
+    <span class="kw-2">&amp;</span>TimeZoneAnnotation::from(<span class="string">"America/New_York"</span>),
+);
+
+<span class="comment">// A time zone annotation from an offset:
+</span><span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-02T16:47-05[-05:00]"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(
+    pieces.time_zone_annotation().unwrap(),
+    <span class="kw-2">&amp;</span>TimeZoneAnnotation::from(offset(-<span class="number">5</span>)),
+);
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.to_numeric_offset" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#626-628">源码</a><h4 class="code-header">pub fn <a href="#method.to_numeric_offset" class="fn">to_numeric_offset</a>(&amp;self) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="../../tz/struct.Offset.html" title="struct jiff::tz::Offset">Offset</a>&gt;</h4></section></summary><div class="docblock"><p>一个便捷例程，用于将此 <code>Pieces</code> 上的偏移量（如果存在）转换为数值形式的 <a href="../../tz/struct.Offset.html" title="struct jiff::tz::Offset"><code>Offset</code></a>。</p>
+<p>此方法会将偏移量 <code>Z</code>、<code>-00:00</code> 和 <code>+00:00</code> 统一归并为 <a href="../../tz/struct.Offset.html#associatedconstant.UTC" title="associated constant jiff::tz::Offset::UTC"><code>Offset::UTC</code></a>。如果你需要区分它们，请使用 <a href="struct.Pieces.html#method.offset" title="method jiff::fmt::temporal::Pieces::offset"><code>Pieces::offset</code></a>。</p>
+<h5 id="example-5"><a class="doc-anchor" href="#example-5">§</a>示例</h5>
+<p>此示例展示了 <code>Z</code>、<code>-00:00</code> 和 <code>+00:00</code> 如何全部映射到同一个 <a href="../../tz/struct.Offset.html" title="struct jiff::tz::Offset"><code>Offset</code></a> 值：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::Pieces, tz::Offset};
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"1970-01-01T00:00:00Z"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(pieces.to_numeric_offset(), <span class="prelude-val">Some</span>(Offset::UTC));
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"1970-01-01T00:00:00-00:00"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(pieces.to_numeric_offset(), <span class="prelude-val">Some</span>(Offset::UTC));
+
+<span class="kw">let </span>pieces = Pieces::parse(<span class="string">"1970-01-01T00:00:00+00:00"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(pieces.to_numeric_offset(), <span class="prelude-val">Some</span>(Offset::UTC));
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.to_time_zone" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#665-667">源码</a><h4 class="code-header">pub fn <a href="#method.to_time_zone" class="fn">to_time_zone</a>(&amp;self) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="../../tz/struct.TimeZone.html" title="struct jiff::tz::TimeZone">TimeZone</a>&gt;, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt;</h4></section></summary><div class="docblock"><p>一个便捷例程，用于将时区注解（如果存在）转换为 <a href="../../tz/struct.TimeZone.html" title="struct jiff::tz::TimeZone"><code>TimeZone</code></a>。</p>
+<p>如果此 <code>Pieces</code> 上没有注解，则返回 <code>Ok(None)</code>。</p>
+<p>如果时区注解是一个名称，且在 Jiff 的全局时区数据库中找不到该名称，则可能会返回错误。</p>
+<h5 id="example-6"><a class="doc-anchor" href="#example-6">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::Pieces, tz::{TimeZone, offset}};
+
+<span class="comment">// No time zone annotations means you get `Ok(None)`:
+</span><span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-03T17:13-05"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(pieces.to_time_zone()<span class="question-mark">?</span>, <span class="prelude-val">None</span>);
+
+<span class="comment">// An offset time zone annotation gets you a fixed offset `TimeZone`:
+</span><span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-03T17:13-05[-05]"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(pieces.to_time_zone()<span class="question-mark">?</span>, <span class="prelude-val">Some</span>(TimeZone::fixed(offset(-<span class="number">5</span>))));
+
+<span class="comment">// A time zone annotation name gets you a IANA time zone:
+</span><span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-03T17:13-05[America/New_York]"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(pieces.to_time_zone()<span class="question-mark">?</span>, <span class="prelude-val">Some</span>(TimeZone::get(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>));
+
+<span class="comment">// A time zone annotation name that doesn't exist gives you an error:
+</span><span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-03T17:13-05[Australia/Bluey]"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(
+    pieces.to_time_zone().unwrap_err().to_string(),
+    <span class="string">"failed to find time zone `Australia/Bluey` in time zone database"</span>,
+);
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.to_time_zone_with" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#692-698">源码</a><h4 class="code-header">pub fn <a href="#method.to_time_zone_with" class="fn">to_time_zone_with</a>(
+    &amp;self,
+    db: &amp;<a class="struct" href="../../tz/struct.TimeZoneDatabase.html" title="struct jiff::tz::TimeZoneDatabase">TimeZoneDatabase</a>,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="../../tz/struct.TimeZone.html" title="struct jiff::tz::TimeZone">TimeZone</a>&gt;, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt;</h4></section></summary><div class="docblock"><p>一个便捷例程，用于使用给定的 <a href="../../tz/struct.TimeZoneDatabase.html" title="struct jiff::tz::TimeZoneDatabase"><code>TimeZoneDatabase</code></a> 将时区注解（如果存在）转换为 <a href="../../tz/struct.TimeZone.html" title="struct jiff::tz::TimeZone"><code>TimeZone</code></a>。</p>
+<p>如果此 <code>Pieces</code> 上没有注解，则返回 <code>Ok(None)</code>。</p>
+<p>如果时区注解是一个名称，且在 Jiff 的全局时区数据库中找不到该名称，则可能会返回错误。</p>
+<h5 id="example-7"><a class="doc-anchor" href="#example-7">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::Pieces, tz::TimeZone};
+
+<span class="comment">// A time zone annotation name gets you a IANA time zone:
+</span><span class="kw">let </span>pieces = Pieces::parse(<span class="string">"2025-01-03T17:13-05[America/New_York]"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(
+    pieces.to_time_zone_with(jiff::tz::db())<span class="question-mark">?</span>,
+    <span class="prelude-val">Some</span>(TimeZone::get(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>),
+);
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.with_date" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#722-724">源码</a><h4 class="code-header">pub fn <a href="#method.with_date" class="fn">with_date</a>(self, date: <a class="struct" href="../../civil/struct.Date.html" title="struct jiff::civil::Date">Date</a>) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h4></section></summary><div class="docblock"><p>将此 <code>Pieces</code> 上的日期设置为给定日期。</p>
+<p><code>Date</code> 是创建 <code>Pieces</code> 所需的最小信息。此方法会覆盖先前的任何设置。</p>
+<h5 id="example-8"><a class="doc-anchor" href="#example-8">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil, fmt::temporal::Pieces, Timestamp};
+
+<span class="kw">let </span>pieces = Pieces::from(civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>));
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03"</span>);
+
+<span class="comment">// Alternatively, build a `Pieces` from another data type, and the
+// date field will be automatically populated.
+</span><span class="kw">let </span>pieces = Pieces::from(Timestamp::from_second(<span class="number">1735930208</span>)<span class="question-mark">?</span>);
+<span class="macro">assert_eq!</span>(pieces.date(), civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>));
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03T18:50:08Z"</span>);
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.with_time" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#747-749">源码</a><h4 class="code-header">pub fn <a href="#method.with_time" class="fn">with_time</a>(self, time: <a class="struct" href="../../civil/struct.Time.html" title="struct jiff::civil::Time">Time</a>) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h4></section></summary><div class="docblock"><p>将此 <code>Pieces</code> 上的时间设置为给定时间。</p>
+<p>在 <code>Pieces</code> 上设置 <a href="../../civil/struct.Time.html" title="struct jiff::civil::Time"><code>Time</code></a> 是可选的。在将 <code>Pieces</code> 格式化为字符串时，在某些情况下，缺少的 <code>Time</code> 可能会从日期时间字符串中省略。详情请参阅 <a href="struct.Pieces.html#method.with_offset" title="method jiff::fmt::temporal::Pieces::with_offset"><code>Pieces::with_offset</code></a>。</p>
+<h5 id="example-9"><a class="doc-anchor" href="#example-9">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil, fmt::temporal::Pieces};
+
+<span class="kw">let </span>pieces = Pieces::from(civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>))
+    .with_time(civil::time(<span class="number">13</span>, <span class="number">48</span>, <span class="number">0</span>, <span class="number">0</span>));
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03T13:48:00"</span>);
+<span class="comment">// Alternatively, build a `Pieces` from a `DateTime` directly:
+</span><span class="kw">let </span>pieces = Pieces::from(civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>).at(<span class="number">13</span>, <span class="number">48</span>, <span class="number">0</span>, <span class="number">0</span>));
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03T13:48:00"</span>);
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.with_offset" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#928-930">源码</a><h4 class="code-header">pub fn <a href="#method.with_offset" class="fn">with_offset</a>&lt;T: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html" title="trait core::convert::Into">Into</a>&lt;<a class="enum" href="enum.PiecesOffset.html" title="enum jiff::fmt::temporal::PiecesOffset">PiecesOffset</a>&gt;&gt;(self, offset: T) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h4></section></summary><div class="docblock"><p>将此 <code>Pieces</code> 上的偏移量设置为给定偏移量。</p>
+<p>在 <code>Pieces</code> 上设置偏移量是可选的。</p>
+<p>偏移量的类型是多态的，包含任何可以无失败地转换为 <a href="enum.PiecesOffset.html" title="enum jiff::fmt::temporal::PiecesOffset"><code>PiecesOffset</code></a> 的类型，其中包括 <a href="../../tz/struct.Offset.html" title="struct jiff::tz::Offset"><code>Offset</code></a>。</p>
+<p>这里指的是 Temporal ISO 8601 日期时间字符串中 <a href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a> 部分里的偏移量。</p>
+<p>由于像 <code>2025-01-03+11</code> 这样的字符串是无效的，因此如果 <code>Pieces</code> 设置了偏移量但未设置 <a href="../../civil/struct.Time.html" title="struct jiff::civil::Time"><code>Time</code></a>，则格式化 <code>Pieces</code> 时会写入一个显式的、设为午夜零点的 <code>Time</code>。</p>
+<p>请注意，这与 <a href="struct.Pieces.html#method.with_time_zone_offset" title="method jiff::fmt::temporal::Pieces::with_time_zone_offset"><code>Pieces::with_time_zone_offset</code></a> 不同。此例程设置的是日期时间本身的偏移量，而 <code>Pieces::with_time_zone_offset</code> 设置的是时区注解内部的偏移量。当时间戳偏移量与时区注解偏移量同时存在时，两者必须等价，否则该日期时间字符串就不是有效的 Temporal ISO 8601 字符串。不过，使用 <code>Pieces</code> 可以格式化出偏移量不匹配的字符串。</p>
+<h5 id="example-10"><a class="doc-anchor" href="#example-10">§</a>示例</h5>
+<p>此示例展示了使用此例程是多么容易搬起石头砸自己的脚：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::{Pieces, TimeZoneAnnotation}, tz};
+
+<span class="kw">let </span><span class="kw-2">mut </span>pieces = Pieces::parse(<span class="string">"2025-01-03T07:55+02[+02]"</span>)<span class="question-mark">?</span>;
+pieces = pieces.with_offset(tz::offset(-<span class="number">10</span>));
+<span class="comment">// This is nonsense because the offsets don't match!
+// And notice also that the instant that this timestamp refers to has
+// changed.
+</span><span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03T07:55:00-10:00[+02:00]"</span>);
+</code></pre></div>
+<p>这充分说明了 <code>Pieces</code> 基本上是一个“愚钝”的透传类型，只是原样传递它所包含的数据，即便数据本身毫无意义。</p>
+<h5 id="example-changing-the-offset-can-change-the-instant"><a class="doc-anchor" href="#example-changing-the-offset-can-change-the-instant">§</a>示例：更改偏移量可能会改变时间点</h5>
+<p>考虑这种情况：直接从 <code>Timestamp</code> 创建一个 <code>Pieces</code>，然后更改其偏移量。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::Pieces, tz, Timestamp};
+
+<span class="kw">let </span>pieces = Pieces::from(Timestamp::UNIX_EPOCH)
+    .with_offset(tz::offset(-<span class="number">5</span>));
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"1970-01-01T00:00:00-05:00"</span>);</code></pre></div>
+<p>你可能会天真地这样做，以为能以相对 UTC 偏移 <code>-05</code> 的形式打印出 Unix 纪元的时间戳。但上面这样做并不对应于 Unix 纪元：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{Timestamp, ToSpan, Unit};
+
+<span class="kw">let </span>ts: Timestamp = <span class="string">"1970-01-01T00:00:00-05:00"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(
+    ts.since((Unit::Hour, Timestamp::UNIX_EPOCH))<span class="question-mark">?</span>,
+    <span class="number">5</span>.hours().fieldwise(),
+);
+</code></pre></div>
+<p>这进一步说明了 <code>Pieces</code> 只是一个直接透传其所含数据的“简单”类型。</p>
+<p>这个具体的例子也解释了为什么 <code>Pieces</code> 为 <code>(Timestamp, Offset)</code> 实现了 <code>From</code> Trait，后者更符合你的实际需求：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::Pieces, tz, Timestamp};
+
+<span class="kw">let </span>pieces = Pieces::from((Timestamp::UNIX_EPOCH, tz::offset(-<span class="number">5</span>)));
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"1969-12-31T19:00:00-05:00"</span>);</code></pre></div>
+<p>对 <code>Pieces</code> 一个恰当的思维模型是：在 <code>Pieces</code> 上设置字段不会改变内存中其他字段的值。</p>
+<h5 id="example-setting-an-offset-forces-a-time-to-be-written"><a class="doc-anchor" href="#example-setting-an-offset-forces-a-time-to-be-written">§</a>示例：设置偏移量会强制写入时间</h5>
+<p>考虑以下几种格式化 <code>Pieces</code> 时不会写入 <a href="../../civil/struct.Time.html" title="struct jiff::civil::Time"><code>Time</code></a> 的情况：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::fmt::temporal::Pieces;
+
+<span class="kw">let </span>pieces = Pieces::from(jiff::civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>));
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03"</span>);
+
+<span class="kw">let </span>pieces = Pieces::from(jiff::civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>))
+    .with_time_zone_name(<span class="string">"Africa/Cairo"</span>);
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03[Africa/Cairo]"</span>);</code></pre></div>
+<p>这是可行的，因为生成的字符串是有效的。具体而言，当把 <code>2025-01-03[Africa/Cairo]</code> 解析为 <code>Zoned</code> 时，会自动产生午夜零点的时间部分（或者更准确地说，对应当天的第一个时刻）：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::Time, Zoned};
+
+<span class="kw">let </span>zdt: Zoned = <span class="string">"2025-01-03[Africa/Cairo]"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt.time(), Time::midnight());
+
+<span class="comment">// tricksy tricksy, the first instant of 2015-10-18 in Sao Paulo is
+// not midnight!
+</span><span class="kw">let </span>zdt: Zoned = <span class="string">"2015-10-18[America/Sao_Paulo]"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt.time(), jiff::civil::time(<span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>));
+<span class="comment">// This happens because midnight didn't appear on the clocks in
+// Sao Paulo on 2015-10-18. So if you try to parse a datetime with
+// midnight, automatic disambiguation kicks in and chooses the time
+// after the gap automatically:
+</span><span class="kw">let </span>zdt: Zoned = <span class="string">"2015-10-18T00:00:00[America/Sao_Paulo]"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt.time(), jiff::civil::time(<span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>));
+</code></pre></div>
+<p>但是，如果同时拥有日期和偏移量，那么由于像 <code>2025-01-03+10</code> 这样的字符串并不是有效的 Temporal ISO 8601 日期时间字符串，因此会自动写入默认的午夜零点时间：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::Pieces, tz};
+
+<span class="kw">let </span>pieces = Pieces::from(jiff::civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>))
+    .with_offset(tz::offset(-<span class="number">5</span>));
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03T00:00:00-05:00"</span>);
+
+<span class="kw">let </span>pieces = Pieces::from(jiff::civil::date(<span class="number">2025</span>, <span class="number">1</span>, <span class="number">3</span>))
+    .with_offset(tz::offset(<span class="number">2</span>))
+    .with_time_zone_name(<span class="string">"Africa/Cairo"</span>);
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03T00:00:00+02:00[Africa/Cairo]"</span>);</code></pre></div><h5 id="example-formatting-a-zulu-or--0000-offset"><a class="doc-anchor" href="#example-formatting-a-zulu-or--0000-offset">§</a>示例：格式化 Zulu 或 <code>-00:00</code> 偏移量</h5>
+<p><a href="enum.PiecesOffset.html" title="enum jiff::fmt::temporal::PiecesOffset"><code>PiecesOffset</code></a> 不仅封装了数值偏移量，还封装了是否使用了 <code>Z</code> 或带符号的零。尽管很少需要这样做，但这允许使用这两种表示形式中的任意一种来格式化 <code>Pieces</code>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{
+    civil,
+    fmt::temporal::{Pieces, PiecesNumericOffset, PiecesOffset},
+    tz::Offset,
+};
+
+<span class="kw">let </span>pieces = Pieces::from(civil::date(<span class="number">1970</span>, <span class="number">1</span>, <span class="number">1</span>).at(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>))
+    .with_offset(Offset::UTC);
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"1970-01-01T00:00:00+00:00"</span>);
+
+<span class="kw">let </span>pieces = Pieces::from(civil::date(<span class="number">1970</span>, <span class="number">1</span>, <span class="number">1</span>).at(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>))
+    .with_offset(PiecesOffset::Zulu);
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"1970-01-01T00:00:00Z"</span>);
+
+<span class="kw">let </span>pieces = Pieces::from(civil::date(<span class="number">1970</span>, <span class="number">1</span>, <span class="number">1</span>).at(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>))
+    .with_offset(PiecesNumericOffset::from(Offset::UTC).with_negative_zero());
+<span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"1970-01-01T00:00:00-00:00"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.with_time_zone_name" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#960-962">源码</a><h4 class="code-header">pub fn <a href="#method.with_time_zone_name" class="fn">with_time_zone_name</a>&lt;'a&gt;(self, name: &amp;'a <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.str.html">str</a>) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'a&gt;</h4></section></summary><div class="docblock"><p>将此 <code>Pieces</code> 上的时区注解设置为给定的时区名称。</p>
+<p>在 <code>Pieces</code> 上设置时区注解是可选的。</p>
+<p>这是一个便捷例程，用于配合显式构造的 <a href="struct.TimeZoneAnnotation.html" title="struct jiff::fmt::temporal::TimeZoneAnnotation"><code>TimeZoneAnnotation</code></a> 调用 <a href="struct.Pieces.html#method.with_time_zone_annotation" title="method jiff::fmt::temporal::Pieces::with_time_zone_annotation"><code>Pieces::with_time_zone_annotation</code></a> 来设置时区名称。</p>
+<h5 id="example-11"><a class="doc-anchor" href="#example-11">§</a>示例</h5>
+<p>此示例展示了使用此例程是多么容易搬起石头砸自己的脚：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::fmt::temporal::{Pieces, TimeZoneAnnotation};
+
+<span class="kw">let </span><span class="kw-2">mut </span>pieces = Pieces::parse(<span class="string">"2025-01-03T07:55+02[Africa/Cairo]"</span>)<span class="question-mark">?</span>;
+pieces = pieces.with_time_zone_name(<span class="string">"Australia/Bluey"</span>);
+<span class="comment">// This is nonsense because `Australia/Bluey` isn't a valid time zone!
+</span><span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03T07:55:00+02:00[Australia/Bluey]"</span>);
+</code></pre></div>
+<p>这充分说明了 <code>Pieces</code> 基本上是一个“愚钝”的透传类型，只是原样传递它所包含的数据，即便数据本身毫无意义。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.with_time_zone_offset" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#999-1001">源码</a><h4 class="code-header">pub fn <a href="#method.with_time_zone_offset" class="fn">with_time_zone_offset</a>(self, offset: <a class="struct" href="../../tz/struct.Offset.html" title="struct jiff::tz::Offset">Offset</a>) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'static&gt;</h4></section></summary><div class="docblock"><p>将此 <code>Pieces</code> 上的时区注解设置为给定的偏移量。</p>
+<p>在 <code>Pieces</code> 上设置时区注解是可选的。</p>
+<p>这是一个便捷例程，用于配合显式构造的 <a href="struct.TimeZoneAnnotation.html" title="struct jiff::fmt::temporal::TimeZoneAnnotation"><code>TimeZoneAnnotation</code></a> 调用 <a href="struct.Pieces.html#method.with_time_zone_annotation" title="method jiff::fmt::temporal::Pieces::with_time_zone_annotation"><code>Pieces::with_time_zone_annotation</code></a> 来设置时区偏移量。</p>
+<p>请注意，这与 <a href="struct.Pieces.html#method.with_offset" title="method jiff::fmt::temporal::Pieces::with_offset"><code>Pieces::with_offset</code></a> 不同。此例程设置的是时区注解内部的偏移量，而 <code>Pieces::with_offset</code> 设置的是时间戳本身的偏移量。当时间戳偏移量与时区注解偏移量同时存在时，两者必须等价，否则该日期时间字符串就不是有效的 Temporal ISO 8601 字符串。不过，使用 <code>Pieces</code> 可以格式化出偏移量不匹配的字符串。</p>
+<h5 id="example-12"><a class="doc-anchor" href="#example-12">§</a>示例</h5>
+<p>此示例展示了使用此例程是多么容易搬起石头砸自己的脚：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::{Pieces, TimeZoneAnnotation}, tz};
+
+<span class="kw">let </span><span class="kw-2">mut </span>pieces = Pieces::parse(<span class="string">"2025-01-03T07:55+02[Africa/Cairo]"</span>)<span class="question-mark">?</span>;
+pieces = pieces.with_time_zone_offset(tz::offset(-<span class="number">7</span>));
+<span class="comment">// This is nonsense because the offset `+02` does not match `-07`.
+</span><span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03T07:55:00+02:00[-07:00]"</span>);
+</code></pre></div>
+<p>这充分说明了 <code>Pieces</code> 基本上是一个“愚钝”的透传类型，只是原样传递它所包含的数据，即便数据本身毫无意义。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.with_time_zone_annotation" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1032-1037">源码</a><h4 class="code-header">pub fn <a href="#method.with_time_zone_annotation" class="fn">with_time_zone_annotation</a>&lt;'a&gt;(
+    self,
+    ann: <a class="struct" href="struct.TimeZoneAnnotation.html" title="struct jiff::fmt::temporal::TimeZoneAnnotation">TimeZoneAnnotation</a>&lt;'a&gt;,
+) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'a&gt;</h4></section></summary><div class="docblock"><p>返回带有给定时区注解的新 <code>Pieces</code>。</p>
+<p>在 <code>Pieces</code> 上设置时区注解是可选的。</p>
+<p>你可能会发现使用 <a href="struct.Pieces.html#method.with_time_zone_name" title="method jiff::fmt::temporal::Pieces::with_time_zone_name"><code>Pieces::with_time_zone_name</code></a> 或 <a href="struct.Pieces.html#method.with_time_zone_offset" title="method jiff::fmt::temporal::Pieces::with_time_zone_offset"><code>Pieces::with_time_zone_offset</code></a> 更加方便。</p>
+<h5 id="example-13"><a class="doc-anchor" href="#example-13">§</a>示例</h5>
+<p>此示例展示了使用此例程是多么容易搬起石头砸自己的脚：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::fmt::temporal::{Pieces, TimeZoneAnnotation};
+
+<span class="kw">let </span><span class="kw-2">mut </span>pieces = Pieces::parse(<span class="string">"2025-01-03T07:55+02[Africa/Cairo]"</span>)<span class="question-mark">?</span>;
+pieces = pieces.with_time_zone_annotation(
+    TimeZoneAnnotation::from(<span class="string">"Canada/Yukon"</span>),
+);
+<span class="comment">// This is nonsense because the offset `+02` is never valid for the
+// `Canada/Yukon` time zone.
+</span><span class="macro">assert_eq!</span>(pieces.to_string(), <span class="string">"2025-01-03T07:55:00+02:00[Canada/Yukon]"</span>);
+</code></pre></div>
+<p>这充分说明了 <code>Pieces</code> 基本上是一个“愚钝”的透传类型，只是原样传递它所包含的数据，即便数据本身毫无意义。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.into_owned" class="method"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1054-1063">源码</a><h4 class="code-header">pub fn <a href="#method.into_owned" class="fn">into_owned</a>(self) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'static&gt;</h4></section></summary><div class="docblock"><p>将此 <code>Pieces</code> 转换为生命周期为 <code>'static</code> 的“拥有所有权”值。</p>
+<p>在此上下文中，“拥有所有权”的值是指时区注解名称（如果存在的话），例如 <code>2025-01-03T07:55-07[Canada/Yukon]</code> 中的 <code>Canada/Yukon</code>。在解析为 <code>Pieces</code> 时，时区注解名称是借用的。但调用者可能会发现使用拥有所有权的值更为方便。调用此方法后，内部借用的字符串将被复制到新的堆分配字符串中。</p>
+<p>如果 <code>Pieces</code> 没有时区注解、已经拥有所有权，或者时区注解是一个偏移量，则此操作不执行任何操作。</p>
+</div></details></div></details></div><h2 id="trait-implementations" class="section-header">Trait 实现<a href="#trait-implementations" class="anchor">§</a></h2><div id="trait-implementations-list"><details class="toggle implementors-toggle" open><summary><section id="impl-Clone-for-Pieces%3C'n%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#414">源码</a><a href="#impl-Clone-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html" title="trait core::clone::Clone">Clone</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.clone" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#414">源码</a><a href="#method.clone" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#tymethod.clone" class="fn">clone</a>(&amp;self) -&gt; Self</h4></section></summary><div class='docblock'>Returns a duplicate of the value. <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#tymethod.clone">Read more</a></div></details><details class="toggle method-toggle" open><summary><section id="method.clone_from" class="method trait-impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.0.0, const unstable">1.0.0 (const: <a href="https://github.com/rust-lang/rust/issues/142757" title="Tracking issue for const_clone">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#245-247">源码</a></span><a href="#method.clone_from" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#method.clone_from" class="fn">clone_from</a>(&amp;mut self, source: &amp;Self)</h4></section></summary><div class='docblock'>Performs copy-assignment from <code>source</code>. <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#method.clone_from">Read more</a></div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-Debug-for-Pieces%3C'n%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#414">源码</a><a href="#impl-Debug-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Debug.html" title="trait core::fmt::Debug">Debug</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.fmt" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#414">源码</a><a href="#method.fmt" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Debug.html#tymethod.fmt" class="fn">fmt</a>(&amp;self, f: &amp;mut <a class="struct" href="https://doc.rust-lang.org/1.101.0/core/fmt/struct.Formatter.html" title="struct core::fmt::Formatter">Formatter</a>&lt;'_&gt;) -&gt; <a class="type" href="https://doc.rust-lang.org/1.101.0/core/fmt/type.Result.html" title="type core::fmt::Result">Result</a></h4></section></summary><div class='docblock'>Formats the value using the given formatter. <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Debug.html#tymethod.fmt">Read more</a></div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-Display-for-Pieces%3C'n%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1109-1120">源码</a><a href="#impl-Display-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display">Display</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.fmt-1" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1110-1119">源码</a><a href="#method.fmt-1" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html#tymethod.fmt" class="fn">fmt</a>(&amp;self, f: &amp;mut <a class="struct" href="https://doc.rust-lang.org/1.101.0/core/fmt/struct.Formatter.html" title="struct core::fmt::Formatter">Formatter</a>&lt;'_&gt;) -&gt; <a class="type" href="https://doc.rust-lang.org/1.101.0/core/fmt/type.Result.html" title="type core::fmt::Result">Result</a></h4></section></summary><div class='docblock'>Formats the value using the given formatter. <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html#tymethod.fmt">Read more</a></div></details></div></details><section id="impl-Eq-for-Pieces%3C'n%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#414">源码</a><a href="#impl-Eq-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/cmp/trait.Eq.html" title="trait core::cmp::Eq">Eq</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section><details class="toggle implementors-toggle" open><summary><section id="impl-From%3C%26Zoned%3E-for-Pieces%3C'a%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1095-1107">源码</a><a href="#impl-From%3C%26Zoned%3E-for-Pieces%3C'a%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'a&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;&amp;'a <a class="struct" href="../../struct.Zoned.html" title="struct jiff::Zoned">Zoned</a>&gt; for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'a&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1097-1106">源码</a><a href="#method.from" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html#tymethod.from" class="fn">from</a>(zdt: &amp;'a <a class="struct" href="../../struct.Zoned.html" title="struct jiff::Zoned">Zoned</a>) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'a&gt;</h4></section></summary><div class='docblock'>Converts to this type from the input type.</div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-From%3C(Timestamp,+Offset)%3E-for-Pieces%3C'static%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1088-1093">源码</a><a href="#impl-From%3C(Timestamp,+Offset)%3E-for-Pieces%3C'static%3E" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;(<a class="struct" href="../../struct.Timestamp.html" title="struct jiff::Timestamp">Timestamp</a>, <a class="struct" href="../../tz/struct.Offset.html" title="struct jiff::tz::Offset">Offset</a>)&gt; for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'static&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from-1" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1090-1092">源码</a><a href="#method.from-1" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html#tymethod.from" class="fn">from</a>((ts, offset): (<a class="struct" href="../../struct.Timestamp.html" title="struct jiff::Timestamp">Timestamp</a>, <a class="struct" href="../../tz/struct.Offset.html" title="struct jiff::tz::Offset">Offset</a>)) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'static&gt;</h4></section></summary><div class='docblock'>Converts to this type from the input type.</div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-From%3CDate%3E-for-Pieces%3C'static%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1066-1071">源码</a><a href="#impl-From%3CDate%3E-for-Pieces%3C'static%3E" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;<a class="struct" href="../../civil/struct.Date.html" title="struct jiff::civil::Date">Date</a>&gt; for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'static&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from-2" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1068-1070">源码</a><a href="#method.from-2" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html#tymethod.from" class="fn">from</a>(date: <a class="struct" href="../../civil/struct.Date.html" title="struct jiff::civil::Date">Date</a>) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'static&gt;</h4></section></summary><div class='docblock'>Converts to this type from the input type.</div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-From%3CDateTime%3E-for-Pieces%3C'static%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1073-1078">源码</a><a href="#impl-From%3CDateTime%3E-for-Pieces%3C'static%3E" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;<a class="struct" href="../../civil/struct.DateTime.html" title="struct jiff::civil::DateTime">DateTime</a>&gt; for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'static&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from-3" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1075-1077">源码</a><a href="#method.from-3" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html#tymethod.from" class="fn">from</a>(dt: <a class="struct" href="../../civil/struct.DateTime.html" title="struct jiff::civil::DateTime">DateTime</a>) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'static&gt;</h4></section></summary><div class='docblock'>Converts to this type from the input type.</div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-From%3CTimestamp%3E-for-Pieces%3C'static%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1080-1086">源码</a><a href="#impl-From%3CTimestamp%3E-for-Pieces%3C'static%3E" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;<a class="struct" href="../../struct.Timestamp.html" title="struct jiff::Timestamp">Timestamp</a>&gt; for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'static&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from-4" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#1082-1085">源码</a><a href="#method.from-4" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html#tymethod.from" class="fn">from</a>(ts: <a class="struct" href="../../struct.Timestamp.html" title="struct jiff::Timestamp">Timestamp</a>) -&gt; <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'static&gt;</h4></section></summary><div class='docblock'>Converts to this type from the input type.</div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-Hash-for-Pieces%3C'n%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#414">源码</a><a href="#impl-Hash-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/hash/trait.Hash.html" title="trait core::hash::Hash">Hash</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.hash" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#414">源码</a><a href="#method.hash" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/hash/trait.Hash.html#tymethod.hash" class="fn">hash</a>&lt;__H: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/hash/trait.Hasher.html" title="trait core::hash::Hasher">Hasher</a>&gt;(&amp;self, state: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut __H</a>)</h4></section></summary><div class='docblock'>Feeds this value into the given <a href="https://doc.rust-lang.org/1.101.0/core/hash/trait.Hasher.html" title="trait core::hash::Hasher"><code>Hasher</code></a>. <a href="https://doc.rust-lang.org/1.101.0/core/hash/trait.Hash.html#tymethod.hash">Read more</a></div></details><details class="toggle method-toggle" open><summary><section id="method.hash_slice" class="method trait-impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.3.0">1.3.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/hash/mod.rs.html#234-236">源码</a></span><a href="#method.hash_slice" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/hash/trait.Hash.html#method.hash_slice" class="fn">hash_slice</a>&lt;H&gt;(data: &amp;[Self], state: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut H</a>)<div class="where">where
+    H: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/hash/trait.Hasher.html" title="trait core::hash::Hasher">Hasher</a>,
+    Self: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h4></section></summary><div class='docblock'>Feeds a slice of this type into the given <a href="https://doc.rust-lang.org/1.101.0/core/hash/trait.Hasher.html" title="trait core::hash::Hasher"><code>Hasher</code></a>. <a href="https://doc.rust-lang.org/1.101.0/core/hash/trait.Hash.html#method.hash_slice">Read more</a></div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-PartialEq-for-Pieces%3C'n%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#414">源码</a><a href="#impl-PartialEq-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/cmp/trait.PartialEq.html" title="trait core::cmp::PartialEq">PartialEq</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.eq" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#414">源码</a><a href="#method.eq" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/cmp/trait.PartialEq.html#tymethod.eq" class="fn">eq</a>(&amp;self, other: &amp;Self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a></h4></section></summary><div class='docblock'>Equality operator <code>==</code>. <a href="https://doc.rust-lang.org/1.101.0/core/cmp/trait.PartialEq.html#tymethod.eq">Read more</a></div></details><details class="toggle method-toggle" open><summary><section id="method.ne" class="method trait-impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.0.0, const unstable">1.0.0 (const: <a href="https://github.com/rust-lang/rust/issues/143800" title="Tracking issue for const_cmp">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/cmp.rs.html#278">源码</a></span><a href="#method.ne" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/cmp/trait.PartialEq.html#method.ne" class="fn">ne</a>(&amp;self, other: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;Rhs</a>) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a></h4></section></summary><div class='docblock'>Inequality operator <code>!=</code>. <a href="https://doc.rust-lang.org/1.101.0/core/cmp/trait.PartialEq.html#method.ne">Read more</a></div></details></div></details><section id="impl-StructuralPartialEq-for-Pieces%3C'n%3E" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/temporal/pieces.rs.html#414">源码</a><a href="#impl-StructuralPartialEq-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.StructuralPartialEq.html" title="trait core::marker::StructuralPartialEq">StructuralPartialEq</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section></div><h2 id="synthetic-implementations" class="section-header">自动 Trait 实现<a href="#synthetic-implementations" class="anchor">§</a></h2><div id="synthetic-implementations-list"><section id="impl-Forget-for-Pieces%3C'n%3E" class="impl"><a href="#impl-Forget-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Forget.html" title="trait core::marker::Forget">Forget</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section><section id="impl-Freeze-for-Pieces%3C'n%3E" class="impl"><a href="#impl-Freeze-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Freeze.html" title="trait core::marker::Freeze">Freeze</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section><section id="impl-RefUnwindSafe-for-Pieces%3C'n%3E" class="impl"><a href="#impl-RefUnwindSafe-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/panic/unwind_safe/trait.RefUnwindSafe.html" title="trait core::panic::unwind_safe::RefUnwindSafe">RefUnwindSafe</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section><section id="impl-Send-for-Pieces%3C'n%3E" class="impl"><a href="#impl-Send-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section><section id="impl-Sync-for-Pieces%3C'n%3E" class="impl"><a href="#impl-Sync-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section><section id="impl-Unpin-for-Pieces%3C'n%3E" class="impl"><a href="#impl-Unpin-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Unpin.html" title="trait core::marker::Unpin">Unpin</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section><section id="impl-UnsafeUnpin-for-Pieces%3C'n%3E" class="impl"><a href="#impl-UnsafeUnpin-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.UnsafeUnpin.html" title="trait core::marker::UnsafeUnpin">UnsafeUnpin</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section><section id="impl-UnwindSafe-for-Pieces%3C'n%3E" class="impl"><a href="#impl-UnwindSafe-for-Pieces%3C'n%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'n&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/panic/unwind_safe/trait.UnwindSafe.html" title="trait core::panic::unwind_safe::UnwindSafe">UnwindSafe</a> for <a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a>&lt;'n&gt;</h3></section></div><h2 id="blanket-implementations" class="section-header">通用实现<a href="#blanket-implementations" class="anchor">§</a></h2><div id="blanket-implementations-list"><details class="toggle implementors-toggle"><summary><section id="impl-Any-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/any.rs.html#142">源码</a><a href="#impl-Any-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/any/trait.Any.html" title="trait core::any::Any">Any</a> for T<div class="where">where
+    T: 'static + ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.type_id" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/any.rs.html#143">源码</a><a href="#method.type_id" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/any/trait.Any.html#tymethod.type_id" class="fn">type_id</a>(&amp;self) -&gt; <a class="struct" href="https://doc.rust-lang.org/1.101.0/core/any/struct.TypeId.html" title="struct core::any::TypeId">TypeId</a></h4></section></summary><div class='docblock'>Gets the <code>TypeId</code> of <code>self</code>. <a href="https://doc.rust-lang.org/1.101.0/core/any/trait.Any.html#tymethod.type_id">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-Borrow%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#212">源码</a><a href="#impl-Borrow%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.Borrow.html" title="trait core::borrow::Borrow">Borrow</a>&lt;T&gt; for T<div class="where">where
+    T: ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.borrow" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#214">源码</a><a href="#method.borrow" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.Borrow.html#tymethod.borrow" class="fn">borrow</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;T</a></h4></section></summary><div class='docblock'>Immutably borrows from an owned value. <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.Borrow.html#tymethod.borrow">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-BorrowMut%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#221">源码</a><a href="#impl-BorrowMut%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.BorrowMut.html" title="trait core::borrow::BorrowMut">BorrowMut</a>&lt;T&gt; for T<div class="where">where
+    T: ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.borrow_mut" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#222">源码</a><a href="#method.borrow_mut" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.BorrowMut.html#tymethod.borrow_mut" class="fn">borrow_mut</a>(&amp;mut self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut T</a></h4></section></summary><div class='docblock'>Mutably borrows from an owned value. <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.BorrowMut.html#tymethod.borrow_mut">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-CloneToUninit-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#648">源码</a><a href="#impl-CloneToUninit-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.CloneToUninit.html" title="trait core::clone::CloneToUninit">CloneToUninit</a> for T<div class="where">where
+    T: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html" title="trait core::clone::Clone">Clone</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.clone_to_uninit" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#650">源码</a><a href="#method.clone_to_uninit" class="anchor">§</a><h4 class="code-header">unsafe fn <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.CloneToUninit.html#tymethod.clone_to_uninit" class="fn">clone_to_uninit</a>(&amp;self, dest: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>)</h4></section></summary><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>clone_to_uninit</code>)</span></div></span><div class='docblock'>Performs copy-assignment from <code>self</code> to <code>dest</code>. <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.CloneToUninit.html#tymethod.clone_to_uninit">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-From%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#787">源码</a><a href="#impl-From%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;T&gt; for T</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from-5" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#790">源码</a><a href="#method.from-5" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html#tymethod.from" class="fn">from</a>(t: T) -&gt; T</h4></section></summary><div class="docblock"><p>返回未修改的参数。</p>
+</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-Into%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#769-771">源码</a><a href="#impl-Into%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html" title="trait core::convert::Into">Into</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#779">源码</a><a href="#method.into" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html#tymethod.into" class="fn">into</a>(self) -&gt; U</h4></section></summary><div class="docblock"><p>调用 <code>U::from(self)</code>。</p>
+<p>也就是说，此转换的具体行为取决于 <code><a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;T&gt; for U</code> 的实现。</p>
+</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-ToOwned-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#72-74">源码</a><a href="#impl-ToOwned-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html" title="trait alloc::borrow::ToOwned">ToOwned</a> for T<div class="where">where
+    T: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html" title="trait core::clone::Clone">Clone</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Owned" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#76">源码</a><a href="#associatedtype.Owned" class="anchor">§</a><h4 class="code-header">type <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#associatedtype.Owned" class="associatedtype">Owned</a> = T</h4></section></summary><div class='docblock'>The resulting type after obtaining ownership.</div></details><details class="toggle method-toggle" open><summary><section id="method.to_owned" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#77">源码</a><a href="#method.to_owned" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#tymethod.to_owned" class="fn">to_owned</a>(&amp;self) -&gt; T</h4></section></summary><div class='docblock'>Creates owned data from borrowed data, usually by cloning. <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#tymethod.to_owned">Read more</a></div></details><details class="toggle method-toggle" open><summary><section id="method.clone_into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#81">源码</a><a href="#method.clone_into" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#method.clone_into" class="fn">clone_into</a>(&amp;self, target: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut T</a>)</h4></section></summary><div class='docblock'>Uses borrowed data to replace owned data, usually by cloning. <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#method.clone_into">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-ToString-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/string.rs.html#3012">源码</a><a href="#impl-ToString-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/alloc/string/trait.ToString.html" title="trait alloc::string::ToString">ToString</a> for T<div class="where">where
+    T: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display">Display</a> + ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.to_string" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/string.rs.html#3014">源码</a><a href="#method.to_string" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/alloc/string/trait.ToString.html#tymethod.to_string" class="fn">to_string</a>(&amp;self) -&gt; <a class="struct" href="https://doc.rust-lang.org/1.101.0/alloc/string/struct.String.html" title="struct alloc::string::String">String</a></h4></section></summary><div class='docblock'>Converts the given value to a <code>String</code>. <a href="https://doc.rust-lang.org/1.101.0/alloc/string/trait.ToString.html#tymethod.to_string">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-TryFrom%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#814-816">源码</a><a href="#impl-TryFrom%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html" title="trait core::convert::Into">Into</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Error" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#818">源码</a><a href="#associatedtype.Error" class="anchor">§</a><h4 class="code-header">type <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#associatedtype.Error" class="associatedtype">Error</a> = <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a></h4></section></summary><div class='docblock'>The type returned in the event of a conversion error.</div></details><details class="toggle method-toggle" open><summary><section id="method.try_from" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#821">源码</a><a href="#method.try_from" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#tymethod.try_from" class="fn">try_from</a>(value: U) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;T, <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a>&gt;</h4></section></summary><div class='docblock'>Performs the conversion.</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-TryInto%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#798-800">源码</a><a href="#impl-TryInto%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryInto.html" title="trait core::convert::TryInto">TryInto</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Error-1" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#802">源码</a><a href="#associatedtype.Error-1" class="anchor">§</a><h4 class="code-header">type <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryInto.html#associatedtype.Error" class="associatedtype">Error</a> = &lt;U as <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;T&gt;&gt;::<a class="associatedtype" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#associatedtype.Error" title="type core::convert::TryFrom::Error">Error</a></h4></section></summary><div class='docblock'>The type returned in the event of a conversion error.</div></details><details class="toggle method-toggle" open><summary><section id="method.try_into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#805">源码</a><a href="#method.try_into" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryInto.html#tymethod.try_into" class="fn">try_into</a>(self) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;U, &lt;U as <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;T&gt;&gt;::<a class="associatedtype" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#associatedtype.Error" title="type core::convert::TryFrom::Error">Error</a>&gt;</h4></section></summary><div class='docblock'>Performs the conversion.</div></details></div></details></div></section></div></main></body></html>

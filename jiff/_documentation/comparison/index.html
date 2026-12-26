@@ -1,0 +1,879 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="与其他 Rust 日期时间 crate 的比较"><title>jiff::_documentation::comparison - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="jiff" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module comparison</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../jiff/index.html">jiff</a><span class="version">0.2.46</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module comparison</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#comparison-with-other-rust-datetime-crates" title="Comparison with other Rust datetime crates">Comparison with other Rust datetime crates</a><ul><li><a href="#chrono-v0438" title="`chrono` (v0.4.38)"><code>chrono</code> (v0.4.38)</a></li><li><a href="#time-v0336" title="`time` (v0.3.36)"><code>time</code> (v0.3.36)</a></li><li><a href="#hifitime-v390" title="`hifitime` (v3.9.0)"><code>hifitime</code> (v3.9.0)</a></li><li><a href="#icu-v150" title="`icu` (v1.5.0)"><code>icu</code> (v1.5.0)</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In jiff::<wbr>_<wbr>documentation</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">jiff</a>::<wbr><a href="../index.html">_documentation</a></div><h1>模块 <span>comparison</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/jiff/lib.rs.html#805">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><h2 id="comparison-with-other-rust-datetime-crates"><a class="doc-anchor" href="#comparison-with-other-rust-datetime-crates">§</a>与其他 Rust 日期时间 crate 的对比</h2>
+<p>本文档旨在将 Jiff 与 Rust 生态中其他各个主流的开源日期时间库进行对比。如果你觉得这份列表中遗漏了某个库，请提交一个 issue 告知。我更倾向于仅将已在生产环境中使用或拥有相当数量用户的库添加到此列表中。</p>
+<p>本文档的目标是尽可能做到 <em>客观描述</em>且<em>在实质上完整</em>。例如，“Chrono 的 API 设计比 Jiff 更好”就是一个相当模糊的价值判断，别人很容易提出反对意见。但“Chrono 允许使用 <code>Copy</code> 的带时区日期时间类型，而 Jiff 不允许”则是一项事实对比，人们可以用它来 <em>支撑</em> Chrono 的 API 设计优于 Jiff 的观点。换言之，本文档应提供“对比事实”，而避免做出价值判断。</p>
+<p>就完整性而言，期待这里达到 100% 的完成度大概并不现实。我们可不是在寻找克洛格果实（Korok Seeds）。相反，本文档追求的是 <em>实质性</em>的完备。也就是说，如果 Jiff 与另一个库之间存在某项差异，既可能影响人们选用哪个库的决定，又能够以描述性的方式表述清楚，那么它大概就应该收录在本文档中。</p>
+<p>本文档目前的状态是既 <em>不完整</em>，又 <em>带有偏向性</em>。也就是说，这份初稿由 Jiff 的作者撰写，没有听取其他 crate 维护者的任何意见。（致其他 crate 维护者：欢迎提出反馈，哪怕只是提交一个 issue 也好。）</p>
+<p>请注意，本文档包含许多代码片段。你可以在仓库根目录下使用 <code>cargo test --doc _documentation::comparison</code> 对它们进行测试。</p>
+<h3 id="chrono-v0438"><a class="doc-anchor" href="#chrono-v0438">§</a><a href="https://docs.rs/chrono"><code>chrono</code></a> (v0.4.38)</h3>
+<p>Chrono 是一个提供带时区日期时间类型的 Rust 日期时间库。</p>
+<p>对于以下对比，使用包含下列依赖项的 <code>Cargo.toml</code> 应当能够运行本节中的任意程序：</p>
+<div class="example-wrap"><pre class="language-toml"><code>anyhow = &quot;1.0.81&quot;
+chrono = &quot;0.4.38&quot;
+chrono-tz = { version = &quot;0.9.0&quot;, features = [&quot;serde&quot;] }
+jiff = { version = &quot;0.2.0&quot;, features = [&quot;serde&quot;] }
+serde = &quot;1.0.203&quot;
+serde_json = &quot;1.0.117&quot;
+tzfile = &quot;0.1.3&quot;</code></pre></div><h4 id="time-zone-database-integration"><a class="doc-anchor" href="#time-zone-database-integration">§</a>时区数据库集成</h4>
+<p>Jiff 会自动与你的时区数据库副本集成。在 Unix 上，它通常位于 <code>/usr/share/zoneinfo</code>。而在 Windows 上，由于没有标准位置，Jiff 默认会依赖 <code>jiff-tzdb</code>，从而将整个数据库嵌入到你的二进制文件中。Jiff 对你隐藏了这些细节。例如，若要将一个民用时间转换为特定时区中的绝对时间：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::civil::date;
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt = date(<span class="number">2024</span>, <span class="number">6</span>, <span class="number">30</span>).at(<span class="number">9</span>, <span class="number">46</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2024-06-30T09:46:00-04:00[America/New_York]"</span>);
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>对于 Chrono，一种推荐的选项是使用 <a href="https://docs.rs/chrono-tz"><code>chrono-tz</code></a> crate：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::Context;
+<span class="kw">use </span>chrono::TimeZone;
+<span class="kw">use </span>chrono_tz::America::New_York;
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt = New_York.with_ymd_and_hms(<span class="number">2024</span>, <span class="number">6</span>, <span class="number">30</span>, <span class="number">9</span>, <span class="number">46</span>, <span class="number">0</span>)
+        .single()
+        .context(<span class="string">"invalid naive time"</span>)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2024-06-30 09:46:00 EDT"</span>);
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p><code>chrono-tz</code> 的工作方式是将完整的时区数据库副本嵌入到你的二进制文件中，其中每个时区都表示为一个 Rust 值，可通过 <code>use</code> 导入。这种做法的一个缺点是，你需要依赖 <code>chrono-tz</code> 的更新才能获取最新的时区信息。这种做法的一个优点是你永远不必担心终端用户的系统状态。另一个优点是，这使得 <code>TimeZone</code> Trait 实现能够经由 <code>&amp;Tz</code> 成为 <code>Copy</code>，进而让 <code>chrono::DateTime</code> 成为 <code>Copy</code>。相比之下，在 Jiff 中，<code>TimeZone</code> 永远不是 <code>Copy</code>。由于 <code>Zoned</code> 内嵌了一个 <code>TimeZone</code>，<code>Zoned</code> 也永远不是 <code>Copy</code>。</p>
+<p>另一个推荐的选项是 <a href="https://docs.rs/tzfile"><code>tzfile</code></a> crate。与 <code>chrono-tz</code> 不同，<code>tzfile</code> crate 会尝试从你系统的时区数据库副本中读取时区数据。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::Context;
+<span class="kw">use </span>chrono::TimeZone;
+<span class="kw">use </span>tzfile::Tz;
+
+<span class="attr">#[cfg(unix)]
+</span><span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>tz = Tz::named(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>zdt = (<span class="kw-2">&amp;</span>tz).with_ymd_and_hms(<span class="number">2024</span>, <span class="number">6</span>, <span class="number">30</span>, <span class="number">9</span>, <span class="number">46</span>, <span class="number">0</span>)
+        .single()
+        .context(<span class="string">"invalid naive time"</span>)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2024-06-30 09:46:00 EDT"</span>);
+    <span class="prelude-val">Ok</span>(())
+}
+
+<span class="comment">// `tzfile` exposes a platform specific API, which means
+// users of the crate have to deal with platform differences
+// themselves.
+</span><span class="attr">#[cfg(not(unix))]
+</span><span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>但请注意，在撰写本文时（2024-07-11），<code>tzfile::Tz::named</code> 每次调用都会从磁盘读取并解析相应的时区规则。相反，在 Jiff 中，所有按名称进行的时区查找都会被缓存。这在你的使用场景中可能重要，也可能无关紧要。</p>
+<h4 id="jiff-losslessly-roundtrips-time-zone-aware-datetimes"><a class="doc-anchor" href="#jiff-losslessly-roundtrips-time-zone-aware-datetimes">§</a>Jiff 支持带时区日期时间的无损往返</h4>
+<p>在 Jiff 中，启用 <code>serde</code> 支持后，可以对 <code>Zoned</code> 值进行无损的序列化与反序列化。这意味着在反序列化之后，你可以期望它仍然能够执行支持夏令时（DST）的算术运算：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, ToSpan, Zoned};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt = date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">10</span>).at(<span class="number">1</span>, <span class="number">59</span>, <span class="number">59</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+
+    <span class="kw">let </span>json = serde_json::to_string_pretty(<span class="kw-2">&amp;</span>zdt)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(json, <span class="string">"\"2024-03-10T01:59:59-05:00[America/New_York]\""</span>);
+
+    <span class="kw">let </span>got: Zoned = serde_json::from_str(<span class="kw-2">&amp;</span>json)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(got.to_string(), <span class="string">"2024-03-10T01:59:59-05:00[America/New_York]"</span>);
+    <span class="kw">let </span>next = got.checked_add(<span class="number">1</span>.minute())<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(next.to_string(), <span class="string">"2024-03-10T03:00:59-04:00[America/New_York]"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>请注意，当我们加上一分钟时，由于所选时区进入了夏令时，民用时间跳变到了 <code>03:00</code>。同时还可以注意到偏移量从 <code>-05</code> 变为了 <code>-04</code>。</p>
+<p>与之相比，Chrono 也支持 <code>serde</code>，但不支持 <code>chrono-tz</code> 或 <code>tzfile</code>。一种选择是使用它针对 <code>TimeZone</code> Trait 的 <code>Local</code> 实现：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::Context;
+<span class="kw">use </span>chrono::{DateTime, FixedOffset, Local, TimeDelta, TimeZone};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt = Local.with_ymd_and_hms(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">10</span>, <span class="number">1</span>, <span class="number">59</span>, <span class="number">59</span>)
+        .single()
+        .context(<span class="string">"invalid naive time"</span>)<span class="question-mark">?</span>;
+
+    <span class="kw">let </span>json = serde_json::to_string_pretty(<span class="kw-2">&amp;</span>zdt)<span class="question-mark">?</span>;
+    <span class="comment">// Chrono only serializes the offset, which makes lossless
+    // deserialization impossible. Chrono loses the time zone
+    // information.
+    </span><span class="macro">assert_eq!</span>(json, <span class="string">"\"2024-03-10T01:59:59-05:00\""</span>);
+
+    <span class="comment">// The serialized datetime has no time zone information,
+    // so unless there is some out-of-band information saying
+    // what its time zone is, we're forced to use a fixed offset:
+    </span><span class="kw">let </span>got: DateTime&lt;FixedOffset&gt; = serde_json::from_str(<span class="kw-2">&amp;</span>json)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(got.to_string(), <span class="string">"2024-03-10 01:59:59 -05:00"</span>);
+    <span class="kw">let </span>next = got.checked_add_signed(TimeDelta::minutes(<span class="number">1</span>))
+        .context(<span class="string">"arithmetic failed"</span>)<span class="question-mark">?</span>;
+    <span class="comment">// This is correct for fixed offset, but it's no longer
+    // DST aware.
+    </span><span class="macro">assert_eq!</span>(next.to_string(), <span class="string">"2024-03-10 02:00:59 -05:00"</span>);
+
+    <span class="comment">// We could deserialize into a `DateTime&lt;Local&gt;`, but this
+    // requires knowing that the time zone of the datetime matches
+    // local time zone. Which you might know. But you might not.
+    </span><span class="kw">let </span>got: DateTime&lt;Local&gt; = serde_json::from_str(<span class="kw-2">&amp;</span>json)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(got.to_string(), <span class="string">"2024-03-10 01:59:59 -05:00"</span>);
+    <span class="kw">let </span>next = got.checked_add_signed(TimeDelta::minutes(<span class="number">1</span>))
+        .context(<span class="string">"arithmetic failed"</span>)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(next.to_string(), <span class="string">"2024-03-10 03:00:59 -04:00"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>或者，如果你拥有来自 <code>chrono-tz</code> 的 <code>Tz</code>。但在这种情况下，由于 <code>chrono-tz</code> 不支持 Serde，你必须将其转换为 <code>DateTime&lt;FixedOffset&gt;</code>。与上面一样，反序列化之后你将失去夏令时安全的算术运算能力：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::Context;
+<span class="kw">use </span>chrono::{DateTime, FixedOffset, TimeDelta, TimeZone};
+<span class="kw">use </span>chrono_tz::America::New_York;
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt = New_York.with_ymd_and_hms(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">10</span>, <span class="number">1</span>, <span class="number">59</span>, <span class="number">59</span>)
+        .single()
+        .context(<span class="string">"invalid naive time"</span>)<span class="question-mark">?</span>;
+
+    <span class="kw">let </span>json = serde_json::to_string_pretty(<span class="kw-2">&amp;</span>zdt.fixed_offset())<span class="question-mark">?</span>;
+    <span class="comment">// Chrono only serializes the offset, which makes lossless
+    // deserialization impossible. Chrono loses the time zone
+    // information.
+    </span><span class="macro">assert_eq!</span>(json, <span class="string">"\"2024-03-10T01:59:59-05:00\""</span>);
+
+    <span class="comment">// The serialized datetime has no time zone information,
+    // so unless there is some out-of-band information saying
+    // what its time zone is, we're forced to use a fixed offset:
+    </span><span class="kw">let </span>got: DateTime&lt;FixedOffset&gt; = serde_json::from_str(<span class="kw-2">&amp;</span>json)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(got.to_string(), <span class="string">"2024-03-10 01:59:59 -05:00"</span>);
+    <span class="kw">let </span>next = got.checked_add_signed(TimeDelta::minutes(<span class="number">1</span>))
+        .context(<span class="string">"arithmetic failed"</span>)<span class="question-mark">?</span>;
+    <span class="comment">// This is correct for fixed offset, but it's no longer
+    // DST aware.
+    </span><span class="macro">assert_eq!</span>(next.to_string(), <span class="string">"2024-03-10 02:00:59 -05:00"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>解决这一问题的主要方式（也是 <code>java.time</code>、Temporal 和 Jiff 所采用的方式），是支持 <a href="https://datatracker.ietf.org/doc/rfc9557/">RFC 9557</a>。否则，要在 Chrono 中完整实现 Jiff 的功能，唯一的办法就是定义一种自定义序列化格式，同时包含时刻、时区标识符 <em>和</em>偏移量。（当反序列化过去为未来创建的日期时间，而由于时区数据库的变更其偏移量已发生变化时，该偏移量用于解决冲突。）</p>
+<h4 id="jiff-provides-support-for-zone-aware-calendar-arithmetic"><a class="doc-anchor" href="#jiff-provides-support-for-zone-aware-calendar-arithmetic">§</a>Jiff 支持带时区的日历算术</h4>
+<p>借助 Jiff，你可以将天这样的非均匀单位加到带时区的日期时间上，也可以将日期时间之间的时间跨度表示为天这样的非均匀单位，并且两者的结果保持一致。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, ToSpan, Unit};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt1 = date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">9</span>).at(<span class="number">21</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>zdt2 = zdt1.checked_add(<span class="number">1</span>.day())<span class="question-mark">?</span>;
+
+    <span class="comment">// Even though 2 o'clock didn't occur on 2024-03-10, adding 1 day
+    // returns the same civil time the next day.
+    </span><span class="macro">assert_eq!</span>(zdt2.to_string(), <span class="string">"2024-03-10T21:00:00-04:00[America/New_York]"</span>);
+    <span class="comment">// The span of time is 23 hours:
+    </span><span class="macro">assert_eq!</span>(<span class="kw-2">&amp;</span>zdt2 - <span class="kw-2">&amp;</span>zdt1, <span class="number">23</span>.hours().fieldwise());
+    <span class="comment">// But if you ask for the span in units of days, you get exactly 1:
+    </span><span class="macro">assert_eq!</span>(zdt1.until((Unit::Day, <span class="kw-2">&amp;</span>zdt2))<span class="question-mark">?</span>, <span class="number">1</span>.day().fieldwise());
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>这一点非常重要且难以正确处理，因为有些天只有 23 小时（通常是一年中夏令时开始的那天），而有些天有 25 小时（通常是一年中夏令时结束的那天）。使用 Jiff，你可以在日历单位和时钟单位之间无缝往返，而无需担心“天”是否会被以不同的方式解读。</p>
+<p>Chrono 对此有一定程度的支持。也就是说，它能够以感知时区的方式加上天数，但无法在两个带时区的日期时间之间生成包含天数的、且与加上天数保持一致的时间跨度。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::Context;
+<span class="kw">use </span>chrono::{Days, TimeDelta, TimeZone};
+<span class="kw">use </span>chrono_tz::America::New_York;
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt1 = New_York.with_ymd_and_hms(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">9</span>, <span class="number">21</span>, <span class="number">0</span>, <span class="number">0</span>)
+        .single()
+        .context(<span class="string">"invalid naive time"</span>)<span class="question-mark">?</span>;
+
+    <span class="comment">// Adding 1 day via TimeDelta leads to a result that is
+    // 24 hours later, including the gap at 2am on 2024-03-10.
+    // As a result, you get a different civil time, which is
+    // usually not what is intended.
+    </span><span class="kw">let </span>zdt2 = zdt1.checked_add_signed(TimeDelta::days(<span class="number">1</span>))
+        .context(<span class="string">"adding a time delta failed"</span>)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt2.to_string(), <span class="string">"2024-03-10 22:00:00 EDT"</span>);
+
+    <span class="comment">// However, Chrono does expose a separate API for adding
+    // units of days specifically. This does get you the
+    // correct result.
+    </span><span class="kw">let </span>zdt2 = zdt1.checked_add_days(Days::new(<span class="number">1</span>))
+        .context(<span class="string">"adding days failed"</span>)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt2.to_string(), <span class="string">"2024-03-10 21:00:00 EDT"</span>);
+
+    <span class="comment">// The only way to compute a duration between two datetimes
+    // in Chrono is with a `TimeDelta`:
+    </span><span class="kw">let </span>delta = zdt2.signed_duration_since(<span class="kw-2">&amp;</span>zdt1);
+    <span class="comment">// And since `TimeDelta` assumes all days are exactly 24
+    // hours long, you get a result of `0` days. If this were
+    // a fold, the number of days would be `1`, but you'd also
+    // have a number of hours equal to `1`.
+    </span><span class="macro">assert_eq!</span>(delta.num_days(), <span class="number">0</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div><h4 id="jiff-losslessly-roundtrips-durations"><a class="doc-anchor" href="#jiff-losslessly-roundtrips-durations">§</a>Jiff 支持时长的无损往返</h4>
+<p>Jiff 实现了一种接近 ISO 8601 的格式，为其 <code>Span</code> 类型提供无损序列化与反序列化。<code>Span</code> 同时涵盖日历单位和时钟单位。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{Span, ToSpan};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>span = <span class="number">5</span>.years().months(<span class="number">2</span>).days(<span class="number">1</span>).hours(<span class="number">20</span>);
+    <span class="kw">let </span>json = serde_json::to_string_pretty(<span class="kw-2">&amp;</span>span)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(json, <span class="string">"\"P5Y2M1DT20H\""</span>);
+
+    <span class="kw">let </span>got: Span = serde_json::from_str(<span class="kw-2">&amp;</span>json)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(got, span.fieldwise());
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>Chrono <a href="https://github.com/chronotope/chrono/issues/117">目前其时长类型不支持 Serde</a>。</p>
+<h4 id="jiff-supports-dealing-with-gaps-in-civil-time"><a class="doc-anchor" href="#jiff-supports-dealing-with-gaps-in-civil-time">§</a>Jiff 支持处理民用时间中的间隙</h4>
+<p>民用时间中的间隙最常发生在某个地区进入夏令时的时候。此时，该地区时钟上的某些时间会被跳过，根本不会出现。（重叠则发生在时钟被拨回时，通常是退出夏令时的时候。在这种情况下，时钟上的某些时间会重复出现。）</p>
+<p>在上述两种情况下，Jiff 都支持通过其“兼容（compatible）”策略自动选择一个“合理”的结果（如 <a href="https://datatracker.ietf.org/doc/html/rfc5545">RFC 5545</a> 所规定）。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Zoned;
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="comment">// This is a gap. The default strategy takes the time after the gap.
+    </span><span class="kw">let </span>zdt: Zoned = <span class="string">"2024-03-10 02:30[America/New_York]"</span>.parse()<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2024-03-10T03:30:00-04:00[America/New_York]"</span>);
+
+    <span class="comment">// This is a fold. The default strategy takes the time before the fold.
+    </span><span class="kw">let </span>zdt: Zoned = <span class="string">"2024-11-03 01:30[America/New_York]"</span>.parse()<span class="question-mark">?</span>;
+    <span class="comment">// The time after the fold would be identical,
+    // except the offset would be -05.
+    </span><span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2024-11-03T01:30:00-04:00[America/New_York]"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>Jiff 还会通过 <code>tz::AmbiguousZoned</code>、<code>tz::AmbiguousTimestamp</code> 和 <code>tz::AmbiguousOffset</code> 公开与有歧义的民用日期时间相关的所有可用信息。这使调用方能够实现任意自己想要的策略。</p>
+<p>虽然 Chrono 能让你处理重叠，但在遇到间隙时它只会返回 <code>MappedLocalTime::None</code>，且不附带任何额外信息。因此在这种情况下，除了返回错误之外，你确实无法方便地采取其他措施：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::Context;
+<span class="kw">use </span>chrono::{offset::MappedLocalTime, TimeZone};
+<span class="kw">use </span>chrono_tz::America::New_York;
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="comment">// For gaps, Chrono exposes no additional information.
+    </span><span class="kw">let </span>mapped = New_York.with_ymd_and_hms(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">10</span>, <span class="number">2</span>, <span class="number">30</span>, <span class="number">0</span>);
+    <span class="macro">assert_eq!</span>(mapped, MappedLocalTime::None);
+
+    <span class="comment">// For folds, Chrono gives you the two choices.
+    // This is approximately equivalent to what Jiff exposes
+    // in the case of a fold.
+    </span><span class="kw">let </span>zdt = New_York.with_ymd_and_hms(<span class="number">2024</span>, <span class="number">11</span>, <span class="number">3</span>, <span class="number">1</span>, <span class="number">30</span>, <span class="number">0</span>)
+        .earliest()
+        .context(<span class="string">"invalid datetime"</span>)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2024-11-03 01:30:00 EDT"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div><h4 id="jiff-supports-rounding-durations"><a class="doc-anchor" href="#jiff-supports-rounding-durations">§</a>Jiff 支持对时长进行舍入</h4>
+<p>在 Jiff 中，可以对两个日期时间之间计算出的时长进行舍入：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, RoundMode, ToSpan, Unit, ZonedDifference};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt1 = date(<span class="number">2001</span>, <span class="number">11</span>, <span class="number">18</span>).at(<span class="number">8</span>, <span class="number">30</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>zdt2 = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">11</span>).at(<span class="number">22</span>, <span class="number">38</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+
+    <span class="kw">let </span>round_options = ZonedDifference::new(<span class="kw-2">&amp;</span>zdt2)
+        .largest(Unit::Year)
+        .smallest(Unit::Day)
+        .mode(RoundMode::HalfExpand);
+    <span class="kw">let </span>span = zdt1.until(round_options)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(span.fieldwise(), <span class="number">22</span>.years().months(<span class="number">7</span>).days(<span class="number">24</span>));
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>虽然 Chrono 支持通过其 <code>chrono::duration::DurationRound</code> Trait 对日期时间本身进行舍入，但它不支持对时长本身进行舍入。事实上，它的主要时长类型 <code>TimeDelta</code> 是一种类似 <code>std::time::Duration</code> 的“绝对”时长（只不过它是有符号的）。它不像 Jiff 那样跟踪各个独立单位的值，而是将所有内容归一化为一个以纳秒计数的 96 位整数。在这种表示方式下，不可能对天这样的非均匀单位进行夏令时安全的舍入。</p>
+<h4 id="jiff-supports-zone-aware-rounding-of-durations"><a class="doc-anchor" href="#jiff-supports-zone-aware-rounding-of-durations">§</a>Jiff 支持感知时区的时长舍入</h4>
+<p>Jiff 的时长舍入能够感知时区。例如，在舍入到天数时，它知道在存在间隙的日子里将 11.5 小时向上舍入为 1 天，而在存在重叠的日子里将 12 小时向下舍入为 0 天。唯一的要求是我们需要提供一个参考日期时间，以便据此解释该时间跨度。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, SpanRound, ToSpan, Unit};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>gapday = date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">10</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>foldday = date(<span class="number">2024</span>, <span class="number">11</span>, <span class="number">3</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+
+    <span class="kw">let </span>span1 = <span class="number">11</span>.hours().minutes(<span class="number">30</span>);
+    <span class="kw">let </span>span2 = span1.round(
+        SpanRound::new().smallest(Unit::Day).relative(<span class="kw-2">&amp;</span>gapday),
+    )<span class="question-mark">?</span>;
+    <span class="comment">// rounds up, even though on a normal day 11.5 hours would round down.
+    </span><span class="macro">assert_eq!</span>(span2, <span class="number">1</span>.day().fieldwise());
+
+    <span class="kw">let </span>span1 = <span class="number">12</span>.hours();
+    <span class="kw">let </span>span2 = span1.round(
+        SpanRound::new().smallest(Unit::Day).relative(<span class="kw-2">&amp;</span>foldday),
+    )<span class="question-mark">?</span>;
+    <span class="comment">// rounds down, even though on a normal day 12 hours would round up.
+    </span><span class="macro">assert_eq!</span>(span2, <span class="number">0</span>.days().fieldwise());
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>与上一节相同，Chrono 不支持对时长进行舍入，也不支持相对于参考日期时间对 <code>Days</code> 这样的单位进行舍入。</p>
+<h4 id="jiff-supports-re-balancing-durations"><a class="doc-anchor" href="#jiff-supports-re-balancing-durations">§</a>Jiff 支持对时长进行重新平衡</h4>
+<p>这个示例与上面的类似，只是我们选择了一个更小的“最大”单位：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, RoundMode, ToSpan, Unit, ZonedDifference};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt1 = date(<span class="number">2001</span>, <span class="number">11</span>, <span class="number">18</span>).at(<span class="number">8</span>, <span class="number">30</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>zdt2 = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">11</span>).at(<span class="number">22</span>, <span class="number">38</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+
+    <span class="kw">let </span>round_options = ZonedDifference::new(<span class="kw-2">&amp;</span>zdt2)
+        .largest(Unit::Month)
+        .smallest(Unit::Day)
+        .mode(RoundMode::HalfExpand);
+    <span class="kw">let </span>span = zdt1.until(round_options)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(span, <span class="number">271</span>.months().days(<span class="number">24</span>).fieldwise());
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div><h4 id="jiff-supports-getting-the-nth-weekday-from-the-current-date"><a class="doc-anchor" href="#jiff-supports-getting-the-nth-weekday-from-the-current-date">§</a>Jiff 支持从当前日期获取 <code>nth</code> 个星期几</h4>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::civil::{date, Weekday};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">11</span>).at(<span class="number">22</span>, <span class="number">59</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt.weekday(), Weekday::Thursday);
+
+    <span class="kw">let </span>next_tuesday = zdt.nth_weekday(<span class="number">1</span>, Weekday::Tuesday)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(
+        next_tuesday.to_string(),
+        <span class="string">"2024-07-16T22:59:00-04:00[America/New_York]"</span>,
+    );
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>Chrono 确实有 <code>NaiveDate::from_weekday_of_month_opt</code>，但它只能统计某个月份中星期几的天数。（Jiff 中的对应方法是 <code>nth_weekday_of_month</code>。）此外，Chrono 的该方法仅适用于朴素日期，而不适用于带时区的日期时间。</p>
+<h4 id="jiff-supports-detecting-time-zone-offset-conflicts"><a class="doc-anchor" href="#jiff-supports-detecting-time-zone-offset-conflicts">§</a>Jiff 支持检测时区偏移量冲突</h4>
+<p>存储未来日期时间的问题之一在于时区规则可能会发生变化。例如，如果你在 2018 年存储了带时区的日期时间 <code>2020-01-15T12:00-02[America/Sao_Paulo]</code>，当时它会被视为处于夏令时，偏移量为 <code>-2</code>。然而到了 2019 年，该时区废除了夏令时，这使得该日期时间变得无效，因为它的偏移量 <em>应该</em>是 <code>-3</code>。</p>
+<p>Jiff 能够检测出此类冲突，并且默认情况下实际上会返回解析错误。我们通过使用旧版时区数据库副本创建并序列化一个带时区的日期时间，然后再尝试使用系统当前的时区数据库副本将其解析回来，来对此进行演示。（这也展示了 Jiff 支持同时使用多个时区数据库副本，但这里的主要目的是模拟“序列化日期时间、时区规则发生变化、反序列化日期时间”的过程。）</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::temporal::DateTimeParser, tz::{<span class="self">self</span>, TimeZoneDatabase}};
+
+<span class="comment">// We use a custom parser with a default configuration because we need
+// to ask the parser to use a different time zone database than the
+// default. This can't be done via the nice `"...".parse()` API one
+// would typically use.
+</span><span class="kw">static </span>PARSER: DateTimeParser = DateTimeParser::new();
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="comment">// Open a version of tzdb from before Brazil announced its abolition
+    // of daylight saving time.
+    </span><span class="kw">let </span>tzdb2018 = TimeZoneDatabase::from_dir(<span class="string">"path/to/tzdb-2018b"</span>)<span class="question-mark">?</span>;
+    <span class="comment">// Open the system tzdb.
+    </span><span class="kw">let </span>tzdb = tz::db();
+
+    <span class="comment">// Parse the same datetime string with the same parser, but using two
+    // different versions of tzdb.
+    </span><span class="kw">let </span>dt = <span class="string">"2020-01-15T12:00[America/Sao_Paulo]"</span>;
+    <span class="kw">let </span>zdt2018 = PARSER.parse_zoned_with(<span class="kw-2">&amp;</span>tzdb2018, dt)<span class="question-mark">?</span>;
+    <span class="kw">let </span>zdt = PARSER.parse_zoned_with(tzdb, dt)<span class="question-mark">?</span>;
+
+    <span class="comment">// Before DST was abolished, 2020-01-15 was in DST, which corresponded
+    // to UTC offset -02. Since DST rules applied to datetimes in the
+    // future, the 2018 version of tzdb would lead one to interpret
+    // 2020-01-15 as being in DST.
+    </span><span class="macro">assert_eq!</span>(zdt2018.offset(), tz::offset(-<span class="number">2</span>));
+    <span class="comment">// But DST was abolished in 2019, which means that 2020-01-15 was no
+    // no longer in DST. So after a tzdb update, the same datetime as above
+    // now has a different offset.
+    </span><span class="macro">assert_eq!</span>(zdt.offset(), tz::offset(-<span class="number">3</span>));
+
+    <span class="comment">// So if you try to parse a datetime serialized from an older copy of
+    // tzdb with a new copy of tzdb, you'll get an error under the default
+    // configuration because of `OffsetConflict::Reject`. This would succeed if
+    // you parsed it using tzdb2018!
+    </span><span class="macro">assert!</span>(PARSER.parse_zoned_with(tzdb, zdt2018.to_string()).is_err());
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>使用 Chrono 时，这种检查从根本上就无法实现，因为它不支持包含 IANA 时区标识符的交换格式。</p>
+<h4 id="jiff-supports-adding-durations-with-calendar-units"><a class="doc-anchor" href="#jiff-supports-adding-durations-with-calendar-units">§</a>Jiff 支持相加包含日历单位的时长</h4>
+<p>由于 <code>Span</code> 是 Jiff 将日历单位与时钟单位合二为一的唯一时长类型，因此可以自由地将它们相加。唯一的要求是，如果时间跨度包含日历单位，你需要提供一个参考日期。（因为从 4 月 1 日起的 1 个月比从 5 月 1 日起的 1 个月更短。）</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, ToSpan};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>span1 = <span class="number">2</span>.years().months(<span class="number">4</span>).days(<span class="number">25</span>).hours(<span class="number">23</span>);
+    <span class="kw">let </span>span2 = <span class="number">3</span>.hours();
+    <span class="kw">let </span>span3 = span1.checked_add((span2, date(<span class="number">2024</span>, <span class="number">1</span>, <span class="number">1</span>)))<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(span3.fieldwise(), <span class="number">2</span>.years().months(<span class="number">4</span>).days(<span class="number">26</span>).hours(<span class="number">2</span>));
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>虽然 Chrono 提供了 <code>Months</code> 和 <code>Days</code> 这样的类型，但无法将它们合并为一个类型，而且 Chrono 也不同时提供针对两者的运算。</p>
+<h4 id="jiff-supports-zone-aware-re-balancing-of-durations"><a class="doc-anchor" href="#jiff-supports-zone-aware-re-balancing-of-durations">§</a>Jiff 支持感知时区的时长重新平衡</h4>
+<p>如果你有一个 <code>1.day()</code> 的时间跨度并想将其换算为小时，那么该计算取决于那一天实际有多长。如果提供一个民用日期作为相对参考点，Jiff 会假设一天总是 24 小时：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil, SpanRound, ToSpan, Unit};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>relative = civil::date(<span class="number">2024</span>, <span class="number">4</span>, <span class="number">1</span>);
+    <span class="kw">let </span>span1 = <span class="number">1</span>.day();
+    <span class="kw">let </span>span2 = span1.round(
+        SpanRound::new().largest(Unit::Hour).relative(relative),
+    )<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(span2, <span class="number">24</span>.hours().fieldwise());
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>但如果在提供参考日期的同时也提供了时区，那么重新平衡就是支持夏令时安全的：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, SpanRound, ToSpan, Unit};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="comment">// In the case of a gap (typically transitioning in DST):
+    </span><span class="kw">let </span>zdt = date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">9</span>).at(<span class="number">21</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>span1 = <span class="number">1</span>.day();
+    <span class="kw">let </span>span2 = span1.round(
+        SpanRound::new().largest(Unit::Hour).relative(<span class="kw-2">&amp;</span>zdt)
+    )<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(span2, <span class="number">23</span>.hours().fieldwise());
+
+    <span class="comment">// In the case of a fold (typically transitioning out of DST):
+    </span><span class="kw">let </span>zdt = date(<span class="number">2024</span>, <span class="number">11</span>, <span class="number">2</span>).at(<span class="number">21</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>span1 = <span class="number">1</span>.day();
+    <span class="kw">let </span>span2 = span1.round(
+        SpanRound::new().largest(Unit::Hour).relative(<span class="kw-2">&amp;</span>zdt)
+    )<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(span2, <span class="number">25</span>.hours().fieldwise());
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div><h4 id="jiff-is-generally-faster-than-chrono"><a class="doc-anchor" href="#jiff-is-generally-faster-than-chrono">§</a>Jiff 通常比 Chrono 更快</h4>
+<p>在某些情况下 Chrono 会比 Jiff 更快，但对于同等操作，Jiff 总体上应当具备竞争力。Chrono 或 Jiff 通常不可能始终比对方更快，因为它们各自对基础类型采用了不同的表示方式。这进而导致根据你要执行的操作不同，有些操作更快而有些更慢。话虽如此，在格式化输出和解析方面，Jiff 一律快于 Chrono。</p>
+<div class="example-wrap"><pre class="language-text"><code>$ cd bench
+$ cargo bench -- --save-baseline base
+[.. snip ..]
+$ critcmp base -g &#39;(.*)/(?:jiff|chrono)$&#39;
+group                                                           baseline//chrono                       baseline//jiff
+-----                                                           ----------------                       --------------
+civil_datetime/add_days/diffyear/duration                       1.00      8.5±0.08ns        ? ?/sec    1.56     13.3±0.15ns        ? ?/sec
+civil_datetime/add_days/diffyear/span                                                                  1.00     23.9±0.13ns        ? ?/sec
+civil_datetime/add_days/sameyear/duration                       1.00      6.8±0.05ns        ? ?/sec    1.96     13.3±0.17ns        ? ?/sec
+civil_datetime/add_days/sameyear/span                                                                  1.00     23.8±0.13ns        ? ?/sec
+civil_datetime/to_timestamp_static/bundled                      2.05     22.3±0.24ns        ? ?/sec    1.00     10.9±0.14ns        ? ?/sec
+civil_datetime/to_timestamp_static/zoneinfo                     1.53     16.2±0.15ns        ? ?/sec    1.00     10.6±0.09ns        ? ?/sec
+civil_datetime/to_timestamp_tzdb_lookup/bundled                 1.00     32.0±0.15ns        ? ?/sec
+civil_datetime/to_timestamp_tzdb_lookup/zoneinfo                45.85  1919.7±6.17ns        ? ?/sec    1.00     41.9±0.15ns        ? ?/sec
+date/add_days/diffyear/duration                                 1.00      5.8±0.05ns        ? ?/sec    1.12      6.5±0.04ns        ? ?/sec
+date/add_days/diffyear/span                                                                            1.00      6.5±0.04ns        ? ?/sec
+date/add_days/one/duration                                      1.00      2.1±0.02ns        ? ?/sec    2.55      5.4±0.05ns        ? ?/sec
+date/add_days/one/span                                                                                 1.00      5.8±0.02ns        ? ?/sec
+date/add_days/sameyear/duration                                 1.00      2.1±0.01ns        ? ?/sec    3.08      6.5±0.05ns        ? ?/sec
+date/add_days/sameyear/span                                                                            1.00      6.5±0.05ns        ? ?/sec
+date/difference_days/duration                                   1.18      3.4±0.04ns        ? ?/sec    1.00      2.9±0.02ns        ? ?/sec
+date/difference_days/span                                                                              1.00      2.5±0.02ns        ? ?/sec
+date/tomorrow/diff-month                                        1.00      0.4±0.00ns        ? ?/sec    3.25      1.3±0.01ns        ? ?/sec
+date/tomorrow/diff-year                                         1.16      1.7±0.01ns        ? ?/sec    1.00      1.4±0.01ns        ? ?/sec
+date/tomorrow/same-month                                        1.00      0.4±0.00ns        ? ?/sec    1.99      0.8±0.00ns        ? ?/sec
+date/yesterday/diff-month                                       1.00      0.4±0.02ns        ? ?/sec    3.17      1.3±0.01ns        ? ?/sec
+date/yesterday/diff-year                                        1.85      2.0±0.01ns        ? ?/sec    1.00      1.1±0.01ns        ? ?/sec
+date/yesterday/same-month                                       1.00      0.4±0.03ns        ? ?/sec    1.72      0.7±0.02ns        ? ?/sec
+parse/civil_datetime                                            2.95     73.6±0.72ns        ? ?/sec    1.00     24.9±0.19ns        ? ?/sec
+parse/rfc2822                                                   3.09     59.9±0.30ns        ? ?/sec    1.00     19.3±0.17ns        ? ?/sec
+parse/strptime/oneshot                                          3.11    197.8±0.80ns        ? ?/sec    1.00     63.6±1.19ns        ? ?/sec
+parse/strptime/prebuilt                                         1.00     77.1±1.44ns        ? ?/sec
+print/civil_datetime                                            13.10   147.4±0.60ns        ? ?/sec    1.00     11.3±0.04ns        ? ?/sec
+print/iso8601_duration/long-time/duration/buffer                2.38     46.5±0.34ns        ? ?/sec    1.00     19.5±0.04ns        ? ?/sec
+print/iso8601_duration/long-time/duration/to_string             3.13     71.7±0.36ns        ? ?/sec    1.00     23.0±0.07ns        ? ?/sec
+print/iso8601_duration/short/duration/buffer                    2.65     32.3±0.30ns        ? ?/sec    1.00     12.2±0.04ns        ? ?/sec
+print/iso8601_duration/short/duration/to_string                 2.08     36.8±0.33ns        ? ?/sec    1.00     17.7±0.05ns        ? ?/sec
+print/iso8601_duration/tiny/duration/buffer                     2.74     31.6±0.32ns        ? ?/sec    1.00     11.6±0.03ns        ? ?/sec
+print/iso8601_duration/tiny/duration/to_string                  2.28     36.5±0.40ns        ? ?/sec    1.00     16.0±0.08ns        ? ?/sec
+print/rfc2822/buffer                                            4.91     64.6±0.59ns        ? ?/sec    1.00     13.2±0.03ns        ? ?/sec
+print/rfc2822/to_string                                         5.75    111.0±0.37ns        ? ?/sec    1.00     19.3±0.05ns        ? ?/sec
+print/rfc3339/buffer                                            3.79     64.2±0.56ns        ? ?/sec    1.00     17.0±0.14ns        ? ?/sec
+print/rfc3339/to_string                                         4.75    112.4±0.33ns        ? ?/sec    1.00     23.6±0.11ns        ? ?/sec
+print/rfc9557/buffer                                                                                   1.00     16.2±0.05ns        ? ?/sec
+print/rfc9557/to_string                                                                                1.00     22.2±0.07ns        ? ?/sec
+print/strftime/oneshot/buffer                                   3.90    213.9±1.99ns        ? ?/sec    1.00     54.8±0.32ns        ? ?/sec
+print/strftime/oneshot/to_string                                3.63    261.3±1.26ns        ? ?/sec    1.00     72.1±0.49ns        ? ?/sec
+print/strftime/oneshot/zoned                                                                           1.00     65.5±0.64ns        ? ?/sec
+print/strftime/prebuilt/buffer                                  1.00     85.4±0.52ns        ? ?/sec
+print/strftime/prebuilt/to_string                               1.00    147.4±0.76ns        ? ?/sec
+timestamp/add_time_secs/duration                                2.42      6.1±0.08ns        ? ?/sec    1.00      2.5±0.03ns        ? ?/sec
+timestamp/add_time_secs/span                                                                           1.00      3.8±0.06ns        ? ?/sec
+timestamp/add_time_subsec/duration                              2.10      6.1±0.04ns        ? ?/sec    1.00      2.9±0.02ns        ? ?/sec
+timestamp/add_time_subsec/span                                                                         1.00      8.1±0.09ns        ? ?/sec
+timestamp/every_hour_in_week/byhand                             16.15  1679.6±6.13ns        ? ?/sec    1.00    104.0±0.72ns        ? ?/sec
+timestamp/every_hour_in_week/series                                                                    1.00    105.9±0.66ns        ? ?/sec
+timestamp/from_seconds/integer                                  14.45     4.7±0.03ns        ? ?/sec    1.00      0.3±0.00ns        ? ?/sec
+timestamp/to_civil_datetime_offset_conversion                   1.65      7.3±0.02ns        ? ?/sec    1.00      4.4±0.04ns        ? ?/sec
+timestamp/to_civil_datetime_offset_holistic                                                            1.00      4.4±0.04ns        ? ?/sec
+timestamp/to_civil_datetime_static/America-New-York/bundled     1.00     16.0±0.16ns        ? ?/sec
+timestamp/to_civil_datetime_static/America-New-York/zoneinfo    1.42     18.4±0.11ns        ? ?/sec    1.00     13.0±0.11ns        ? ?/sec
+timestamp/to_civil_datetime_static/Asia-Shanghai/bundled        1.00     15.2±0.16ns        ? ?/sec
+timestamp/to_civil_datetime_static/Asia-Shanghai/zoneinfo       3.16     15.7±0.11ns        ? ?/sec    1.00      5.0±0.05ns        ? ?/sec
+zoned/fixed_offset_add_time/duration                            1.00      6.1±0.06ns        ? ?/sec    1.56      9.5±0.05ns        ? ?/sec
+zoned/fixed_offset_add_time/span                                                                       1.00     16.6±0.09ns        ? ?/sec
+zoned/fixed_offset_to_civil_datetime                            1.23      5.6±0.01ns        ? ?/sec    1.00      4.5±0.01ns        ? ?/sec
+zoned/fixed_offset_to_timestamp                                 3.15      1.2±0.01ns        ? ?/sec    1.00      0.4±0.00ns        ? ?/sec</code></pre></div>
+<p>欢迎在 <a href="https://github.com/BurntSushi/jiff/discussions">GitHub 的 Discussions 板块</a>提出有关基准测试的问题。</p>
+<h3 id="time-v0336"><a class="doc-anchor" href="#time-v0336">§</a><a href="https://docs.rs/time"><code>time</code></a> (v0.3.36)</h3>
+<p><code>time</code> 是一个提供感知时区偏移量的日期时间类型的 Rust 日期时间库。</p>
+<p>对于以下对比，使用包含下列依赖项的 <code>Cargo.toml</code> 应当能够运行本节中的任意程序：</p>
+<div class="example-wrap"><pre class="language-toml"><code>anyhow = &quot;1.0.81&quot;
+jiff = { version = &quot;0.2.0&quot;, features = [&quot;serde&quot;] }
+time = { version = &quot;0.3.36&quot;, features = [&quot;local-offset&quot;, &quot;macros&quot;, &quot;parsing&quot;] }
+time-tz = &quot;2.0.0&quot;</code></pre></div><h4 id="time-zone-database-integration-1"><a class="doc-anchor" href="#time-zone-database-integration-1">§</a>时区数据库集成</h4>
+<p>与 <code>chrono</code> 一样，<code>time</code> crate 开箱即用地并不提供读取系统时区数据库副本的任何功能。不过，有一个第三方 crate <a href="https://docs.rs/time-tz"><code>time-tz</code></a> 以类似于 <code>chrono-tz</code> 的方式提供了一定的时区支持。也就是说，它要求将时区数据打包到你的二进制文件中，并且不支持在可用时读取系统上的时区数据库副本。</p>
+<p>另请注意，<code>time</code> 的 API 并未提供使处理带时区日期时间变得符合人体工程学所需的扩展点。事实上，许多操作甚至完全无法表达。</p>
+<p><code>time</code> 主要支持的是“本地”时间这一概念。具体而言，它仅限于确定你系统的默认时区偏移量，仅此而已。也就是说，它不支持夏令时安全的算术运算：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::Context;
+<span class="kw">use </span>time::{ext::NumericalDuration, macros::datetime, Duration};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="comment">// We create a fixed datetime for testing purposes,
+    // but it's the same sort of value we would get back
+    // from `OffsetDateTime::now_local()`.
+    </span><span class="kw">let </span>dt1 = <span class="macro">datetime!</span>(<span class="number">2024</span>-<span class="number">03</span>-<span class="number">10 01</span>:<span class="number">30</span>:<span class="number">00 </span>-<span class="number">05</span>:<span class="number">00</span>);
+    <span class="kw">let </span>dt2 = dt1.checked_add(<span class="number">1</span>.hours())
+      .context(<span class="string">"datetime arithmetic failed"</span>)<span class="question-mark">?</span>;
+    <span class="comment">// The 2 o'clock hour didn't exist on 2024-03-10
+    // in New York.
+    </span><span class="macro">assert_eq!</span>(dt2.to_string(), <span class="string">"2024-03-10 2:30:00.0 -05:00:00"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p><code>time</code> 按当前的设计，从根本上就无法执行夏令时安全的算术运算，因为它的 <code>OffsetDateTime</code> 类型对时区规则一无所知。与之相比，Jiff 不仅允许你创建带偏移量的日期时间，还允许你创建带有 <em>时区</em>的日期时间：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, ToSpan};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt1 = date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">10</span>).at(<span class="number">1</span>, <span class="number">30</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>zdt2 = zdt1.checked_add(<span class="number">1</span>.hour())<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt2.to_string(), <span class="string">"2024-03-10T03:30:00-04:00[America/New_York]"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>如果你使用 <code>time-tz</code>，就可以让上面使用 <code>time</code> 的示例正常运行：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::Context;
+<span class="kw">use </span>time::{ext::NumericalDuration, macros::datetime, Duration};
+<span class="kw">use </span>time_tz::{OffsetDateTimeExt, Tz};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>tz = time_tz::timezones::db::america::NEW_YORK;
+
+    <span class="comment">// We create a fixed datetime for testing purposes,
+    // but it's the same sort of value we would get back
+    // from `OffsetDateTime::now_local()`.
+    </span><span class="kw">let </span>dt1 = <span class="macro">datetime!</span>(<span class="number">2024</span>-<span class="number">03</span>-<span class="number">10 01</span>:<span class="number">30</span>:<span class="number">00 </span>-<span class="number">05</span>:<span class="number">00</span>);
+    <span class="kw">let </span>dt2 = dt1.checked_add(<span class="number">1</span>.hours())
+      .context(<span class="string">"datetime arithmetic failed"</span>)<span class="question-mark">?
+      </span>.to_timezone(tz);
+    <span class="macro">assert_eq!</span>(dt2.to_string(), <span class="string">"2024-03-10 3:30:00.0 -04:00:00"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>但请注意，在打印日期时间之前必须小心调用 <code>.to_timezone()</code>。具体而言，它没有带时区的日期时间类型。</p>
+<p>在与 Chrono 的对比中，我列举了许多涉及时区的示例。我这样做是因为 Chrono 总体上支持夏令时安全的算术运算，但与 Jiff 所支持的实现存在许多细微差异。相反，<code>time</code> 没有带时区的日期时间类型，而 <code>time-tz</code> 提供的时区支持也极其有限。因此目前在这份文档中，我们不再赘述这一点。</p>
+<h4 id="time-supports-its-own-custom-format-description"><a class="doc-anchor" href="#time-supports-its-own-custom-format-description">§</a><code>time</code> 支持其自定义的格式描述</h4>
+<p>有些用户可能会觉得这种用法更容易上手：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>time::{macros::format_description, OffsetDateTime};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>format = <span class="macro">format_description!</span>(
+        <span class="string">"[year]-[month]-[day] [hour]:[minute]:[second] \
+         [offset_hour sign:mandatory]:[offset_minute]:[offset_second]"
+    </span>);
+    <span class="kw">let </span>odt = OffsetDateTime::parse(<span class="string">"2024-07-11 22:49:00 -04:00:00"</span>, <span class="kw-2">&amp;</span>format)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(odt.to_string(), <span class="string">"2024-07-11 22:49:00.0 -04:00:00"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>Jiff 确实通过 <code>jiff::fmt::strtime</code> 模块支持 <code>strptime</code>/<code>strftime</code> 风格的 API：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Zoned;
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt = Zoned::strptime(
+      <span class="string">"%Y-%m-%d %H:%M:%S %:z"</span>,
+      <span class="string">"2024-07-11 22:49:00 -04:00:00"</span>,
+    )<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2024-07-11T22:49:00-04:00[-04:00]"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p><code>time</code> 同样支持 <code>strptime</code>/<code>strftime</code> 风格的 API：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>time::OffsetDateTime;
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="comment">// I don't believe `time` supports `%:z`, so we just drop the colons here.
+    </span><span class="kw">let </span>format = time::format_description::parse_strftime_borrowed(
+        <span class="string">"%Y-%m-%d %H:%M:%S %z"
+    </span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>odt = OffsetDateTime::parse(<span class="string">"2024-07-11 22:49:00 -0400"</span>, <span class="kw-2">&amp;</span>format)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(odt.to_string(), <span class="string">"2024-07-11 22:49:00.0 -04:00:00"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div><h4 id="jiff-supports-rounding-datetimes"><a class="doc-anchor" href="#jiff-supports-rounding-datetimes">§</a>Jiff 支持对日期时间进行舍入</h4>
+<p>我们使用了一个带有固定偏移量的 <code>TimeZone</code> 的 <code>Zoned</code>。这与 <code>time</code> 的 <code>OffsetDateTime</code> 类型相同：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, tz::{<span class="self">self</span>, TimeZone}, Unit, Zoned};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>tz = TimeZone::fixed(tz::offset(-<span class="number">4</span>));
+    <span class="kw">let </span>zdt1 = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">11</span>).at(<span class="number">16</span>, <span class="number">46</span>, <span class="number">0</span>, <span class="number">0</span>).to_zoned(tz)<span class="question-mark">?</span>;
+    <span class="kw">let </span>zdt2 = zdt1.round(Unit::Hour)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt2.to_string(), <span class="string">"2024-07-11T17:00:00-04:00[-04:00]"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>但请注意，由于 Jiff 支持时区，你通常不需要（也不应当 <em>想要</em>）使用固定偏移量的日期时间。这是因为它们不考虑时区规则，因而无法提供夏令时安全的算术运算。相反，上面的代码应当这样编写（除非你有非常特殊的理由不这样做）：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, Unit};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="comment">// Can also use `.to_zoned(TimeZone::system())` to use your system's
+    // default time zone.
+    </span><span class="kw">let </span>zdt1 = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">11</span>).at(<span class="number">16</span>, <span class="number">46</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>zdt2 = zdt1.round(Unit::Hour)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt2.to_string(), <span class="string">"2024-07-11T17:00:00-04:00[America/New_York]"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>从现在起，为避免鼓励使用固定偏移量日期时间，我们将不再使用它们。</p>
+<p><code>time</code> crate 没有任何舍入 API。</p>
+<h4 id="jiff-supports-rounding-durations-1"><a class="doc-anchor" href="#jiff-supports-rounding-durations-1">§</a>Jiff 支持对时长进行舍入</h4>
+<p>在 Jiff 中，可以对两个日期时间之间计算出的时长进行舍入</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, RoundMode, ToSpan, Unit, ZonedDifference};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt1 = date(<span class="number">2001</span>, <span class="number">11</span>, <span class="number">18</span>).at(<span class="number">8</span>, <span class="number">30</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>zdt2 = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">11</span>).at(<span class="number">22</span>, <span class="number">38</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+
+    <span class="kw">let </span>round_options = ZonedDifference::new(<span class="kw-2">&amp;</span>zdt2)
+        .largest(Unit::Year)
+        .smallest(Unit::Day)
+        .mode(RoundMode::HalfExpand);
+    <span class="kw">let </span>span = zdt1.until(round_options)<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(span, <span class="number">22</span>.years().months(<span class="number">7</span>).days(<span class="number">24</span>).fieldwise());
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p><code>time</code> crate 没有任何舍入 API。</p>
+<h4 id="jiff-provides-support-for-calendar-arithmetic"><a class="doc-anchor" href="#jiff-provides-support-for-calendar-arithmetic">§</a>Jiff 支持日历算术</h4>
+<p>使用 Jiff，你可以加上包含日历单位的时长：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, ToSpan};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>zdt1 = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">11</span>).at(<span class="number">21</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>zdt2 = zdt1.checked_add(<span class="number">2</span>.years().months(<span class="number">6</span>).days(<span class="number">1</span>))<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(zdt2.to_string(), <span class="string">"2027-01-12T21:00:00-05:00[America/New_York]"</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p><code>time</code> crate 确实提供了通过 <code>Duration::days</code> 以天数为单位构造 <code>Duration</code> 的方法，但这当然需要假设每一天都是 24 小时。而且 <code>time</code> 不支持加上年或月。</p>
+<h4 id="jiff-supports-conveniently-re-balancing-durations"><a class="doc-anchor" href="#jiff-supports-conveniently-re-balancing-durations">§</a>Jiff 支持便捷地重新平衡时长</h4>
+<p>除了日历算术之外，Jiff 还支持根据你希望的最大单位对时长进行重新平衡：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{SpanRound, ToSpan, Unit};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="comment">// Balance down to seconds.
+    </span><span class="kw">let </span>span1 = <span class="number">4</span>.hours().minutes(<span class="number">36</span>).seconds(<span class="number">59</span>);
+    <span class="kw">let </span>span2 = span1.round(SpanRound::new().largest(Unit::Second))<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(span2, <span class="number">16_619</span>.seconds().fieldwise());
+
+    <span class="comment">// Now go back by balancing up to hours.
+    </span><span class="kw">let </span>span1 = <span class="number">16_619</span>.seconds();
+    <span class="kw">let </span>span2 = span1.round(SpanRound::new().largest(Unit::Hour))<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(span2, <span class="number">4</span>.hours().minutes(<span class="number">36</span>).seconds(<span class="number">59</span>).fieldwise());
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p><code>time</code> crate 的 <code>Duration</code> 类型可以相当轻松地从较大单位拆分到较小单位：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>time::{ext::NumericalDuration, Duration};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>span = <span class="number">4</span>.hours() + <span class="number">36</span>.minutes() + <span class="number">59</span>.seconds();
+    <span class="macro">assert_eq!</span>(span.whole_seconds(), <span class="number">16_619</span>);
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>但从较小单位重新聚合回较大单位却很困难：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>time::{ext::NumericalDuration, Duration};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>span = <span class="number">16_619</span>.seconds();
+    <span class="macro">assert_eq!</span>(span.whole_hours(), <span class="number">4</span>);
+    <span class="macro">assert_eq!</span>(span.whole_minutes(), <span class="number">276</span>);
+    <span class="macro">assert_eq!</span>(span.whole_seconds(), <span class="number">16_619</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>请注意，访问器只会报告该时间跨度包含多少个完整的较大单位，而无法将时间跨度拆分为更小的单位。要实现这一点，你必须自己进行计算：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>time::{convert::{Hour, Minute, Second}, ext::NumericalDuration, Duration};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span><span class="kw-2">mut </span>span = <span class="number">16_619</span>.seconds();
+    <span class="macro">assert_eq!</span>(span.whole_hours(), <span class="number">4</span>);
+    <span class="macro">assert_eq!</span>(span.whole_minutes() % Minute::per(Hour) <span class="kw">as </span>i64, <span class="number">36</span>);
+    <span class="macro">assert_eq!</span>(span.whole_seconds() % Second::per(Minute) <span class="kw">as </span>i64, <span class="number">59</span>);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div><h4 id="jiff-is-generally-faster-than-time"><a class="doc-anchor" href="#jiff-is-generally-faster-than-time">§</a>Jiff 通常比 <code>time</code> 更快</h4>
+<p>在解析和格式化输出方面，Jiff 通常比 <code>time</code> 更快，尽管并非总是如此。<code>time</code> 在日期算术方面有时会比 Jiff 更快，但幅度不大。（其中部分原因可能在于日期值的相等性比较更快，目前 <code>time</code> 在这方面确实比 Jiff 更快。）</p>
+<p>以下结果是使用 <code>time 0.3.47</code> 收集的。</p>
+<div class="example-wrap"><pre class="language-text"><code>$ cd bench
+$ cargo bench -- --save-baseline baseline
+[.. snip ..]
+$ critcmp base -g &#39;(.*)/(?:jiff|time)$&#39;
+group                                                           baseline//time                       baseline//jiff
+-----                                                           --------------                       --------------
+civil_datetime/add_days/diffyear/duration                       1.00      7.8±0.08ns        ? ?/sec  1.67     12.9±0.19ns        ? ?/sec
+civil_datetime/add_days/diffyear/span                                                                1.00     18.0±0.28ns        ? ?/sec
+civil_datetime/add_days/sameyear/duration                       1.00      7.8±0.11ns        ? ?/sec  1.66     12.9±0.16ns        ? ?/sec
+civil_datetime/add_days/sameyear/span                                                                1.00     18.0±0.25ns        ? ?/sec
+date/add_days/diffyear/duration                                 1.00      3.8±0.02ns        ? ?/sec  1.67      6.3±0.04ns        ? ?/sec
+date/add_days/diffyear/span                                                                          1.00      4.9±0.05ns        ? ?/sec
+date/add_days/one/duration                                      1.00      3.8±0.03ns        ? ?/sec  1.38      5.2±0.03ns        ? ?/sec
+date/add_days/one/span                                                                               1.00      5.8±0.06ns        ? ?/sec
+date/add_days/sameyear/duration                                 1.00      3.8±0.04ns        ? ?/sec  1.68      6.4±0.07ns        ? ?/sec
+date/add_days/sameyear/span                                                                          1.00      4.9±0.05ns        ? ?/sec
+date/days_in_month/leap/feb                                     1.90      1.1±0.01ns        ? ?/sec  1.00      0.6±0.03ns        ? ?/sec
+date/days_in_month/leap/nofeb                                   2.70      1.0±0.01ns        ? ?/sec  1.00      0.4±0.00ns        ? ?/sec
+date/days_in_month/noleap/feb                                   2.78      1.1±0.02ns        ? ?/sec  1.00      0.4±0.01ns        ? ?/sec
+date/days_in_month/noleap/nofeb                                 2.70      1.0±0.02ns        ? ?/sec  1.00      0.4±0.00ns        ? ?/sec
+date/difference_days/duration                                   1.00      2.1±0.02ns        ? ?/sec  1.41      2.9±0.04ns        ? ?/sec
+date/difference_days/span                                                                            1.00      2.4±0.03ns        ? ?/sec
+date/tomorrow/diff-month                                        1.00      0.4±0.02ns        ? ?/sec  3.42      1.4±0.01ns        ? ?/sec
+date/tomorrow/diff-year                                         1.00      1.0±0.01ns        ? ?/sec  1.59      1.5±0.01ns        ? ?/sec
+date/tomorrow/same-month                                        1.00      0.4±0.00ns        ? ?/sec  2.25      0.9±0.01ns        ? ?/sec
+date/yesterday/diff-month                                       1.00      0.4±0.01ns        ? ?/sec  3.65      1.4±0.02ns        ? ?/sec
+date/yesterday/diff-year                                        1.00      0.9±0.01ns        ? ?/sec  1.35      1.2±0.02ns        ? ?/sec
+date/yesterday/same-month                                       1.00      0.4±0.02ns        ? ?/sec  2.06      0.8±0.01ns        ? ?/sec
+datetime/add_years_months_days                                                                       1.00     29.1±0.18ns        ? ?/sec
+parse/civil_datetime                                            1.00     12.9±0.19ns        ? ?/sec  1.63     21.1±0.19ns        ? ?/sec
+parse/rfc2822                                                   2.24     43.4±1.90ns        ? ?/sec  1.00     19.4±0.15ns        ? ?/sec
+parse/strptime/oneshot                                                                               1.00     62.2±0.39ns        ? ?/sec
+parse/strptime/prebuilt                                         1.00     73.7±0.91ns        ? ?/sec
+print/civil_datetime                                            3.27     37.4±0.32ns        ? ?/sec  1.00     11.4±0.04ns        ? ?/sec
+print/rfc2822/buffer                                            1.55     20.4±0.08ns        ? ?/sec  1.00     13.2±0.05ns        ? ?/sec
+print/rfc2822/to_string                                         3.61     72.0±1.25ns        ? ?/sec  1.00     19.9±0.06ns        ? ?/sec
+print/rfc3339/buffer                                            1.33     22.1±0.29ns        ? ?/sec  1.00     16.7±0.11ns        ? ?/sec
+print/rfc3339/to_string                                         2.91     68.1±1.30ns        ? ?/sec  1.00     23.4±0.12ns        ? ?/sec
+print/rfc9557/buffer                                                                                 1.00     16.2±0.07ns        ? ?/sec
+print/rfc9557/to_string                                                                              1.00     22.6±0.20ns        ? ?/sec
+print/strftime/oneshot/buffer                                   6.88    421.5±1.39ns        ? ?/sec  1.00     61.3±0.82ns        ? ?/sec
+print/strftime/oneshot/to_string                                5.59    434.0±1.44ns        ? ?/sec  1.00     77.7±0.96ns        ? ?/sec
+print/strftime/oneshot/zoned                                                                         1.00     74.6±1.07ns        ? ?/sec
+print/strftime/prebuilt/buffer                                  1.00     97.7±0.99ns        ? ?/sec
+print/strftime/prebuilt/buffer/bespoke                          1.00    105.8±1.45ns        ? ?/sec
+print/strftime/prebuilt/to_string                               1.00    165.3±1.19ns        ? ?/sec
+print/strftime/prebuilt/to_string/bespoke                       1.00    175.0±1.79ns        ? ?/sec
+timestamp/add_time_secs/duration                                3.82      9.6±0.04ns        ? ?/sec  1.00      2.5±0.03ns        ? ?/sec
+timestamp/add_time_secs/span                                                                         1.00      3.7±0.05ns        ? ?/sec
+timestamp/add_time_subsec/duration                              3.33      9.7±0.09ns        ? ?/sec  1.00      2.9±0.03ns        ? ?/sec
+timestamp/add_time_subsec/span                                                                       1.00      7.8±0.08ns        ? ?/sec
+timestamp/every_hour_in_week/byhand                             14.30 1530.8±16.96ns        ? ?/sec  1.00    107.1±0.74ns        ? ?/sec
+timestamp/every_hour_in_week/series                                                                  1.00    105.8±1.01ns        ? ?/sec
+timestamp/from_seconds/integer                                  11.69     4.4±0.03ns        ? ?/sec  1.00      0.4±0.01ns        ? ?/sec
+timestamp/to_civil_datetime_offset_conversion                   1.00      3.9±0.03ns        ? ?/sec  1.49      5.8±0.04ns        ? ?/sec
+timestamp/to_civil_datetime_offset_holistic                     1.00      4.6±0.03ns        ? ?/sec  1.04      4.8±0.04ns        ? ?/sec
+zoned/fixed_offset_add_time/duration                            1.00      9.6±0.09ns        ? ?/sec  1.06     10.3±0.08ns        ? ?/sec
+zoned/fixed_offset_add_time/span                                                                     1.00     16.9±0.12ns        ? ?/sec
+zoned/fixed_offset_to_civil_datetime                            1.00      0.6±0.00ns        ? ?/sec  7.32      4.2±0.01ns        ? ?/sec
+zoned/fixed_offset_to_timestamp                                 6.08      1.8±0.02ns        ? ?/sec  1.00      0.3±0.01ns        ? ?/sec</code></pre></div>
+<p>欢迎在 <a href="https://github.com/BurntSushi/jiff/discussions">GitHub 的 Discussions 板块</a>提出有关基准测试的问题。</p>
+<h3 id="hifitime-v390"><a class="doc-anchor" href="#hifitime-v390">§</a><a href="https://docs.rs/hifitime"><code>hifitime</code></a> (v3.9.0)</h3>
+<p><code>hifitime</code> 是一个专注于工程与科学计算的日期时间库，适用于广义相对论和时间膨胀至关重要的场景。它支持多种不同时间尺度之间的转换：TAI、地球时（Terrestrial Time）、UTC、GPST 等，同时也支持闰秒。</p>
+<p>对于以下对比，使用包含下列依赖项的 <code>Cargo.toml</code> 应当能够运行本节中的任意程序：</p>
+<div class="example-wrap"><pre class="language-toml"><code>anyhow = &quot;1.0.81&quot;
+hifitime = &quot;3.9.0&quot;
+jiff = { version = &quot;0.2.0&quot;, features = [&quot;serde&quot;] }</code></pre></div><h4 id="time-zone-database-integration-2"><a class="doc-anchor" href="#time-zone-database-integration-2">§</a>时区数据库集成</h4>
+<p>与 <code>time</code> crate 一样，<code>hifitime</code> 不支持时区，也没有与时区数据库进行任何集成。<code>hifitime</code> 同样没有像 <code>time</code> 中那样与 <code>OffsetDateTime</code> 对应的类型。<code>hifitime</code> 拥有的唯一日期时间类型是 <code>Epoch</code>，它表示绝对时间。虽然你可以在它与民用时间之间进行转换（假设民用时间为 UTC），但 <code>hifitime</code> 中没有用于表示民用时间的数据类型。</p>
+<h4 id="hifitime-supports-leap-seconds"><a class="doc-anchor" href="#hifitime-supports-leap-seconds">§</a><code>hifitime</code> 支持闰秒</h4>
+<p>具体而言，当根据两个跨越正闰秒（即某一秒重复出现）的 <code>Epoch</code> 值计算时长时，<code>hifitime</code> 会正确报告准确的时长。话虽如此，为了得到准确的时长，必须将其中一种时间尺度转换为 TAI（或其他不包含闰秒的时间尺度）：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hifitime::{Duration, Epoch, TimeScale};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>e1: Epoch = <span class="string">"2015-06-30T23:00:00 UTC"</span>.parse()<span class="question-mark">?</span>;
+    <span class="kw">let </span>e2: Epoch = <span class="string">"2015-07-01T00:00:00 UTC"</span>.parse()<span class="question-mark">?</span>;
+    <span class="kw">let </span>e2 = e2.to_time_scale(TimeScale::TAI);
+
+    <span class="kw">let </span>duration = e2 - e1;
+    <span class="macro">assert_eq!</span>(duration, Duration::from_seconds(<span class="number">3_601.0</span>));
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>然而，Jiff <a href="https://github.com/BurntSushi/jiff/issues/7">不支持闰秒</a>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{Timestamp, ToSpan};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>ts1: Timestamp = <span class="string">"2015-06-30T23:00:00Z"</span>.parse()<span class="question-mark">?</span>;
+    <span class="kw">let </span>ts2: Timestamp = <span class="string">"2015-07-01T00:00:00Z"</span>.parse()<span class="question-mark">?</span>;
+    <span class="kw">let </span>span = ts2 - ts1;
+    <span class="macro">assert_eq!</span>(span, <span class="number">3_600</span>.seconds().fieldwise());
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>因此在这种情况下，Jiff 报告的时长为 <code>3,600</code> 秒，但正如 <code>hifitime</code> 所报告的，<em>实际</em>时长为 <code>3,601</code> 秒。</p>
+<h4 id="jiff-makes-checked-or-saturating-arithmetic-explicit"><a class="doc-anchor" href="#jiff-makes-checked-or-saturating-arithmetic-explicit">§</a>Jiff 显式区分受检算术与饱和算术</h4>
+<p>在 Jiff 中，是否需要饱和处理是 API 中明确界定的一部分。并且 <code>Add</code> 运算符的实现在溢出时会 panic：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{Timestamp, ToSpan};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>ts = Timestamp::MAX;
+    <span class="macro">assert!</span>(ts.checked_add(<span class="number">1</span>.day()).is_err());
+    <span class="macro">assert_eq!</span>(ts.saturating_add(<span class="number">1</span>.hour())<span class="question-mark">?</span>, ts);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>相比之下，<code>hifitime</code> 似乎在所有地方都使用饱和算术（不过我未能找到关于这一行为的文档说明，因此我不确定其预期语义是什么）：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hifitime::{Duration, Epoch};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>e1 = Epoch::from_unix_seconds(f64::MAX);
+    <span class="kw">let </span>e2 = e1 + Duration::from_days(<span class="number">1.0</span>);
+    <span class="macro">assert_eq!</span>(e1, e2);
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div><h3 id="icu-v150"><a class="doc-anchor" href="#icu-v150">§</a><a href="https://docs.rs/icu"><code>icu</code></a> (v1.5.0)</h3>
+<p>ICU4X 项目满足的需求与 <code>jiff</code> 略有不同。它的主要特性是历法计算（<code>icu::calendar</code>），支持公历、佛历、伊斯兰历、和历等不同历法系统之间的转换，以及本地化日期时间格式化（<code>icu::datetime</code>）。</p>
+<p>它不执行日期时间或时区算术运算，也没有时间戳或时长类型。</p>
+<p>当需要本地化日期格式化或历法转换时，可以使用 <code>icu</code> 来补充 <code>jiff</code>。为此，<a href="https://docs.rs/jiff-icu"><code>jiff-icu</code></a> crate 让 Jiff 与 ICU4X 数据类型之间的转换变得无缝顺畅。例如，若要从 Jiff 数据类型出发进行本地化：</p>
+<div class="example-wrap"><pre class="language-text"><code>use icu::{
+    calendar::{japanese::Japanese, DateTime},
+    datetime::TypedDateTimeFormatter,
+    locid::locale,
+};
+use jiff::Timestamp;
+use jiff_icu::ConvertFrom as _;
+
+fn main() -&gt; anyhow::Result&lt;()&gt; {
+    let ts: Timestamp = &quot;2024-09-10T23:37:20Z&quot;.parse()?;
+    let zoned = ts.in_tz(&quot;Asia/Tokyo&quot;)?;
+
+    // Create ICU datetime.
+    let datetime = DateTime::convert_from(zoned.datetime());
+
+    // Convert to Japanese calendar.
+    let japanese_datetime = DateTime::new_from_iso(datetime, Japanese::new());
+
+    // Format for the en-GB locale.
+    let formatter = TypedDateTimeFormatter::try_new(
+        &amp;locale!(&quot;en-GB&quot;).into(),
+        Default::default(),
+    )?;
+
+    // Assert that we get the expected result.
+    assert_eq!(
+        formatter.format(&amp;japanese_datetime).to_string(),
+        &quot;Sept 11, 6 Reiwa, 08:37:20&quot;,
+    );
+
+    Ok(())
+}</code></pre></div>
+<p>上述示例需要以下依赖项配置：</p>
+<div class="example-wrap"><pre class="language-toml"><code>anyhow = &quot;1.0.81&quot;
+icu = { version = &quot;1.5.0&quot;, features = [&quot;std&quot;] }
+jiff = { version = &quot;0.1.0&quot;, features = [&quot;serde&quot;] }
+jiff-icu = { version = &quot;0.1.0&quot; }</code></pre></div></div></details></section></div></main></body></html>

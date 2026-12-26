@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="通过字符串格式化或另一个错误构造 `Error`。"><title>format_err 位于 wasmtime_internal_core - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="wasmtime_internal_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">format_err</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../wasmtime_internal_core/index.html">wasmtime_<wbr>internal_<wbr>core</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">format_<wbr>err</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#string-formatting" title="String Formatting">String Formatting</a></li><li><a href="#from-another-error" title="From Another Error">From Another Error</a></li><li><a href="#from-an-anyhowerror" title="From an `anyhow::Error`">From an <code>anyhow::Error</code></a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate wasmtime_<wbr>internal_<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">wasmtime_internal_core</a></div><h1>宏 <span class="macro">format_<wbr>err</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/wasmtime_internal_core/error/macros.rs.html#87-105">源码</a> </span></div><pre class="rust item-decl"><code>macro_rules! format_err {
+    ( $message:literal $(,)? ) =&gt; { ... };
+    ( $message:literal , $( $args:tt )* ) =&gt; { ... };
+    ( $error:expr $(,)? ) =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>通过字符串格式化或另一个错误构造 <a href="error/struct.Error.html" title="struct wasmtime_internal_core::error::Error"><code>Error</code></a>。</p>
+<p>类似于 <code>anyhow::format_err!</code> 或 <code>anyhow::anyhow!</code>，但用于 <a href="error/struct.Error.html" title="struct wasmtime_internal_core::error::Error"><code>wasmtime::Error</code></a>。</p>
+<h2 id="string-formatting"><a class="doc-anchor" href="#string-formatting">§</a>字符串格式化</h2>
+<p>当第一个参数是字符串字面量时，它会被解释为格式字符串模板，其余参数为格式参数：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>wasmtime::{format_err, Error};
+
+<span class="kw">let </span>x = <span class="number">42</span>;
+<span class="kw">let </span>error: Error = <span class="macro">format_err!</span>(<span class="string">"x is {x}"</span>);
+<span class="macro">assert_eq!</span>(error.to_string(), <span class="string">"x is 42"</span>);
+
+<span class="kw">let </span>error: Error = <span class="macro">format_err!</span>(<span class="string">"x / 2 is {}"</span>, x / <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(error.to_string(), <span class="string">"x / 2 is 21"</span>);
+
+<span class="kw">let </span>error: Error = <span class="macro">format_err!</span>(<span class="string">"x + 1 is {y}"</span>, y = x + <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(error.to_string(), <span class="string">"x + 1 is 43"</span>);</code></pre></div><h2 id="from-another-error"><a class="doc-anchor" href="#from-another-error">§</a>基于其他错误构造</h2>
+<p>当第一个参数不是字符串字面量时，它会被视为外部错误并转换为 <a href="error/struct.Error.html" title="struct wasmtime_internal_core::error::Error"><code>Error</code></a>。该参数的类型必须能够传递给 <a href="error/struct.Error.html#method.new" title="associated function wasmtime_internal_core::error::Error::new"><code>Error::new</code></a> 或 <a href="error/struct.Error.html#method.msg" title="associated function wasmtime_internal_core::error::Error::msg"><code>Error::msg</code></a>。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![cfg(feature = <span class="string">"std"</span>)]
+</span><span class="kw">use </span>std::fmt;
+<span class="kw">use </span>wasmtime::{format_err, Error};
+
+<span class="attr">#[derive(Debug)]
+</span><span class="kw">struct </span>SomeOtherError(u32);
+
+<span class="kw">impl </span>fmt::Display <span class="kw">for </span>SomeOtherError {
+    <span class="kw">fn </span>fmt(<span class="kw-2">&amp;</span><span class="self">self</span>, f: <span class="kw-2">&amp;mut </span>fmt::Formatter&lt;<span class="lifetime">'_</span>&gt;) -&gt; fmt::Result {
+        <span class="macro">write!</span>(f, <span class="string">"some other error (code {})"</span>, <span class="self">self</span>.<span class="number">0</span>)
+    }
+}
+
+<span class="kw">impl </span>std::error::Error <span class="kw">for </span>SomeOtherError {}
+
+<span class="kw">let </span>error: Error = <span class="macro">format_err!</span>(SomeOtherError(<span class="number">36</span>));
+<span class="macro">assert!</span>(error.is::&lt;SomeOtherError&gt;());
+<span class="macro">assert_eq!</span>(error.to_string(), <span class="string">"some other error (code 36)"</span>);</code></pre></div><h2 id="from-an-anyhowerror"><a class="doc-anchor" href="#from-an-anyhowerror">§</a>基于 <code>anyhow::Error</code> 构造</h2>
+<p><code>format_err!</code> 宏始终可以将 <code>anyhow::Error</code> 转换为 <code>wasmtime::Error</code>；但当启用 <code>"anyhow"</code> Cargo 特性时，生成的错误对 <a href="error/struct.Error.html#method.is" title="method wasmtime_internal_core::error::Error::is"><code>error.is::&lt;anyhow::Error&gt;()</code></a> 调用也将返回 true。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![cfg(feature = <span class="string">"anyhow"</span>)]
+</span><span class="kw">use </span>wasmtime::format_err;
+
+<span class="kw">let </span>anyhow_error: anyhow::Error = <span class="macro">anyhow::anyhow!</span>(<span class="string">"aw crap"</span>);
+<span class="kw">let </span>wasmtime_error: wasmtime::Error = <span class="macro">format_err!</span>(anyhow_error);
+<span class="macro">assert!</span>(wasmtime_error.is::&lt;anyhow::Error&gt;());</code></pre></div></div></details></section></div></main></body></html>

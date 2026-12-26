@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="一种源自 RFC 3339、RFC 9557 和 ISO 8601 的混合格式。"><title>jiff::fmt::temporal - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="jiff" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module temporal</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../jiff/index.html">jiff</a><span class="version">0.2.46</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module temporal</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#date-and-time-format" title="Date and time format">Date and time format</a></li><li><a href="#span-format" title="Span format">Span format</a></li><li><a href="#differences-with-temporal" title="Differences with Temporal">Differences with Temporal</a></li></ul><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In jiff::<wbr>fmt</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">jiff</a>::<wbr><a href="../index.html">fmt</a></div><h1>模块 <span>temporal</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/jiff/fmt/temporal/mod.rs.html#1-2579">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>一种衍生自 <a href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a>、<a href="https://www.rfc-editor.org/rfc/rfc9557.html">RFC 9557</a> 和 <a href="https://www.iso.org/iso-8601-date-and-time-format.html">ISO 8601</a> 的混合格式。</p>
+<p>此模块提供了 <a href="https://tc39.es/proposal-temporal/#sec-temporal-iso8601grammar">Temporal ISO 8601 语法</a> 的实现。其 API 分布在用于日期时间和时间跨度的解析器与输出器中。</p>
+<p>请注意，在大多数使用场景中，你应分别使用对应的 <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display"><code>Display</code></a> 或 <a href="https://doc.rust-lang.org/1.101.0/core/str/traits/trait.FromStr.html" title="trait core::str::traits::FromStr"><code>FromStr</code></a> Trait 实现来进行输出和解析。此模块提供了一套“更底层”的 API，用于配置输出与解析行为，包括支持从字节字符串（即 <code>&amp;[u8]</code>）进行解析。</p>
+<h2 id="date-and-time-format"><a class="doc-anchor" href="#date-and-time-format">§</a>日期和时间格式</h2>
+<p>所支持的具体格式取决于你试图将其解析为哪种类型。以下示例可帮助你获得大致了解：</p>
+<ul>
+<li><code>02:21:58</code> 会解析为 <a href="../../civil/struct.Time.html" title="struct jiff::civil::Time"><code>civil::Time</code></a>。</li>
+<li><code>2020-08-21</code> 会解析为 <a href="../../civil/struct.Date.html" title="struct jiff::civil::Date"><code>civil::Date</code></a>。</li>
+<li><code>2020-08-21T02:21:58</code> 和 <code>2020-08-21 02:21:58</code> 均会解析为 <a href="../../civil/struct.DateTime.html" title="struct jiff::civil::DateTime"><code>civil::DateTime</code></a>。</li>
+<li><code>2020-08-21T02:21:58-04</code> 会解析为 <a href="../../struct.Timestamp.html" title="struct jiff::Timestamp"><code>Timestamp</code></a>。</li>
+<li><code>2020-08-21T02:21:58-04[America/New_York]</code> 会解析为 <a href="../../struct.Zoned.html" title="struct jiff::Zoned"><code>Zoned</code></a>。</li>
+</ul>
+<p>较小的类型通常可以从表示较大类型的字符串中解析出来。例如，可以从 <code>2020-08-21T02:21:58</code> 中解析出 <code>civil::Date</code>。</p>
+<p>如上所述，Jiff 支持的日期时间格式融合了 <a href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a>、<a href="https://www.rfc-editor.org/rfc/rfc9557.html">RFC 9557</a> 和 <a href="https://www.iso.org/iso-8601-date-and-time-format.html">ISO 8601</a> 中“最优秀”的部分。总体而言，<a href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a> 和 <a href="https://www.rfc-editor.org/rfc/rfc9557.html">RFC 9557</a> 得到了完整支持，但 ISO 8601 并非全部内容都受支持。例如，<code>2024-06-16T10.5</code> 是合法的 ISO 8601 日期时间，但 Jiff 并不支持。（仅支持小数秒。）</p>
+<p>还有一些值得注意的细节：</p>
+<ul>
+<li>解析 <code>Zoned</code>（带时区的时间点）值需要带有诸如 <code>[America/New_York]</code> 或 <code>[-07:00]</code> 之类时区注解的日期时间字符串。如果你需要解析不带时区注解（但带偏移量）的日期时间，则应将其解析为时间戳（<a href="../../struct.Timestamp.html" title="struct jiff::Timestamp"><code>Timestamp</code></a>）。随后，可通过 <a href="../../struct.Timestamp.html#method.to_zoned" title="method jiff::Timestamp::to_zoned"><code>Timestamp::to_zoned</code></a> 将其转换为 <code>Zoned</code>。</li>
+<li>解析 <code>Zoned</code> 值时，有歧义的日期时间通过 <a href="struct.DateTimeParser.html#method.disambiguation" title="method jiff::fmt::temporal::DateTimeParser::disambiguation"><code>DateTimeParser::disambiguation</code></a> 配置进行消歧。默认情况下，采用“兼容”模式：在向后拨慢的切换中选择较早的时间，而在向前拨快的切换中选择较晚的时间。</li>
+<li>解析 <code>Zoned</code> 值时，日期时间字符串中偏移量与时区之间的冲突通过 <a href="struct.DateTimeParser.html#method.offset_conflict" title="method jiff::fmt::temporal::DateTimeParser::offset_conflict"><code>DateTimeParser::offset_conflict</code></a> 配置进行处理。默认情况下，偏移量与时区之间的任何不一致都会导致解析错误。</li>
+<li>在解析诸如 <code>civil::DateTime</code> 之类的民用类型时，如果日期时间字符串带有 <code>Z</code>（Zulu）偏移量，则始终会报错。之所以报错，是因为将此类字符串解释为民用时间通常属于错误用法。</li>
+<li>在所有情况下，用于分隔日期和时间的 <code>T</code> 指示符都可以改用 ASCII 空格代替。</li>
+</ul>
+<p>所支持的完整日期时间格式由 <a href="https://tc39.es/proposal-temporal/#sec-temporal-iso8601grammar">Temporal ISO 8601 语法</a> 定义。</p>
+<h2 id="span-format"><a class="doc-anchor" href="#span-format">§</a>时间跨度格式</h2>
+<p>粗略来看，所支持的时间跨度格式大致对应以下正则表达式：</p>
+<div class="example-wrap"><pre class="language-text"><code>P(\d+y)?(\d+m)?(\d+w)?(\d+d)?(T(\d+h)?(\d+m)?(\d+s)?)?</code></pre></div>
+<p>但有一些细节无法用简单的正则表达式轻易涵盖：</p>
+<ul>
+<li>必须至少指定一个单位。要表示零时间跨度，只需为任意单位指定 <code>0</code> 即可。例如，<code>P0d</code> 和 <code>PT0s</code> 是等价的。</li>
+<li>此格式不区分大小写。输出器默认会将所有指示符大写，但可以通过 <a href="struct.SpanPrinter.html#method.lowercase" title="method jiff::fmt::temporal::SpanPrinter::lowercase"><code>SpanPrinter::lowercase</code></a> 将单位指示符配置为小写。例如，输出 <code>P3y1m10dT5h</code> 而非 <code>P3Y1M10DT5H</code>。你可能会更倾向于小写，因为它可能更易读；不过，这是对 ISO 8601 的扩展，通用支持度不如大写广泛。</li>
+<li>小时、分钟或秒可以为小数。而且，只有最低位的单位才可以为小数。</li>
+<li>像 <code>P99999999999y</code> 这样的时间跨度是无效的，因为它超出了 <a href="../../struct.Span.html" title="struct jiff::Span"><code>Span</code></a>（时间跨度）所能表示的允许时间范围。</li>
+</ul>
+<p>粗略地说，这是 <a href="https://www.iso.org/iso-8601-date-and-time-format.html">ISO 8601</a> 所规定格式的一个子集。严格而言它并非纯粹的子集，因为 Jiff（与 Temporal 一样）允许将周单位与其他单位混合使用。</p>
+<p>以下是一些示例：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{Span, ToSpan};
+
+<span class="kw">let </span>spans = [
+    (<span class="string">"P40D"</span>, <span class="number">40</span>.days()),
+    (<span class="string">"P1y1d"</span>, <span class="number">1</span>.year().days(<span class="number">1</span>)),
+    (<span class="string">"P3dT4h59m"</span>, <span class="number">3</span>.days().hours(<span class="number">4</span>).minutes(<span class="number">59</span>)),
+    (<span class="string">"PT2H30M"</span>, <span class="number">2</span>.hours().minutes(<span class="number">30</span>)),
+    (<span class="string">"P1m"</span>, <span class="number">1</span>.month()),
+    (<span class="string">"P1w"</span>, <span class="number">1</span>.week()),
+    (<span class="string">"P1w4d"</span>, <span class="number">1</span>.week().days(<span class="number">4</span>)),
+    (<span class="string">"PT1m"</span>, <span class="number">1</span>.minute()),
+    (<span class="string">"PT0.0021s"</span>, <span class="number">2</span>.milliseconds().microseconds(<span class="number">100</span>)),
+    (<span class="string">"PT0s"</span>, <span class="number">0</span>.seconds()),
+    (<span class="string">"P0d"</span>, <span class="number">0</span>.seconds()),
+    (
+        <span class="string">"P1y1m1dT1h1m1.1s"</span>,
+        <span class="number">1</span>.year().months(<span class="number">1</span>).days(<span class="number">1</span>).hours(<span class="number">1</span>).minutes(<span class="number">1</span>).seconds(<span class="number">1</span>).milliseconds(<span class="number">100</span>),
+    ),
+];
+<span class="kw">for </span>(string, span) <span class="kw">in </span>spans {
+    <span class="kw">let </span>parsed: Span = string.parse()<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(
+        span.fieldwise(),
+        parsed.fieldwise(),
+        <span class="string">"result of parsing {string:?}"</span>,
+    );
+}
+</code></pre></div>
+<p>也可以将 ISO 8601 时长解析为 <a href="../../struct.SignedDuration.html" title="struct jiff::SignedDuration"><code>SignedDuration</code></a>（有符号时长），但单位仅限于小时或更小单位：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::SignedDuration;
+
+<span class="kw">let </span>durations = [
+    (<span class="string">"PT2H30M"</span>, SignedDuration::from_secs(<span class="number">2 </span>* <span class="number">60 </span>* <span class="number">60 </span>+ <span class="number">30 </span>* <span class="number">60</span>)),
+    (<span class="string">"PT2.5h"</span>, SignedDuration::from_secs(<span class="number">2 </span>* <span class="number">60 </span>* <span class="number">60 </span>+ <span class="number">30 </span>* <span class="number">60</span>)),
+    (<span class="string">"PT1m"</span>, SignedDuration::from_mins(<span class="number">1</span>)),
+    (<span class="string">"PT1.5m"</span>, SignedDuration::from_secs(<span class="number">90</span>)),
+    (<span class="string">"PT0.0021s"</span>, SignedDuration::new(<span class="number">0</span>, <span class="number">2_100_000</span>)),
+    (<span class="string">"PT0s"</span>, SignedDuration::ZERO),
+    (<span class="string">"PT0.000000001s"</span>, SignedDuration::from_nanos(<span class="number">1</span>)),
+];
+<span class="kw">for </span>(string, duration) <span class="kw">in </span>durations {
+    <span class="kw">let </span>parsed: SignedDuration = string.parse()<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(duration, parsed, <span class="string">"result of parsing {string:?}"</span>);
+}
+</code></pre></div>
+<p>所支持的完整时间跨度格式由 <a href="https://tc39.es/proposal-temporal/#sec-temporal-iso8601grammar">Temporal ISO 8601 语法</a> 定义。</p>
+<h2 id="differences-with-temporal"><a class="doc-anchor" href="#differences-with-temporal">§</a>与 Temporal 的差异</h2>
+<p>Jiff 相当紧密地实现了 Temporal 的语法，但在撰写本文时仍存在一些差异。其明确目标是所有差异都源于 Jiff 自身所支持的功能，而非语法本身。</p>
+<ul>
+<li>Jiff 可表示的最大 UTC 偏移量值为 <code>25:59:59</code>，而在 Temporal 中为 <code>23:59:59.999999999</code>。Jiff 支持略大一些的最大值，以涵盖 POSIX 时区字符串的所有合法值。此外，Jiff 的 UTC 偏移量不具备纳秒精度，因为目前尚不清楚这在实践中能有多大用处。</li>
+<li>Jiff 支持的日期时间范围不像 Temporal 那么大。例如，在 Temporal 中，<code>+202024-06-14T17:30[America/New_York]</code> 是合法的；但在 Jiff 中，由于支持的最大年份为 <code>9999</code>，解析将会失败。Jiff 的日期时间范围未来可能会扩大，但精确匹配 Temporal 的范围并非其目标。</li>
+<li>Jiff 不支持 RFC 9557 日历注解，因为 Jiff 仅支持公历。</li>
+</ul>
+<p>还可参阅更多 <a href="https://github.com/tc39/proposal-temporal/issues/2843">关于 Temporal 格式的背景说明</a>。</p>
+</div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.DateTimeParser.html" title="struct jiff::fmt::temporal::DateTimeParser">Date<wbr>Time<wbr>Parser</a></dt><dd>Temporal 日期时间的解析器。</dd><dt><a class="struct" href="struct.DateTimePrinter.html" title="struct jiff::fmt::temporal::DateTimePrinter">Date<wbr>Time<wbr>Printer</a></dt><dd>Temporal 日期时间的输出器。</dd><dt><a class="struct" href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces">Pieces</a></dt><dd>已解析的 Temporal ISO 8601 日期时间字符串的底层表示。</dd><dt><a class="struct" href="struct.PiecesNumericOffset.html" title="struct jiff::fmt::temporal::PiecesNumericOffset">Pieces<wbr>Numeric<wbr>Offset</a></dt><dd>具体的数值偏移量（包含偏移量符号），供 <a href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces"><code>Pieces</code></a> 使用。</dd><dt><a class="struct" href="struct.SpanParser.html" title="struct jiff::fmt::temporal::SpanParser">Span<wbr>Parser</a></dt><dd>Temporal 时长的解析器。</dd><dt><a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::temporal::SpanPrinter">Span<wbr>Printer</a></dt><dd>Temporal 时长的输出器。</dd><dt><a class="struct" href="struct.TimeZoneAnnotation.html" title="struct jiff::fmt::temporal::TimeZoneAnnotation">Time<wbr>Zone<wbr>Annotation</a></dt><dd>一个 <a href="https://www.rfc-editor.org/rfc/rfc9557.html">RFC 9557</a> 时区注解，供 <a href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces"><code>Pieces</code></a> 使用。</dd><dt><a class="struct" href="struct.TimeZoneAnnotationName.html" title="struct jiff::fmt::temporal::TimeZoneAnnotationName">Time<wbr>Zone<wbr>Annotation<wbr>Name</a></dt><dd>从日期时间字符串解析出的时区注解。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.PiecesOffset.html" title="enum jiff::fmt::temporal::PiecesOffset">Pieces<wbr>Offset</a></dt><dd>从 Temporal ISO 8601 日期时间字符串解析出的偏移量，供 <a href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces"><code>Pieces</code></a> 使用。</dd><dt><a class="enum" href="enum.TimeZoneAnnotationKind.html" title="enum jiff::fmt::temporal::TimeZoneAnnotationKind">Time<wbr>Zone<wbr>Annotation<wbr>Kind</a></dt><dd>在 <a href="https://www.rfc-editor.org/rfc/rfc9557.html">RFC 9557</a> 时间戳中发现的时区类型，供 <a href="struct.Pieces.html" title="struct jiff::fmt::temporal::Pieces"><code>Pieces</code></a> 使用。</dd></dl></section></div></main></body></html>

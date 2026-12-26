@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用给定值对内存位置执行 volatile 写入，而不读取或丢弃旧值。"><title>write_volatile 位于 wasmtime_environ::__core::ptr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">write_volatile</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">write_<wbr>volatile</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#store-splitting" title="Store splitting">Store splitting</a></li><li><a href="#safety" title="Safety">Safety</a></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>ptr</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">ptr</a></div><h1>函数 <span class="fn">write_<wbr>volatile</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.9.0, const unstable">1.9.0 (const: <a href="https://github.com/rust-lang/rust/issues/159094" title="Tracking issue for const_volatile">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/ptr/mod.rs.html#2254">源码</a> </span></div><pre class="rust item-decl"><code>pub unsafe fn write_volatile&lt;T&gt;(dst: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*mut T</a>, src: T)</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用给定值对内存位置执行 volatile 写入，而不读取或丢弃旧值。</p>
+<p>Volatile 操作旨在作用于 I/O 内存。因此，它们被视为外部可观测事件（就像系统调用一样），并保证不会被编译器省略，也不会跨其他外部可观测事件进行重排。考虑到这一点，需要区分以下两种使用情况：</p>
+<ul>
+<li>
+<p>当对某个 <a href="index.html#allocated-object" title="mod wasmtime_environ::__core::ptr">allocation</a> 内部的内存使用 volatile 操作时，其行为与 <a href="fn.write.html" title="fn wasmtime_environ::__core::ptr::write"><code>write</code></a> 完全相同，只是额外保证了该操作不会被省略，也不会跨其他外部可观测事件进行重排（见上文）。这意味着该操作确实会访问内存，而不会（例如）被降级为寄存器访问。除此之外，所有常规的内存访问规则均适用（包括指针来源）。特别是，与 C 语言一样，一个操作是否为 volatile，对于涉及多个线程并发访问的问题完全没有任何影响。在这一点上，volatile 访问的行为与非原子访问完全相同。</p>
+</li>
+<li>
+<p>然而，volatile 操作也可用于访问位于任何 Rust 内存分配<em>之外</em>的内存。在这种使用场景下，该指针在写入时<em>无需</em>是 <a href="index.html#safety" title="mod wasmtime_environ::__core::ptr">valid</a> 的。这通常用于必须经由 I/O 内存映射进行访问的 CPU 和外设寄存器，最常见的是位于硬件预留的固定地址处。对这些寄存器进行操作往往具有特殊的语义，因此不能将它们用作通用内存。在这里，只要目标硬件明确定义了此类写入的语义，任何地址值都是允许的，包括 0 和 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html#associatedconstant.MAX" title="associated constant usize::MAX"><code>usize::MAX</code></a>。指针的来源无关紧要，可以使用 <a href="fn.without_provenance_mut.html" title="fn wasmtime_environ::__core::ptr::without_provenance_mut"><code>without_provenance_mut</code></a> 来创建它。此类访问允许触发陷阱（trap），而这必须立即中止进程。它也可能引起其他副作用，但这些副作用绝不能以任何方式影响 Rust 分配的内存。此类访问仍不被视为 <a href="../sync/atomic/index.html#memory-model-for-atomic-accesses" title="mod wasmtime_environ::__core::sync::atomic">atomic</a>，因此不能用于线程间同步。</p>
+</li>
+</ul>
+<p>请注意，对零大小类型执行的 volatile 内存操作（例如将零大小类型传递给 <code>write_volatile</code> 时）为空操作（no-op），可能会被忽略。</p>
+<p><code>write_volatile</code> 不会丢弃 <code>dst</code> 处的内容。这是安全的，但可能会导致内存分配或资源泄漏，因此在操作 Rust 内存时应小心避免覆写本应被丢弃的对象。此外，它也不会丢弃 <code>src</code>。从语义上讲，<code>src</code> 被移动到了 <code>dst</code> 所指向的位置。</p>
+<p>在常量求值期间调用时，此操作的行为与常规写入相同。特别是，此类操作必须始终遵循上述两种情况中的第一种。</p>
+<h2 id="store-splitting"><a class="doc-anchor" href="#store-splitting">§</a>存储拆分</h2>
+<p>一般而言，本函数具体执行哪些硬件存储指令在很大程度上取决于目标平台。</p>
+<p>对于简单的标量（例如当 <code>T</code> 是瘦指针时），假设你的目标平台支持该大小和对齐方式的存储，这通常会是一次存储。</p>
+<p>对于其他任何类型，它都会以某种未指定的方式拆分为多次存储。即使对于标量也可能发生这种情况：值得注意的是，在许多目标平台上，存储 <code>u128</code> 尽管是“单个”标量，仍需要进行拆分。在许多目标平台上，存储任何大于指针大小的数据都需要拆分。在当前所有目标平台上，大于 64 字节的存储都需要拆分。任何大小不是 2 的幂的存储也几乎肯定需要拆分。</p>
+<p>对于这种拆分的具体方式没有任何稳定性保证，它随时可能发生变化。</p>
+<h2 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h2>
+<p>若违反以下任一条件，则行为未定义：</p>
+<ul>
+<li>
+<p><code>dst</code> 在写入时要么必须是 <a href="index.html#safety" title="mod wasmtime_environ::__core::ptr">valid</a> 的，要么 <code>T</code> 必须是零大小类型（ZST），要么 <code>dst</code> 必须指向所有 Rust 内存分配之外的内存，且写入该内存不得导致 Rust 内存分配内部的任何内存被修改。</p>
+</li>
+<li>
+<p><code>dst</code> 必须正确对齐。</p>
+</li>
+</ul>
+<p>请注意，即使 <code>T</code> 的大小为 <code>0</code>，该指针也必须正确对齐。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>基本用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span><span class="kw-2">mut </span>x = <span class="number">0</span>;
+<span class="kw">let </span>y = <span class="kw-2">&amp;mut </span>x <span class="kw">as </span><span class="kw-2">*mut </span>i32;
+<span class="kw">let </span>z = <span class="number">12</span>;
+
+<span class="kw">unsafe </span>{
+    std::ptr::write_volatile(y, z);
+    <span class="macro">assert_eq!</span>(std::ptr::read_volatile(y), <span class="number">12</span>);
+}</code></pre></div></div></details></section></div></main></body></html>

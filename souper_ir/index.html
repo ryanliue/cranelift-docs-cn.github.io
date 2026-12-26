@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用于操作 Souper IR 的库。"><title>souper_ir - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="souper_ir" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate souper_ir</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../souper_ir/index.html">souper_<wbr>ir</a><span class="version">2.1.0</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#ast" title="AST">AST</a></li><li><a href="#parsing-souper-ir" title="Parsing Souper IR">Parsing Souper IR</a></li><li><a href="#emitting-souper-irs-text-format" title="Emitting Souper IR’s Text Format">Emitting Souper IR’s Text Format</a></li></ul><h3><a href="#modules">Crate 条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>souper_<wbr>ir</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/souper_ir/lib.rs.html#1-109">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用于操作 <a href="https://github.com/google/souper">Souper</a> IR 的库。</p>
+<p><a href="https://docs.rs/souper-ir/"><img src="https://docs.rs/souper-ir/badge.svg" alt="" /></a>
+<a href="https://crates.io/crates/souper-ir"><img src="https://img.shields.io/crates/v/souper-ir.svg" alt="" /></a>
+<a href="https://crates.io/crates/souper-ir"><img src="https://img.shields.io/crates/d/souper-ir.svg" alt="" /></a>
+<img src="https://github.com/fitzgen/souper-ir/workflows/CI/badge.svg" alt="CI" /></p>
+<p>此 crate 提供了用于解析或生成 Souper IR 的 AST 类型。无论是编写自定义 LHS 提取器，还是将学习到的优化转换为你自己的窥孔优化过程，它都是一个合适的基础构建块。</p>
+<h3 id="ast"><a class="doc-anchor" href="#ast">§</a>AST</h3>
+<p>AST 类型定义和构建器位于 <code>souper_ir::ast</code> 模块中。</p>
+<h3 id="parsing-souper-ir"><a class="doc-anchor" href="#parsing-souper-ir">§</a>解析 Souper IR</h3>
+<p>当启用 <code>parse</code> Cargo 特性时，<code>souper_ir::parse</code> 模块包含用于从文件或内存字符串解析 Souper IR 的函数。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::path::Path;
+
+<span class="comment">// We provide a filename to get better error messages.
+</span><span class="kw">let </span>filename = Path::new(<span class="string">"example.souper"</span>);
+
+<span class="kw">let </span>replacements = souper_ir::parse::parse_replacements_str(<span class="string">"
+    ;; x + x --&gt; 2 * x
+    %0 = var
+    %1 = add %0, %0
+    %2 = mul %0, 2
+    cand %1, %2
+
+    ;; x &amp; x --&gt; x
+    %0 = var
+    %1 = and %0, %0
+    cand %1, %0
+"</span>, <span class="prelude-val">Some</span>(filename))<span class="question-mark">?</span>;</code></pre></div><h3 id="emitting-souper-irs-text-format"><a class="doc-anchor" href="#emitting-souper-irs-text-format">§</a>输出 Souper IR 的文本格式</h3>
+<p>当启用 <code>stringify</code> Cargo 特性时，<code>souper_ir::ast::Replacement</code>、<code>souper_ir::ast::LeftHandSide</code> 和 <code>souper_ir::ast::RightHandSide</code> 类型都会实现 <code>std::fmt::Display</code>。<code>Display</code> 实现会将 AST 类型以 Souper 的文本格式写出。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>souper_ir::ast;
+
+<span class="comment">// Build this Souper left-hand side:
+//
+//     %x:i32 = var
+//     %y = mul %x, 2
+//     infer %y
+//
+// We expect that Souper would be able to synthesize a right-hand side that
+// does a left shift by one instead of a multiplication.
+
+</span><span class="kw">let </span><span class="kw-2">mut </span>lhs = ast::LeftHandSideBuilder::default();
+
+<span class="kw">let </span>x = lhs.assignment(
+    <span class="prelude-val">Some</span>(<span class="string">"x"</span>.into()),
+    <span class="prelude-val">Some</span>(ast::Type { width: <span class="number">32 </span>}),
+    ast::AssignmentRhs::Var,
+    <span class="macro">vec!</span>[],
+);
+
+<span class="kw">let </span>y = lhs.assignment(
+    <span class="prelude-val">Some</span>(<span class="string">"y"</span>.into()),
+    <span class="prelude-val">None</span>,
+    ast::Instruction::Mul {
+        a: x.into(),
+        b: ast::Constant { value: <span class="number">2</span>, r#type: <span class="prelude-val">None </span>}.into(),
+    },
+    <span class="macro">vec!</span>[],
+);
+
+<span class="kw">let </span>lhs = lhs.finish(y, <span class="macro">vec!</span>[]);
+
+<span class="comment">// Now we can stringify the LHS (and then, presumably, give it to Souper)
+// with `std::fmt::Display`:
+
+</span><span class="kw">use </span>std::io::Write;
+
+<span class="kw">let </span><span class="kw-2">mut </span>file = std::fs::File::create(<span class="string">"my-lhs.souper"</span>)<span class="question-mark">?</span>;
+<span class="macro">write!</span>(<span class="kw-2">&amp;mut </span>file, <span class="string">"{}"</span>, lhs)<span class="question-mark">?</span>;</code></pre></div></div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="ast/index.html" title="mod souper_ir::ast">ast</a></dt><dd>抽象语法树类型定义。</dd></dl></section></div></main></body></html>

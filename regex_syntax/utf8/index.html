@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="将 Unicode 标量值范围转换为等价的 UTF-8 字节范围。"><title>regex_syntax::utf8 - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="regex_syntax" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module utf8</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../regex_syntax/index.html">regex_<wbr>syntax</a><span class="version">0.8.12</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module utf8</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#wait-what-is-this" title="Wait, what is this?">Wait, what is this?</a></li><li><a href="#lineage" title="Lineage">Lineage</a></li></ul><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">所属 Crate regex_<wbr>syntax</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">regex_syntax</a></div><h1>模块 <span>utf8</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/regex_syntax/utf8.rs.html#1-592">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>将 Unicode 标量值范围转换为等价的 UTF-8 字节范围。</p>
+<p>此子模块适用于构造需要内嵌 UTF-8 解码的基于字节的自动机。此模块最常见的用法是与 <a href="../hir/struct.ClassUnicodeRange.html" title="struct regex_syntax::hir::ClassUnicodeRange"><code>hir::ClassUnicodeRange</code></a> 类型配合使用。</p>
+<p>更多详细信息和示例请参阅 <code>Utf8Sequences</code> 迭代器的文档。</p>
+<h2 id="wait-what-is-this"><a class="doc-anchor" href="#wait-what-is-this">§</a>等等，这是什么？</h2>
+<p>用示例来说明这一点最为简单。假设你想测试某个特定字节序列是否为西里尔字符，其中一个可能的标量值范围是 <code>[0400-04FF]</code>。该范围所允许的字节集合可以表示为如下字节范围序列：</p>
+<div class="example-wrap"><pre class="language-text"><code>[D0-D3][80-BF]</code></pre></div>
+<p>这很简单：只需对边界值进行编码，<code>0400</code> 编码为 <code>D0 80</code>，<code>04FF</code> 编码为 <code>D3 BF</code>，然后为每一对对应的字节创建范围：从 <code>D0</code> 到 <code>D3</code> 以及从 <code>80</code> 到 <code>BF</code>。</p>
+<p>但是，如果你想将西里尔字母补充区（Cyrillic Supplementary）字符也加入你的范围呢？此时你的范围可能会变成 <code>[0400-052F]</code>。上述相同的过程在这里并不完全适用，因为 <code>052F</code> 编码为 <code>D4 AF</code>。按照之前转换方式得到的字节范围将是 <code>[D0-D4][80-AF]</code>。然而，这并不完全正确，因为该范围遗漏了许多字符，例如 <code>04FF</code>（因为它的最后一个字节 <code>BF</code> 不在范围 <code>80-AF</code> 内）。</p>
+<p>相反，你需要多个字节范围序列：</p>
+<div class="example-wrap"><pre class="language-text"><code>[D0-D3][80-BF]  # matches codepoints 0400-04FF
+[D4][80-AF]     # matches codepoints 0500-052F</code></pre></div>
+<p>如果你需要更大的范围，情况会变得更加复杂，尤其是当它们朴素地包含代理码点时。例如，基本多文种平面（<code>[0000-FFFF]</code>）的字节范围序列如下所示：</p>
+<div class="example-wrap"><pre class="language-text"><code>[0-7F]
+[C2-DF][80-BF]
+[E0][A0-BF][80-BF]
+[E1-EC][80-BF][80-BF]
+[ED][80-9F][80-BF]
+[EE-EF][80-BF][80-BF]</code></pre></div>
+<p>请注意，上述字节范围<em>不会</em>匹配任何错误的 UTF-8 编码，包括代理码点的编码。</p>
+<p>当然，对于整个 Unicode（<code>[000000-10FFFF]</code>）也是如此：</p>
+<div class="example-wrap"><pre class="language-text"><code>[0-7F]
+[C2-DF][80-BF]
+[E0][A0-BF][80-BF]
+[E1-EC][80-BF][80-BF]
+[ED][80-9F][80-BF]
+[EE-EF][80-BF][80-BF]
+[F0][90-BF][80-BF][80-BF]
+[F1-F3][80-BF][80-BF][80-BF]
+[F4][80-8F][80-BF][80-BF]</code></pre></div>
+<p>此模块自动完成了从 Unicode 标量值范围生成这些字节范围的过程。</p>
+<h2 id="lineage"><a class="doc-anchor" href="#lineage">§</a>渊源</h2>
+<p>我从 Russ Cox 的 <a href="https://web.archive.org/web/20160404141123/https://swtch.com/~rsc/regexp/regexp3.html">article on regexps</a> 和 RE2 中获得了这一思路及总体实现策略。Russ Cox 则是从 Ken Thompson 的 <code>grep</code> 中得到它的（没有出处，只是传闻？）。我也从 <a href="https://github.com/apache/lucene-solr/blob/ae93f4e7ac6a3908046391de35d4f50a0d3c59ca/lucene/core/src/java/org/apache/lucene/util/automaton/UTF32ToUTF8.java">Lucene</a> 中获得了启发，它利用这一方法在其词条索引上运行自动机。</p>
+</div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Utf8Range.html" title="struct regex_syntax::utf8::Utf8Range">Utf8<wbr>Range</a></dt><dd>单个包含端点的 UTF-8 字节范围。</dd><dt><a class="struct" href="struct.Utf8Sequences.html" title="struct regex_syntax::utf8::Utf8Sequences">Utf8<wbr>Sequences</a></dt><dd>遍历用于匹配的 UTF-8 字节范围序列的迭代器。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.Utf8Sequence.html" title="enum regex_syntax::utf8::Utf8Sequence">Utf8<wbr>Sequence</a></dt><dd>Utf8Sequence 表示由字节范围组成的序列。</dd></dl></section></div></main></body></html>

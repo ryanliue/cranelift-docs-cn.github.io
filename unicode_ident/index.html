@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="github crates-io docs-rs"><title>unicode_ident - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="unicode_ident" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate unicode_ident</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../unicode_ident/index.html">unicode_<wbr>ident</a><span class="version">1.0.24</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#comparison-of-performance" title="Comparison of performance">Comparison of performance</a></li><li><a href="#comparison-of-data-structures" title="Comparison of data structures">Comparison of data structures</a><ul><li><a href="#unicode-xid" title="unicode-xid">unicode-xid</a></li><li><a href="#ucd-trie" title="ucd-trie">ucd-trie</a></li><li><a href="#fst" title="fst">fst</a></li><li><a href="#roaring" title="roaring">roaring</a></li><li><a href="#unicode-ident" title="unicode-ident">unicode-ident</a></li></ul></li></ul><h3><a href="#constants">Crate 条目</a></h3><ul class="block"><li><a href="#constants" title="Constants">Constants</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>unicode_<wbr>ident</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/unicode_ident/lib.rs.html#1-281">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p><a href="https://github.com/dtolnay/unicode-ident"><img src="https://img.shields.io/badge/github-8da0cb?style=for-the-badge&amp;labelColor=555555&amp;logo=github" alt="github" /></a> <a href="https://crates.io/crates/unicode-ident"><img src="https://img.shields.io/badge/crates.io-fc8d62?style=for-the-badge&amp;labelColor=555555&amp;logo=rust" alt="crates-io" /></a> <a href="https://docs.rs/unicode-ident"><img src="https://img.shields.io/badge/docs.rs-66c2a5?style=for-the-badge&amp;labelColor=555555&amp;logo=docs.rs" alt="docs-rs" /></a></p>
+<br>
+<p><a href="https://www.unicode.org/reports/tr31/">Unicode 标准附件 #31</a> 的实现，用于确定哪些 <code>char</code> 值在编程语言标识符中是合法的。</p>
+<p>此 crate 是对较早的 <code>unicode-xid</code> crate 经过更优优化的实现。此 crate 占用更少的静态存储空间，并且能够以更高的性能对 ASCII 和非 ASCII 码位进行分类，速度比 <code>unicode-xid</code> 快 6 倍。</p>
+<br>
+<h3 id="comparison-of-performance"><a class="doc-anchor" href="#comparison-of-performance">§</a>性能对比</h3>
+<p>下表对比了五种 Unicode 标识符实现。</p>
+<ul>
+<li><code>unicode-ident</code> 即此 crate；</li>
+<li><a href="https://github.com/unicode-rs/unicode-xid"><code>unicode-xid</code></a> 是由 “unicode-rs” 组织维护的广泛使用的 crate；</li>
+<li><code>ucd-trie</code> 和 <code>fst</code> 是 <a href="https://github.com/BurntSushi/ucd-generate"><code>ucd-generate</code></a> 工具支持的两种数据结构；</li>
+<li><a href="https://github.com/RoaringBitmap/roaring-rs"><code>roaring</code></a> 是 Roaring bitmap 的 Rust 实现。</li>
+</ul>
+<p><em>静态存储</em> 列显示了该 crate 打包进你的二进制文件中的 <code>static</code> 表的总大小，以 1000 字节为单位。</p>
+<p>其余各列显示了评估单个 <code>char</code> 是否具有 XID_Start 或 XID_Continue Unicode 属性时的 <strong>单次调用开销</strong>，对比了输入数据中 ASCII 与非 ASCII 码位的不同比例。</p>
+<div class="table"><table><thead><tr><th></th><th>静态存储</th><th>0% 非 ASCII</th><th>1%</th><th>10%</th><th>100% 非 ASCII</th></tr></thead><tbody>
+<tr><td><strong><code>unicode-ident</code></strong></td><td>10.3 K</td><td>0.41 ns</td><td>0.44 ns</td><td>0.44 ns</td><td>0.93 ns</td></tr>
+<tr><td><strong><code>unicode-xid</code></strong></td><td>12.0 K</td><td>2.43 ns</td><td>2.50 ns</td><td>2.85 ns</td><td>8.65 ns</td></tr>
+<tr><td><strong><code>ucd-trie</code></strong></td><td>10.4 K</td><td>1.28 ns</td><td>1.25 ns</td><td>1.20 ns</td><td>1.97 ns</td></tr>
+<tr><td><strong><code>fst</code></strong></td><td>144 K</td><td>50.9 ns</td><td>51.0 ns</td><td>48.5 ns</td><td>26.7 ns</td></tr>
+<tr><td><strong><code>roaring</code></strong></td><td>66.1 K</td><td>4.28 ns</td><td>4.22 ns</td><td>4.25 ns</td><td>4.61 ns</td></tr>
+</tbody></table>
+</div>
+<p>基准测试的源代码位于本仓库的 <em>bench</em> 目录中，可通过运行 <code>cargo criterion</code> 进行复现。</p>
+<br>
+<h3 id="comparison-of-data-structures"><a class="doc-anchor" href="#comparison-of-data-structures">§</a>数据结构对比</h3><h5 id="unicode-xid"><a class="doc-anchor" href="#unicode-xid">§</a>unicode-xid</h5>
+<p>它们使用一个按字符区间排序的数组，并通过二分查找来确定给定字符是否落在其中某个区间内。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">static </span>XID_Continue_table: [(char, char); <span class="number">763</span>] = [
+    (<span class="string">'\u{30}'</span>, <span class="string">'\u{39}'</span>),  <span class="comment">// 0-9
+    </span>(<span class="string">'\u{41}'</span>, <span class="string">'\u{5a}'</span>),  <span class="comment">// A-Z
+    </span>…
+    (<span class="string">'\u{e0100}'</span>, <span class="string">'\u{e01ef}'</span>),
+];</code></pre></div>
+<p>此数据结构所使用的静态存储空间随 Unicode 中标识符码位的连续区间数量线性增长。每个表项占用 8 个字节，因为它由一对 32 位 <code>char</code> 值组成。</p>
+<p>在 Unicode 码位空间的某些区间内，这种表示相当稀疏——有些区间中数万个相邻码位全部都是合法的标识符字符。而在其他位置，这种表示则相当低效。像 <code>µ</code>（U+00B5）这样被非标识符码位包围的字符，在表中要占用 64 位，而在紧凑位图中只需 1 位。</p>
+<p>在缓存行为 64 字节的系统上，对表进行二分查找平均会访问 7 个缓存行。每个缓存行仅能容纳 8 个表项。此外，二分查找期间执行的分支对于分支预测器而言很可能大多难以预测。</p>
+<p>总体而言，与最快的 crate 相比，该 crate 在处理非 ASCII 输入时最终慢约 6 倍。</p>
+<p>一种可能的改进是将表项打包得更紧凑。Rust 的 <code>char</code> 类型是一个填充到 32 位的 21 位整数，这意味着每个表项都浪费了 22 位的空间，总计达 3.9 K。如果舍弃部分填充，将每个表项装入 6 个字节，则空间占用可减少 25%。通过一些巧妙的设计，改用存储最小字符和区间跨度而非最小字符和最大字符，或许能将其压缩到 5 个字节甚至 4 个字节。我不认为性能会有多大提升，但这在所有库中可能在空间上最为高效，仅需约 7 K 即可存储。</p>
+<h5 id="ucd-trie"><a class="doc-anchor" href="#ucd-trie">§</a>ucd-trie</h5>
+<p>它们的数据结构是专为 Unicode 码位量身定制的压缩前缀树（trie）集合。该设计源自 Raph Levien 在 <a href="https://github.com/rust-lang/rust/pull/33098">rust-lang/rust#33098</a> 中的贡献。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">pub struct </span>TrieSet {
+    tree1_level1: <span class="kw-2">&amp;</span><span class="lifetime">'static </span>[u64; <span class="number">32</span>],
+    tree2_level1: <span class="kw-2">&amp;</span><span class="lifetime">'static </span>[u8; <span class="number">992</span>],
+    tree2_level2: <span class="kw-2">&amp;</span><span class="lifetime">'static </span>[u64],
+    tree3_level1: <span class="kw-2">&amp;</span><span class="lifetime">'static </span>[u8; <span class="number">256</span>],
+    tree3_level2: <span class="kw-2">&amp;</span><span class="lifetime">'static </span>[u8],
+    tree3_level3: <span class="kw-2">&amp;</span><span class="lifetime">'static </span>[u64],
+}</code></pre></div>
+<p>它使用前缀树（trie）来表示码位集合，以实现前缀压缩。前缀树的终结状态嵌入在叶子或“块（chunk）”中，每个块都是一个 64 位整数。整数的每个比特位对应某个特定码位是否在该集合中。这些块不仅是对前缀树终结状态的紧凑表示，同时也是一种后缀压缩形式。具体而言，如果多个由 64 个连续码位组成的区间具有相同的 Unicode 属性，那么它们都会映射到前缀树最后一层的同一个块。</p>
+<p>由于专为 Unicode 码位而设计，该前缀树被划分为三个互不相交的集合：tree1、tree2 和 tree3。第一个集合对应码位 [0, 0x800)，第二个对应 [0x800, 0x10000)，第三个对应 [0x10000, 0x110000)。这些划分恰好分别对应 1 或 2 字节 UTF-8 编码码位、3 字节 UTF-8 编码码位以及 4 字节 UTF-8 编码码位的空间。</p>
+<p>在这种数据结构中进行查找的效率显著高于二分查找。根据所访问的前缀树划分不同，一次查找会访问 1 个、2 个或 3 个缓存行。</p>
+<p>一种可能的性能改进是让此 crate 暴露一种基于 UTF-8 编码字符串进行查询的方式，直接返回对应字符串中第一个字符的 Unicode 属性。如果没有这样的 API，调用者就必须将其 UTF-8 编码的输入数据分词为 <code>char</code>，再把 <code>char</code> 传给 <code>ucd-trie</code>，结果 <code>ucd-trie</code> 却又要把这些工作还原回去，转换回变长表示以进行前缀树遍历。</p>
+<h5 id="fst"><a class="doc-anchor" href="#fst">§</a>fst</h5>
+<p>使用 <a href="https://github.com/BurntSushi/fst">finite state transducer</a>。这种表示内置于 <a href="https://github.com/BurntSushi/ucd-generate">ucd-generate</a> 中，但据我所知，与 <code>ucd-trie</code> 表示相比它没有任何优势。具体而言，<code>ucd-trie</code> 针对存储 Unicode 属性进行了优化，而 <code>fst</code> 则没有。</p>
+<p>据我所知，在此用途中导致 <code>fst</code> 相比 <code>ucd-trie</code> 体积庞大且查找缓慢的主要原因是，它没有针对 <code>char</code> 的 32 位中仅有 21 位有效这一事实做专门优化。该结构中存在一些覆盖极大范围、根本不可能被用到的紧凑数组。</p>
+<h5 id="roaring"><a class="doc-anchor" href="#roaring">§</a>roaring</h5>
+<p>此 crate 是 <a href="https://roaringbitmap.org/about/">Roaring Bitmap</a> 的纯 Rust 实现，Roaring Bitmap 是一种专为存储 32 位无符号整数集合而设计的数据结构。</p>
+<p>Roaring 位图是一种压缩位图，其性能往往优于 WAH、EWAH 或 Concise 等传统压缩位图。在某些场景下，它的速度可快达数百倍，并且通常能显著提供更好的压缩率。</p>
+<p>在此用途中，其性能具备一定竞争力，但仍明显慢于针对 Unicode 优化的 crate。与此同时，其压缩效果明显更差，该数据结构需要 6 倍的存储空间。</p>
+<p>我还对 <a href="https://crates.io/crates/croaring"><code>croaring</code></a> crate 进行了基准测试，它是围绕 Roaring Bitmap 的 C 参考实现编写的 FFI 包装器。此 crate 始终比纯 Rust 实现的 <code>roaring</code> 慢约 15%，这可能仅仅是 FFI 开销。我没有进一步深入调查。</p>
+<h5 id="unicode-ident"><a class="doc-anchor" href="#unicode-ident">§</a>unicode-ident</h5>
+<p>此 crate 与 <code>ucd-trie</code> 库最为相似，它同样基于存储在前缀树表示叶子中的位图，同时实现了前缀压缩和后缀压缩。</p>
+<p>主要区别如下：</p>
+<ul>
+<li>使用单个两级前缀树，而非 3 个深度各异的互不相交划分。</li>
+<li>使用大得多的块：512 位而非 64 位。</li>
+<li>将 XID_Start 和 XID_Continue 属性同时进行压缩，而不是在两者间重复存储相同的前缀树叶块。</li>
+</ul>
+<p>下图以行优先顺序展示了未压缩形式的 XID_Start 和 XID_Continue Unicode 布尔属性：</p>
+<table>
+<tr><th>XID_Start</th><th>XID_Continue</th></tr>
+<tr>
+<td><img alt="XID_Start bitmap" width="256" src="https://user-images.githubusercontent.com/1940490/168647353-c6eeb922-afec-49b2-9ef5-c03e9d1e0760.png"></td>
+<td><img alt="XID_Continue bitmap" width="256" src="https://user-images.githubusercontent.com/1940490/168647367-f447cca7-2362-4d7d-8cd7-d21c011d329b.png"></td>
+</tr>
+</table>
+<p>若不压缩，存储它们需要 140 K，这超出了合理范围。然而，如你所见，这两个位图之间以及各行之间都存在高度相似性，因此非常适合进行压缩。</p>
+<p>此 crate 将上述位图的每个 512 位“行”存储在前缀树的叶子层，并增加单独一层作为索引指向这些叶子。结果表明，两个位图中共有 124 个互不相同的 512 位块，因此 7 位足以对它们进行索引。</p>
+<p>选择 512 位作为块大小，是因为它能使数据结构的总大小最小化。更小的块（如 256 位或 128 位）虽然能实现更好的去重效果，但需要更大的索引。更大的块则会增加叶子位图中的冗余。就索引与叶子位图的总大小而言，512 位块是最优的。</p>
+<p>事实上，由于仅有 124 个唯一块，我们可以使用带有 1 个空余位的 8 位索引，在半块层级进行索引。通过消除任意块的后半部分与其他任意块的前半部分之间的冗余，这实现了额外 8.5% 的压缩。请注意，这与使用一半大小的块并不相同，因为它不需要增大前缀树第一层的大小。</p>
+<p>与二分查找或 <code>ucd-trie</code> crate 不同，在这种数据结构中执行查找属于直线型代码，无需任何分支。</p>
+</div></details><h2 id="constants" class="section-header">常量<a href="#constants" class="anchor">§</a></h2><dl class="item-table"><dt><a class="constant" href="constant.UNICODE_VERSION.html" title="constant unicode_ident::UNICODE_VERSION">UNICODE_<wbr>VERSION</a></dt></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.is_xid_continue.html" title="fn unicode_ident::is_xid_continue">is_<wbr>xid_<wbr>continue</a></dt><dd>字符是否具有 Unicode 属性 XID_Continue。</dd><dt><a class="fn" href="fn.is_xid_start.html" title="fn unicode_ident::is_xid_start">is_<wbr>xid_<wbr>start</a></dt><dd>字符是否具有 Unicode 属性 XID_Start。</dd></dl></section></div></main></body></html>

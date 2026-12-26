@@ -1,0 +1,150 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="可共享的可变容器。"><title>wasmtime_environ::__core::cell - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module cell</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module cell</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#cellt" title="`Cell&#60;T&#62;`"><code>Cell&lt;T&gt;</code></a></li><li><a href="#refcellt" title="`RefCell&#60;T&#62;`"><code>RefCell&lt;T&gt;</code></a></li><li><a href="#oncecellt" title="`OnceCell&#60;T&#62;`"><code>OnceCell&lt;T&gt;</code></a></li><li><a href="#lazycellt-f" title="`LazyCell&#60;T, F&#62;`"><code>LazyCell&lt;T, F&gt;</code></a></li><li><a href="#when-to-choose-interior-mutability" title="When to choose interior mutability">When to choose interior mutability</a><ul><li><a href="#introducing-mutability-inside-of-something-immutable" title="Introducing mutability ‘inside’ of something immutable">Introducing mutability ‘inside’ of something immutable</a></li><li><a href="#implementation-details-of-logically-immutable-methods" title="Implementation details of logically-immutable methods">Implementation details of logically-immutable methods</a></li><li><a href="#mutating-implementations-of-clone" title="Mutating implementations of `Clone`">Mutating implementations of <code>Clone</code></a></li></ul></li></ul><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a></div><h1>模块 <span>cell</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0">1.6.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/lib.rs.html#305">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>可共享的可变容器。</p>
+<p>Rust 的内存安全基于以下规则：给定一个对象 <code>T</code>，只能拥有以下二者之一：</p>
+<ul>
+<li>对对象的多个不可变引用（<code>&amp;T</code>）（也称为<strong>别名化</strong>）。</li>
+<li>对对象的一个可变引用（<code>&amp;mut T</code>）（也称为<strong>可变性</strong>）。</li>
+</ul>
+<p>这一规则由 Rust 编译器强制执行。然而，在某些情况下，这条规则不够灵活。有时需要同时拥有对某个对象的多个引用，又需要对其进行修改。</p>
+<p>可共享的可变容器的存在是为了在存在别名的情况下仍能以受控方式允许可变性。本模块中的单元类型允许在单线程中实现这一点（通过不实现 <a href="../../std/marker/trait.Sync.html"><code>Sync</code></a> 来强制执行）。如果你需要跨线程共享并进行修改，每种单元类型都有对应的 <a href="../sync/index.html"><code>std::sync</code></a> 类型可供使用。另请参阅 <a href="../sync/atomic/index.html" title="mod wasmtime_environ::__core::sync::atomic"><code>atomic</code></a> 类型，它们为原始类型提供跨线程的共享可变性。</p>
+<p>单元类型的值可以通过共享引用（即常见的 <code>&amp;T</code> 类型）进行修改，而大多数 Rust 类型只能通过唯一引用（<code>&amp;mut T</code>）进行修改。我们称这些单元类型提供了“内部可变性”（可通过 <code>&amp;T</code> 修改），以区别于表现出“继承可变性”（仅可通过 <code>&amp;mut T</code> 修改）的典型 Rust 类型。</p>
+<p>单元类型共有四种：<code>Cell&lt;T&gt;</code>、<code>RefCell&lt;T&gt;</code>、<code>OnceCell&lt;T&gt;</code> 和 <code>LazyCell&lt;T&gt;</code>。每一种都以不同的方式提供安全的内部可变性。</p>
+<h3 id="cellt"><a class="doc-anchor" href="#cellt">§</a><code>Cell&lt;T&gt;</code></h3>
+<p><a href="struct.Cell.html" title="struct wasmtime_environ::__core::cell::Cell"><code>Cell&lt;T&gt;</code></a> 通过在单元中移入和移出值来实现内部可变性。也就是说，永远无法获取指向内部值的 <code>&amp;T</code>，也无法在不将其替换为其他值的情况下直接获取该值本身。此类型提供以下方法：</p>
+<ul>
+<li>对于实现了 <a href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy"><code>Copy</code></a> 的类型，<a href="struct.Cell.html#method.get" title="method wasmtime_environ::__core::cell::Cell::get"><code>get</code></a> 方法通过复制来获取当前的内部值。</li>
+<li>对于实现了 <a href="../default/trait.Default.html" title="trait wasmtime_environ::__core::default::Default"><code>Default</code></a> 的类型，<a href="struct.Cell.html#method.take" title="method wasmtime_environ::__core::cell::Cell::take"><code>take</code></a> 方法将当前内部值替换为 <a href="../default/trait.Default.html#tymethod.default" title="associated function wasmtime_environ::__core::default::Default::default"><code>Default::default()</code></a> 并返回被替换的值。</li>
+<li>All types have:
+<ul>
+<li><a href="struct.Cell.html#method.replace" title="method wasmtime_environ::__core::cell::Cell::replace"><code>replace</code></a>：替换当前内部值并返回被替换的值。</li>
+<li><a href="struct.Cell.html#method.into_inner" title="method wasmtime_environ::__core::cell::Cell::into_inner"><code>into_inner</code></a>：此方法消耗该 <code>Cell&lt;T&gt;</code> 并返回内部值。</li>
+<li><a href="struct.Cell.html#method.set" title="method wasmtime_environ::__core::cell::Cell::set"><code>set</code></a>：此方法替换内部值，并丢弃被替换的值。</li>
+</ul>
+</li>
+</ul>
+<p><code>Cell&lt;T&gt;</code> 通常用于复制或移动值开销不大的较简单类型（例如数值），并且在可行时通常应优先于其他单元类型使用。对于较大且不可复制的类型，<code>RefCell</code> 具有一定优势。</p>
+<h3 id="refcellt"><a class="doc-anchor" href="#refcellt">§</a><code>RefCell&lt;T&gt;</code></h3>
+<p><a href="struct.RefCell.html" title="struct wasmtime_environ::__core::cell::RefCell"><code>RefCell&lt;T&gt;</code></a> 利用 Rust 的生命周期来实现“动态借用”，借此可以声明对内部值的临时、独占、可变访问权限。<code>RefCell&lt;T&gt;</code> 的借用是在<em>运行时</em>进行追踪的，这与 Rust 原生引用类型完全不同，后者是在编译期完全静态追踪的。</p>
+<p>可以通过 <a href="struct.RefCell.html#method.borrow" title="method wasmtime_environ::__core::cell::RefCell::borrow"><code>borrow</code></a> 获取对 <code>RefCell</code> 内部值的不可变引用（<code>&amp;T</code>），通过 <a href="struct.RefCell.html#method.borrow_mut" title="method wasmtime_environ::__core::cell::RefCell::borrow_mut"><code>borrow_mut</code></a> 获取可变借用（<code>&amp;mut T</code>）。调用这些函数时，它们首先会验证 Rust 的借用规则是否得到满足：允许任意数量的不可变借用，或允许单个可变借用，但绝不允许二者同时存在。如果尝试进行违反这些规则的借用，当前线程将会 panic。</p>
+<p>与 <code>RefCell&lt;T&gt;</code> 对应的 <a href="../../std/marker/trait.Sync.html"><code>Sync</code></a> 版本是 <a href="../../std/sync/struct.RwLock.html"><code>RwLock&lt;T&gt;</code></a>。</p>
+<h3 id="oncecellt"><a class="doc-anchor" href="#oncecellt">§</a><code>OnceCell&lt;T&gt;</code></h3>
+<p><a href="struct.OnceCell.html" title="struct wasmtime_environ::__core::cell::OnceCell"><code>OnceCell&lt;T&gt;</code></a> 在某种程度上是 <code>Cell</code> 与 <code>RefCell</code> 的混合体，适用于通常只需设置一次的值。这意味着无需移动或复制内部值（不同于 <code>Cell</code>）即可获取引用 <code>&amp;T</code>，同时也无需运行时检查（不同于 <code>RefCell</code>）。然而，一旦设置完成，除非拥有对该 <code>OnceCell</code> 的可变引用，否则无法更新其值。</p>
+<p><code>OnceCell</code> 提供以下方法：</p>
+<ul>
+<li><a href="struct.OnceCell.html#method.get" title="method wasmtime_environ::__core::cell::OnceCell::get"><code>get</code></a>：获取对内部值的引用</li>
+<li><a href="struct.OnceCell.html#method.set" title="method wasmtime_environ::__core::cell::OnceCell::set"><code>set</code></a>：在未设置时设置内部值（返回 <code>Result</code>）</li>
+<li><a href="struct.OnceCell.html#method.get_or_init" title="method wasmtime_environ::__core::cell::OnceCell::get_or_init"><code>get_or_init</code></a>：返回内部值，如有需要则先对其进行初始化</li>
+<li><a href="struct.OnceCell.html#method.get_mut" title="method wasmtime_environ::__core::cell::OnceCell::get_mut"><code>get_mut</code></a>：提供对内部值的可变引用，仅当你拥有对该单元本身的可变引用时可用。</li>
+</ul>
+<p>与 <code>OnceCell&lt;T&gt;</code> 对应的 <a href="../../std/marker/trait.Sync.html"><code>Sync</code></a> 版本是 <a href="../../std/sync/struct.OnceLock.html"><code>OnceLock&lt;T&gt;</code></a>。</p>
+<h3 id="lazycellt-f"><a class="doc-anchor" href="#lazycellt-f">§</a><code>LazyCell&lt;T, F&gt;</code></h3>
+<p>OnceCell 的一种常见模式是：对于给定的 OnceCell，在每次对该单元调用 <a href="struct.OnceCell.html#method.get_or_init" title="method wasmtime_environ::__core::cell::OnceCell::get_or_init"><code>OnceCell::get_or_init</code></a> 时都使用同一个函数。这正是 <a href="struct.LazyCell.html" title="struct wasmtime_environ::__core::cell::LazyCell"><code>LazyCell</code></a> 所提供的功能，它将 <code>T</code> 的单元与 <code>F</code> 的函数配对，并在产出 <code>&amp;T</code> 之前始终调用 <code>F</code>。只需尝试解引用该 LazyCell 以获取其内容，这一过程便会隐式发生，因此对于以常量初始化的位置而言，它的使用要透明得多。</p>
+<p>不符合上述描述的更复杂模式则可以基于 <code>OnceCell&lt;T&gt;</code> 来构建。</p>
+<p><code>LazyCell</code> 通过提供调用该函数的 <code>impl Deref</code> 实现来工作，因此你可以直接通过解引用来使用它（例如 <code>*lazy_cell</code> 或 <code>lazy_cell.deref()</code>）。</p>
+<p>与 <code>LazyCell&lt;T, F&gt;</code> 对应的 <a href="../../std/marker/trait.Sync.html"><code>Sync</code></a> 版本是 <a href="../../std/sync/struct.LazyLock.html"><code>LazyLock&lt;T, F&gt;</code></a>。</p>
+<h2 id="when-to-choose-interior-mutability"><a class="doc-anchor" href="#when-to-choose-interior-mutability">§</a>何时选择内部可变性</h2>
+<p>更常见的继承可变性要求必须拥有唯一访问权限才能修改值，这是使 Rust 能够对指针别名进行强有力分析、从静态层面防止崩溃错误的关键语言要素之一。正因如此，通常优先采用继承可变性，而内部可变性近乎作为最后的手段。不过，由于单元类型允许在原本禁止修改的地方进行修改，因此在某些情况下内部可变性可能是合适的，甚至<em>必须</em>使用，例如：</p>
+<ul>
+<li>在不可变对象“内部”引入可变性</li>
+<li>逻辑上不可变的方法的实现细节。</li>
+<li>具有修改行为的 <a href="../clone/trait.Clone.html" title="trait wasmtime_environ::__core::clone::Clone"><code>Clone</code></a> 实现。</li>
+</ul>
+<h3 id="introducing-mutability-inside-of-something-immutable"><a class="doc-anchor" href="#introducing-mutability-inside-of-something-immutable">§</a>在不可变对象“内部”引入可变性</h3>
+<p>许多共享智能指针类型（包括 <a href="../../std/rc/struct.Rc.html"><code>Rc&lt;T&gt;</code></a> 和 <a href="../../std/sync/struct.Arc.html"><code>Arc&lt;T&gt;</code></a>）提供了可在多方之间克隆和共享的容器。由于其中包含的值可能存在多重别名，它们只能通过 <code>&amp;</code> 而不能通过 <code>&amp;mut</code> 来借用。若没有单元类型，就完全不可能修改这些智能指针内部的数据。</p>
+<p>因此，在共享指针类型内部放入 <code>RefCell&lt;T&gt;</code> 以重新引入可变性是非常常见的做法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::cell::{RefCell, RefMut};
+<span class="kw">use </span>std::collections::HashMap;
+<span class="kw">use </span>std::rc::Rc;
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>shared_map: Rc&lt;RefCell&lt;<span class="kw">_</span>&gt;&gt; = Rc::new(RefCell::new(HashMap::new()));
+    <span class="comment">// Create a new block to limit the scope of the dynamic borrow
+    </span>{
+        <span class="kw">let </span><span class="kw-2">mut </span>map: RefMut&lt;<span class="lifetime">'_</span>, <span class="kw">_</span>&gt; = shared_map.borrow_mut();
+        map.insert(<span class="string">"africa"</span>, <span class="number">92388</span>);
+        map.insert(<span class="string">"kyoto"</span>, <span class="number">11837</span>);
+        map.insert(<span class="string">"piccadilly"</span>, <span class="number">11826</span>);
+        map.insert(<span class="string">"marbles"</span>, <span class="number">38</span>);
+    }
+
+    <span class="comment">// Note that if we had not let the previous borrow of the cache fall out
+    // of scope then the subsequent borrow would cause a dynamic thread panic.
+    // This is the major hazard of using `RefCell`.
+    </span><span class="kw">let </span>total: i32 = shared_map.borrow().values().sum();
+    <span class="macro">println!</span>(<span class="string">"{total}"</span>);
+}</code></pre></div>
+<p>请注意，此示例使用的是 <code>Rc&lt;T&gt;</code> 而非 <code>Arc&lt;T&gt;</code>。<code>RefCell&lt;T&gt;</code> 适用于单线程场景。如果你需要在多线程环境下实现共享可变性，请考虑使用 <a href="../../std/sync/struct.RwLock.html"><code>RwLock&lt;T&gt;</code></a> 或 <a href="../../std/sync/struct.Mutex.html"><code>Mutex&lt;T&gt;</code></a>。</p>
+<h3 id="implementation-details-of-logically-immutable-methods"><a class="doc-anchor" href="#implementation-details-of-logically-immutable-methods">§</a>逻辑上不可变的方法的实现细节</h3>
+<p>有时人们可能希望在 API 中不暴露“底层”正在发生修改这一事实。这可能是因为该操作在逻辑上是不可变的，但例如缓存迫使实现执行修改；或者因为你必须使用修改来实现原本定义为接收 <code>&amp;self</code> 的 Trait 方法。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::cell::OnceCell;
+
+<span class="kw">struct </span>Graph {
+    edges: Vec&lt;(i32, i32)&gt;,
+    span_tree_cache: OnceCell&lt;Vec&lt;(i32, i32)&gt;&gt;
+}
+
+<span class="kw">impl </span>Graph {
+    <span class="kw">fn </span>minimum_spanning_tree(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;(i32, i32)&gt; {
+        <span class="self">self</span>.span_tree_cache
+            .get_or_init(|| <span class="self">self</span>.calc_span_tree())
+            .clone()
+    }
+
+    <span class="kw">fn </span>calc_span_tree(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Vec&lt;(i32, i32)&gt; {
+        <span class="comment">// Expensive computation goes here
+        </span><span class="macro">vec!</span>[]
+    }
+}</code></pre></div><h3 id="mutating-implementations-of-clone"><a class="doc-anchor" href="#mutating-implementations-of-clone">§</a>具有修改行为的 <code>Clone</code> 实现</h3>
+<p>这其实只是前一种情况的一个特殊但常见的例子：对于看似不可变的操作隐藏其可变性。<a href="../clone/trait.Clone.html#tymethod.clone" title="method wasmtime_environ::__core::clone::Clone::clone"><code>clone</code></a> 方法预期不会改变源值，并且声明为接收 <code>&amp;self</code> 而非 <code>&amp;mut self</code>。因此，<code>clone</code> 方法中发生的任何修改都必须使用单元类型。例如，<a href="../../std/rc/struct.Rc.html"><code>Rc&lt;T&gt;</code></a> 在 <code>Cell&lt;T&gt;</code> 中维护其引用计数。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::cell::Cell;
+<span class="kw">use </span>std::ptr::NonNull;
+<span class="kw">use </span>std::process::abort;
+<span class="kw">use </span>std::marker::PhantomData;
+
+<span class="kw">struct </span>Rc&lt;T: <span class="question-mark">?</span>Sized&gt; {
+    ptr: NonNull&lt;RcInner&lt;T&gt;&gt;,
+    phantom: PhantomData&lt;RcInner&lt;T&gt;&gt;,
+}
+
+<span class="kw">struct </span>RcInner&lt;T: <span class="question-mark">?</span>Sized&gt; {
+    strong: Cell&lt;usize&gt;,
+    refcount: Cell&lt;usize&gt;,
+    value: T,
+}
+
+<span class="kw">impl</span>&lt;T: <span class="question-mark">?</span>Sized&gt; Clone <span class="kw">for </span>Rc&lt;T&gt; {
+    <span class="kw">fn </span>clone(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; Rc&lt;T&gt; {
+        <span class="self">self</span>.inc_strong();
+        Rc {
+            ptr: <span class="self">self</span>.ptr,
+            phantom: PhantomData,
+        }
+    }
+}
+
+<span class="kw">trait </span>RcInnerPtr&lt;T: <span class="question-mark">?</span>Sized&gt; {
+
+    <span class="kw">fn </span>inner(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span>RcInner&lt;T&gt;;
+
+    <span class="kw">fn </span>strong(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
+        <span class="self">self</span>.inner().strong.get()
+    }
+
+    <span class="kw">fn </span>inc_strong(<span class="kw-2">&amp;</span><span class="self">self</span>) {
+        <span class="self">self</span>.inner()
+            .strong
+            .set(<span class="self">self</span>.strong()
+                     .checked_add(<span class="number">1</span>)
+                     .unwrap_or_else(|| abort() ));
+    }
+}
+
+<span class="kw">impl</span>&lt;T: <span class="question-mark">?</span>Sized&gt; RcInnerPtr&lt;T&gt; <span class="kw">for </span>Rc&lt;T&gt; {
+   <span class="kw">fn </span>inner(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span>RcInner&lt;T&gt; {
+       <span class="kw">unsafe </span>{
+           <span class="self">self</span>.ptr.as_ref()
+       }
+   }
+}</code></pre></div></div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.BorrowError.html" title="struct wasmtime_environ::__core::cell::BorrowError">Borrow<wbr>Error</a></dt><dd>由 <a href="struct.RefCell.html#method.try_borrow" title="method wasmtime_environ::__core::cell::RefCell::try_borrow"><code>RefCell::try_borrow</code></a> 返回的错误。</dd><dt><a class="struct" href="struct.BorrowMutError.html" title="struct wasmtime_environ::__core::cell::BorrowMutError">Borrow<wbr>MutError</a></dt><dd>由 <a href="struct.RefCell.html#method.try_borrow_mut" title="method wasmtime_environ::__core::cell::RefCell::try_borrow_mut"><code>RefCell::try_borrow_mut</code></a> 返回的错误。</dd><dt><a class="struct" href="struct.Cell.html" title="struct wasmtime_environ::__core::cell::Cell">Cell</a></dt><dd>一个可变的内存位置。</dd><dt><a class="struct" href="struct.LazyCell.html" title="struct wasmtime_environ::__core::cell::LazyCell">Lazy<wbr>Cell</a></dt><dd>在首次访问时被初始化的值。</dd><dt><a class="struct" href="struct.OnceCell.html" title="struct wasmtime_environ::__core::cell::OnceCell">Once<wbr>Cell</a></dt><dd>名义上只能写入一次的单元。</dd><dt><a class="struct" href="struct.Ref.html" title="struct wasmtime_environ::__core::cell::Ref">Ref</a></dt><dd>包装了对 <code>RefCell</code> 容器中值的借用引用。用于包装从 <code>RefCell&lt;T&gt;</code> 不可变借用的值的包装类型。</dd><dt><a class="struct" href="struct.RefCell.html" title="struct wasmtime_environ::__core::cell::RefCell">RefCell</a></dt><dd>具有动态检查借用规则的可变内存位置</dd><dt><a class="struct" href="struct.RefMut.html" title="struct wasmtime_environ::__core::cell::RefMut">RefMut</a></dt><dd>用于包装从 <code>RefCell&lt;T&gt;</code> 可变借用的值的包装类型。</dd><dt><a class="struct" href="struct.UnsafeCell.html" title="struct wasmtime_environ::__core::cell::UnsafeCell">Unsafe<wbr>Cell</a></dt><dd>Rust 中用于实现内部可变性的核心原语。</dd><dt><a class="struct" href="struct.CovariantUnsafeCell.html" title="struct wasmtime_environ::__core::cell::CovariantUnsafeCell">Covariant<wbr>Unsafe<wbr>Cell</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd><a href="struct.UnsafeCell.html" title="struct wasmtime_environ::__core::cell::UnsafeCell"><code>UnsafeCell</code></a> 的<strong>协变</strong>版本。</dd><dt><a class="struct" href="struct.SyncUnsafeCell.html" title="struct wasmtime_environ::__core::cell::SyncUnsafeCell">Sync<wbr>Unsafe<wbr>Cell</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd><a href="struct.UnsafeCell.html" title="struct wasmtime_environ::__core::cell::UnsafeCell"><code>UnsafeCell</code></a>，但实现了 <a href="../marker/trait.Sync.html" title="trait wasmtime_environ::__core::marker::Sync"><code>Sync</code></a>。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.CloneFromCell.html" title="trait wasmtime_environ::__core::cell::CloneFromCell">Clone<wbr>From<wbr>Cell</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>对其克隆 <code>Cell&lt;Self&gt;</code> 是健全的类型。</dd></dl></section></div></main></body></html>

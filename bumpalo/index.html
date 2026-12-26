@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="`bumpalo`"><title>bumpalo - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="bumpalo" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate bumpalo</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../bumpalo/index.html">bumpalo</a><span class="version">3.20.4</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#bumpalo" title="`bumpalo`"><code>bumpalo</code></a><ul><li><a href="#bump-allocation" title="Bump Allocation">Bump Allocation</a></li><li><a href="#deallocation-en-masse-but-no-drop" title="Deallocation en Masse, but no `Drop`">Deallocation en Masse, but no <code>Drop</code></a></li><li><a href="#what-happens-when-the-memory-chunk-is-full" title="What happens when the memory chunk is full?">What happens when the memory chunk is full?</a></li><li><a href="#example" title="Example">Example</a></li><li><a href="#collections" title="Collections">Collections</a></li><li><a href="#bumpaloboxedbox" title="`bumpalo::boxed::Box`"><code>bumpalo::boxed::Box</code></a></li><li><a href="#no_std-support" title="`#![no_std]` Support"><code>#![no_std]</code> Support</a></li><li><a href="#std-support" title="`std` Support"><code>std</code> Support</a></li><li><a href="#thread-support" title="Thread support">Thread support</a></li><li><a href="#nightly-rust-allocator_api-support" title="Nightly Rust `allocator_api` Support">Nightly Rust <code>allocator_api</code> Support</a></li><li><a href="#using-the-allocator-api-on-stable-rust" title="Using the `Allocator` API on Stable Rust">Using the <code>Allocator</code> API on Stable Rust</a></li><li><a href="#minimum-supported-rust-version-msrv" title="Minimum Supported Rust Version (MSRV)">Minimum Supported Rust Version (MSRV)</a></li></ul></li></ul><h3><a href="#structs">Crate 条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>bumpalo</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/bumpalo/lib.rs.html#1-2723">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><h2 id="bumpalo"><a class="doc-anchor" href="#bumpalo">§</a><code>bumpalo</code></h2>
+<p><strong>一个用于 Rust 的快速碰撞分配（bump allocation）竞技场。</strong></p>
+<p><a href="https://docs.rs/bumpalo/"><img src="https://docs.rs/bumpalo/badge.svg" alt="" /></a>
+<a href="https://crates.io/crates/bumpalo"><img src="https://img.shields.io/crates/v/bumpalo.svg" alt="" /></a>
+<a href="https://crates.io/crates/bumpalo"><img src="https://img.shields.io/crates/d/bumpalo.svg" alt="" /></a>
+<a href="https://github.com/fitzgen/bumpalo/actions?query=workflow%3ARust"><img src="https://github.com/fitzgen/bumpalo/workflows/Rust/badge.svg" alt="Build Status" /></a></p>
+<p><img src="https://github.com/fitzgen/bumpalo/raw/main/bumpalo.png" alt="" /></p>
+<h4 id="bump-allocation"><a class="doc-anchor" href="#bump-allocation">§</a>碰撞分配</h4>
+<p>碰撞分配是一种快速但有局限性的分配方式。我们持有一块内存，并在其中维护一个指针。每当我们分配一个对象时，只需快速检查当前内存块中是否还有足够的剩余容量来容纳该对象，然后将该指针按对象的大小向前移动。<em>就这么简单！</em></p>
+<p>碰撞分配的缺点在于，没有一种通用的方法可以单独释放某个对象，或者回收不再使用的对象所占用的内存区域。</p>
+<p>这些权衡使得碰撞分配非常适合<em>按阶段进行</em>的内存分配。也就是说，一组对象都在同一个程序阶段内分配并使用，随后可以作为一个整体统一释放。</p>
+<h4 id="deallocation-en-masse-but-no-drop"><a class="doc-anchor" href="#deallocation-en-masse-but-no-drop">§</a>批量释放，但不调用 <code>Drop</code></h4>
+<p>要一次性释放竞技场中的所有对象，我们只需将碰撞指针重置回竞技场内存块的起始位置。这使得批量释放<em>极其</em>快速，但已分配对象的 <a href="https://doc.rust-lang.org/std/ops/trait.Drop.html"><code>Drop</code></a> 实现不会被调用。</p>
+<blockquote>
+<p><strong>但是：</strong><a href="https://docs.rs/bumpalo/latest/bumpalo/boxed/struct.Box.html"><code>bumpalo::boxed::Box&lt;T&gt;</code></a> 可用于包装在 <code>Bump</code> 竞技场中分配的 <code>T</code> 值，并在 <code>Box&lt;T&gt;</code> 包装器离开作用域时调用 <code>T</code> 的 <code>Drop</code> 实现。这与 <a href="https://doc.rust-lang.org/std/boxed/struct.Box.html"><code>std::boxed::Box</code></a> 的工作方式类似，区别在于它不会释放底层内存。</p>
+</blockquote>
+<h4 id="what-happens-when-the-memory-chunk-is-full"><a class="doc-anchor" href="#what-happens-when-the-memory-chunk-is-full">§</a>当内存块已满时会发生什么？</h4>
+<p>此实现会从全局分配器分配一个新的内存块，然后开始向这个新的内存块中进行碰撞分配。</p>
+<h4 id="example"><a class="doc-anchor" href="#example">§</a>示例</h4>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>bumpalo::Bump;
+
+<span class="kw">struct </span>Doggo {
+    cuteness: u64,
+    age: u8,
+    scritches_required: bool,
+}
+
+<span class="comment">// Create a new arena to bump allocate into.
+</span><span class="kw">let </span>bump = Bump::new();
+
+<span class="comment">// Allocate values into the arena.
+</span><span class="kw">let </span>scooter = bump.alloc(Doggo {
+    cuteness: u64::MAX,
+    age: <span class="number">8</span>,
+    scritches_required: <span class="bool-val">true</span>,
+});
+
+<span class="comment">// Exclusive, mutable references to the just-allocated value are returned.
+</span><span class="macro">assert!</span>(scooter.scritches_required);
+scooter.age += <span class="number">1</span>;</code></pre></div><h4 id="collections"><a class="doc-anchor" href="#collections">§</a>集合</h4>
+<p>当启用 <code>"collections"</code> Cargo 特性时，<a href="https://docs.rs/bumpalo/latest/bumpalo/collections/index.html"><code>collections</code></a> 模块中会提供 <code>std</code> 库部分集合的分支版本。这些集合类型经过修改，将其空间分配在 <code>bumpalo::Bump</code> 竞技场内部。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[cfg(feature = <span class="string">"collections"</span>)]
+</span>{
+    <span class="kw">use </span>bumpalo::{Bump, collections::Vec};
+
+    <span class="comment">// Create a new bump arena.
+    </span><span class="kw">let </span>bump = Bump::new();
+
+    <span class="comment">// Create a vector of integers whose storage is backed by the bump arena. The
+    // vector cannot outlive its backing arena, and this property is enforced with
+    // Rust's lifetime rules.
+    </span><span class="kw">let </span><span class="kw-2">mut </span>v = Vec::new_in(<span class="kw-2">&amp;</span>bump);
+
+    <span class="comment">// Push a bunch of integers onto `v`!
+    </span><span class="kw">for </span>i <span class="kw">in </span><span class="number">0</span>..<span class="number">100 </span>{
+        v.push(i);
+    }
+}</code></pre></div>
+<p>最终，<a href="https://github.com/rust-lang/rust/issues/42774">所有 <code>std</code> 集合类型都将以分配器作为参数</a>，届时我们就可以移除这个 <code>collections</code> 模块，转而使用 <code>std</code> 中的版本。</p>
+<p>有关 <code>std</code> 中仅限 nightly 版本使用的不稳定自定义分配器支持，请参阅下文的 <code>allocator_api</code> 一节。</p>
+<h4 id="bumpaloboxedbox"><a class="doc-anchor" href="#bumpaloboxedbox">§</a><code>bumpalo::boxed::Box</code></h4>
+<p>当启用 <code>"boxed"</code> Cargo 特性时，<code>boxed</code> 模块中会提供 <code>std::boxed::Box</code> 的一个分支版本。该 <code>Box</code> 类型经过修改，将其空间分配在 <code>bumpalo::Bump</code> 竞技场内部。</p>
+<p><strong>当 <code>Box&lt;T&gt;</code> 被丢弃时，<code>Box&lt;T&gt;</code> 会运行 <code>T</code> 的 drop 实现。</strong>你可以利用这一点来规避 <code>Bump</code> 本身不会丢弃在其空间中分配的值这一限制。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[cfg(feature = <span class="string">"boxed"</span>)]
+</span>{
+    <span class="kw">use </span>bumpalo::{Bump, boxed::Box};
+    <span class="kw">use </span>std::sync::atomic::{AtomicUsize, Ordering};
+
+    <span class="kw">static </span>NUM_DROPPED: AtomicUsize = AtomicUsize::new(<span class="number">0</span>);
+
+    <span class="kw">struct </span>CountDrops;
+
+    <span class="kw">impl </span>Drop <span class="kw">for </span>CountDrops {
+        <span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
+            NUM_DROPPED.fetch_add(<span class="number">1</span>, Ordering::SeqCst);
+        }
+    }
+
+    <span class="comment">// Create a new bump arena.
+    </span><span class="kw">let </span>bump = Bump::new();
+
+    <span class="comment">// Create a `CountDrops` inside the bump arena.
+    </span><span class="kw">let </span><span class="kw-2">mut </span>c = Box::new_in(CountDrops, <span class="kw-2">&amp;</span>bump);
+
+    <span class="comment">// No `CountDrops` have been dropped yet.
+    </span><span class="macro">assert_eq!</span>(NUM_DROPPED.load(Ordering::SeqCst), <span class="number">0</span>);
+
+    <span class="comment">// Drop our `Box&lt;CountDrops&gt;`.
+    </span>drop(c);
+
+    <span class="comment">// Its `Drop` implementation was run, and so `NUM_DROPS` has been
+    // incremented.
+    </span><span class="macro">assert_eq!</span>(NUM_DROPPED.load(Ordering::SeqCst), <span class="number">1</span>);
+}</code></pre></div><h5 id="serde"><a class="doc-anchor" href="#serde">§</a>Serde</h5>
+<p>添加 <code>serde</code> 特性标志将启用对 <code>Vec</code>、<code>String</code> 以及装箱值的透明序列化。</p>
+<div class="example-wrap"><pre class="language-toml"><code>[dependencies]
+bumpalo = { version = &quot;3.18&quot;, features = [&quot;collections&quot;, &quot;boxed&quot;, &quot;serde&quot;] }</code></pre></div>
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>bumpalo::{Bump, boxed::Box, collections::Vec};
+
+<span class="comment">// Create a new bump arena.
+</span><span class="kw">let </span>bump = Bump::new();
+
+<span class="comment">// Create a `Box`
+</span><span class="kw">let box </span>= Box::new_in(<span class="string">"hello"</span>, <span class="kw-2">&amp;</span>bump);
+
+<span class="comment">// Serialize with serde_json
+</span><span class="macro">assert_eq!</span>(serde_json::to_string(<span class="kw-2">&amp;</span><span class="kw">box</span>).unwrap(), <span class="string">"\"hello\""</span>);
+
+<span class="comment">// Create a `Vec`
+</span><span class="kw">let </span>vec = Vec::new_in( <span class="kw-2">&amp;</span>bump);
+vec.push(<span class="number">1</span>);
+vec.push(<span class="number">2</span>);
+
+<span class="comment">// Serialize with serde_json
+</span><span class="macro">assert_eq!</span>(serde_json::to_string(<span class="kw-2">&amp;</span>vec).unwrap(), <span class="string">"[1, 2]"</span>);</code></pre></div><h4 id="no_std-support"><a class="doc-anchor" href="#no_std-support">§</a>支持 <code>#![no_std]</code></h4>
+<p>Bumpalo 默认是一个 <code>no_std</code> crate。它仅依赖于 <code>alloc</code> 和 <code>core</code> 这两个 crate。</p>
+<h4 id="std-support"><a class="doc-anchor" href="#std-support">§</a>支持 <code>std</code></h4>
+<p>你也可以选择启用 <code>std</code> 特性，以便为某些集合启用仅限 std 的 Trait 实现：</p>
+<ul>
+<li><code>std::io::Write</code>（用于 <code>Vec&lt;'bump, u8&gt;</code>）</li>
+</ul>
+<h4 id="thread-support"><a class="doc-anchor" href="#thread-support">§</a>线程支持</h4>
+<p><code>Bump</code> 是 <code>!Sync</code> 的，这使得它在某些涉及线程的场景中难以使用——例如在 <code>rayon</code> 中。</p>
+<p><a href="https://crates.io/crates/bumpalo-herd"><code>bumpalo-herd</code></a> crate 提供了一个 <code>Bump</code> 分配器池，以便在这种情况下使用。</p>
+<h4 id="nightly-rust-allocator_api-support"><a class="doc-anchor" href="#nightly-rust-allocator_api-support">§</a>Nightly Rust 的 <code>allocator_api</code> 支持</h4>
+<p>仅限 nightly Rust 使用的不稳定 <code>allocator_api</code> 特性定义了 <a href="https://doc.rust-lang.org/std/alloc/trait.Allocator.html"><code>Allocator</code></a> Trait，并为 <code>std</code> 类型提供了自定义分配器。Bumpalo 提供了对应的 <code>allocator_api</code> Cargo 特性，用于启用 <code>Allocator</code> 的实现并在 <code>std</code> 集合中使用 <code>Bump</code>。请注意，由于 <code>feature(allocator_api)</code> 不稳定且仅存在于 nightly Rust 中，Bumpalo 对应的 <code>allocator_api</code> Cargo 特性也应被视为不稳定的，且不会遵循该 crate 其余部分所遵守的 semver 规范。</p>
+<p>首先，在你的 <code>Cargo.toml</code> 中启用 <code>allocator_api</code> 特性：</p>
+<div class="example-wrap"><pre class="language-toml"><code>[dependencies]
+bumpalo = { version = &quot;3&quot;, features = [&quot;allocator_api&quot;] }</code></pre></div>
+<p>接下来，在你的 <code>src/lib.rs</code> 或 <code>src/main.rs</code> 中启用 nightly Rust 的 <code>allocator_api</code> 特性：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(allocator_api)]</span></code></pre></div>
+<p>最后，将 <code>std</code> 集合与 <code>Bump</code> 搭配使用，这样它们的内部堆内存分配就会在给定的碰撞竞技场内进行：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>bumpalo::Bump;
+
+<span class="comment">// Create a new bump arena.
+</span><span class="kw">let </span>bump = Bump::new();
+
+<span class="comment">// Create a `Vec` whose elements are allocated within the bump arena.
+</span><span class="kw">let </span><span class="kw-2">mut </span>v = Vec::new_in(<span class="kw-2">&amp;</span>bump);
+v.push(<span class="number">0</span>);
+v.push(<span class="number">1</span>);
+v.push(<span class="number">2</span>);</code></pre></div><h4 id="using-the-allocator-api-on-stable-rust"><a class="doc-anchor" href="#using-the-allocator-api-on-stable-rust">§</a>在稳定版 Rust 上使用 <code>Allocator</code> API</h4>
+<p>你可以启用 <code>allocator-api2</code> Cargo 特性，这样 <code>bumpalo</code> 将使用 <a href="https://crates.io/crates/allocator-api2"><code>allocator-api2</code> crate</a> 在稳定版 Rust 上实现不稳定的 nightly<code>Allocator</code> API。这意味着 <code>bumpalo::Bump</code> 将能够与任何对 <code>allocator_api2::Allocator</code> 泛化的集合一起使用。</p>
+<h4 id="minimum-supported-rust-version-msrv"><a class="doc-anchor" href="#minimum-supported-rust-version-msrv">§</a>最低支持 Rust 版本（MSRV）</h4>
+<p>此 crate 保证可在稳定版 Rust <strong>1.71.1</strong> 及更高版本上编译。它在更旧的版本上或许也能编译，但在任何新的补丁版本中都可能会发生变化。</p>
+<p>我们保留在次版本发布时提升 MSRV 的权利，但我们将尽力只在经过慎重考虑且有充分理由时才这样做。</p>
+</div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.AllocErr.html" title="struct bumpalo::AllocErr">Alloc<wbr>Err</a></dt><dd><code>AllocErr</code> 错误表示分配失败，其原因可能是资源耗尽，也可能是将给定输入参数与此分配器结合使用时出现了问题。</dd><dt><a class="struct" href="struct.Bump.html" title="struct bumpalo::Bump">Bump</a></dt><dd>用于进行碰撞分配的竞技场。</dd><dt><a class="struct" href="struct.ChunkIter.html" title="struct bumpalo::ChunkIter">Chunk<wbr>Iter</a></dt><dd>遍历竞技场中每个已进行碰撞分配的已分配内存块的迭代器。</dd><dt><a class="struct" href="struct.ChunkRawIter.html" title="struct bumpalo::ChunkRawIter">Chunk<wbr>RawIter</a></dt><dd>遍历指向此竞技场中每个已进行碰撞分配的已分配内存块之原始指针的迭代器。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.AllocOrInitError.html" title="enum bumpalo::AllocOrInitError">Alloc<wbr>OrInit<wbr>Error</a></dt><dd>从 <a href="struct.Bump.html#method.try_alloc_try_with" title="method bumpalo::Bump::try_alloc_try_with"><code>Bump::try_alloc_try_with</code></a> 返回的错误。</dd></dl></section></div></main></body></html>

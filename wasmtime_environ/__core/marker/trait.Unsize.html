@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="可以被“不定长化”为动态大小类型的类型。"><title>Unsize 位于 wasmtime_environ::__core::marker - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc trait"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Unsize</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Unsize</a></h2><h3><a href="#dyn-compatibility">Dyn 兼容性</a></h3><h3><a href="#implementors">实现者</a></h3></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>marker</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">marker</a></div><h1>Trait <span class="trait">Unsize</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/marker.rs.html#235">源码</a> </span></div><pre class="rust item-decl"><code>pub trait Unsize&lt;T&gt;<div class="where">where
+    T: ?<a class="trait" href="trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div>{ }</code></pre><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>unsize</code>)</span></div></span><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>可以被“不定长化”为动态大小类型的类型。</p>
+<p>例如，定长数组类型 <code>[i8; 2]</code> 实现了 <code>Unsize&lt;[i8]&gt;</code> 和 <code>Unsize&lt;dyn fmt::Debug&gt;</code>。</p>
+<p><code>Unsize</code> 的所有实现均由编译器自动提供。这些实现包括：</p>
+<ul>
+<li>数组 <code>[T; N]</code> 实现 <code>Unsize&lt;[T]&gt;</code>。</li>
+<li>当满足以下所有条件时，类型实现 <code>Unsize&lt;dyn Trait + 'a&gt;</code>：
+<ul>
+<li>该类型实现了 <code>Trait</code>。</li>
+<li><code>Trait</code> 是 dyn 兼容的<sup id="fnref1"><a href="#fn1">1</a></sup>。</li>
+<li>The type is sized.</li>
+<li>该类型的生命周期长于 <code>'a</code>。</li>
+</ul>
+</li>
+<li>当满足以下所有条件时，Trait 对象 <code>dyn TraitA + AutoA... + 'a</code> 实现 <code>Unsize&lt;dyn TraitB + AutoB... + 'b&gt;</code>：
+<ul>
+<li><code>TraitB</code> 是 <code>TraitA</code> 的超 Trait。</li>
+<li><code>AutoB...</code> 是 <code>AutoA...</code> 的子集。</li>
+<li><code>'a</code> 的生命周期长于 <code>'b</code>。</li>
+</ul>
+</li>
+<li>结构体 <code>Foo&lt;..., T1, ..., Tn, ...&gt;</code> 实现 <code>Unsize&lt;Foo&lt;..., U1, ..., Un, ...&gt;&gt;</code>，其中可以更改任意数量的（类型和常量）参数，前提是满足以下所有条件：
+<ul>
+<li>只有 <code>Foo</code> 的最后一个字段的类型涉及参数 <code>T1</code>、…、<code>Tn</code>。</li>
+<li>All other parameters of the struct are equal.</li>
+<li><code>Field&lt;T1, ..., Tn&gt;: Unsize&lt;Field&lt;U1, ..., Un&gt;&gt;</code>，其中 <code>Field&lt;...&gt;</code> 代表该结构体最后一个字段的实际类型。</li>
+</ul>
+</li>
+</ul>
+<p><code>Unsize</code> 与 <a href="../ops/trait.CoerceUnsized.html" title="trait wasmtime_environ::__core::ops::CoerceUnsized"><code>ops::CoerceUnsized</code></a> 配合使用，以允许诸如 <a href="../../std/rc/struct.Rc.html"><code>Rc</code></a> 之类的“用户自定义”容器包含动态大小类型。更多详细信息请参阅 <a href="https://rust-lang.github.io/rfcs/0982-dst-coercion.html">DST 强制转换 RFC</a> 和 <a href="../../nomicon/coercions.html">nomicon 中关于强制转换的条目</a>。</p>
+<div class="footnotes"><hr><ol><li id="fn1"><p>曾称为<em>对象安全的</em>。&nbsp;<a href="#fnref1">↩</a></p></li></ol></div></div></details><h2 id="dyn-compatibility" class="section-header">Dyn 兼容性<a href="#dyn-compatibility" class="anchor">§</a></h2><div class="dyn-compatibility-info"><p>此 Trait <b>不是</b> <a href="https://doc.rust-lang.org/1.101.0/reference/items/traits.html#dyn-compatibility">dyn 兼容的</a>。</p><p><i>在旧版本的 Rust 中，dyn 兼容性被称为“对象安全（object safety）”。</i></p></div><h2 id="implementors" class="section-header">实现者<a href="#implementors" class="anchor">§</a></h2><div id="implementors-list"></div><script src="../../../trait.impl/core/marker/trait.Unsize.js" async></script></section></div></main></body></html>

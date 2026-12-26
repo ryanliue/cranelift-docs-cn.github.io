@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Rust 命令行参数解析器"><title>clap - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="clap" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate clap</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><a class="logo-container" href="../clap/index.html"><img src="https://raw.githubusercontent.com/clap-rs/clap/main/assets/clap.png" alt="logo"></a><h2><a href="../clap/index.html">clap</a><span class="version">4.6.8</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#aspirations" title="Aspirations">Aspirations</a></li><li><a href="#example" title="Example">Example</a><ul><li><a href="#related-projects" title="Related Projects">Related Projects</a></li></ul></li></ul><h3><a href="#modules">Crate 条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#macros" title="Macros">Macros</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#types" title="Type Aliases">Type Aliases</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>clap</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/clap/lib.rs.html#6-110">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><blockquote>
+<p><strong>Rust 命令行参数解析器</strong></p>
+</blockquote>
+<p>快速链接：</p>
+<ul>
+<li>Derive [教程][_derive::_tutorial] 与 [参考][_derive]</li>
+<li>Builder [教程][_tutorial] 与 <a href="struct.Command.html" title="struct clap::Command">reference</a></li>
+<li>[实用指南][_cookbook]</li>
+<li>[CLI 概念][_concepts]</li>
+<li>[常见问题][_faq]</li>
+<li><a href="https://github.com/clap-rs/clap/discussions">讨论区</a></li>
+<li><a href="https://github.com/clap-rs/clap/blob/v4.6.8/CHANGELOG.md">CHANGELOG</a>（包含主版本迁移指南）</li>
+</ul>
+<h3 id="aspirations"><a class="doc-anchor" href="#aspirations">§</a>愿景与目标</h3>
+<ul>
+<li>Out of the box, users get a polished CLI experience
+<ul>
+<li>涵盖常见参数行为、帮助信息生成、面向用户的修复建议、彩色输出、<a href="https://github.com/clap-rs/clap/tree/main/clap_complete">shell completions</a> 等</li>
+</ul>
+</li>
+<li>Flexible enough to port your existing CLI interface
+<ul>
+<li>However, we won’t necessarily streamline support for each use case</li>
+</ul>
+</li>
+<li>合理的解析性能</li>
+<li>Resilient maintainership, including
+<ul>
+<li>Willing to break compatibility rather than batching up breaking changes in large releases</li>
+<li>Leverage feature flags to keep to one active branch</li>
+<li>归属 <a href="https://github.com/rust-cli/team/">WG-CLI</a> 以提升巴士因子（降低核心维护人员的单点依赖风险）</li>
+</ul>
+</li>
+<li>我们遵循语义化版本（semver）规范，并在重大破坏性变更之间预留约 6-9 个月的间隔</li>
+<li>我们将支持最近两个 Rust 次版本（MSRV，当前为 1.74）</li>
+</ul>
+<p>尽管这些目标可能与快速的构建时间和较小的二进制文件体积存在冲突，但我们仍会努力在为你提供的灵活性下将它们保持在合理范围内。如需针对其他使用场景优化的 CLI 解析器，请查看 <a href="https://github.com/rust-cli/argparse-benchmarks-rs">argparse-benchmarks</a>。</p>
+<h3 id="example"><a class="doc-anchor" href="#example">§</a>示例</h3>
+<p>运行</p>
+<div class="example-wrap"><pre class="language-console"><code>$ cargo add clap --features derive</code></pre></div>
+<p><em>（另请参阅 [特性标志参考][_features]）</em></p>
+<p>然后在 <code>main.rs</code> 中定义你的 CLI：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>clap::Parser;
+
+<span class="doccomment">/// Simple program to greet a person
+</span><span class="attr">#[derive(Parser, Debug)]
+#[command(version, about, long_about = <span class="prelude-val">None</span>)]
+</span><span class="kw">struct </span>Args {
+    <span class="doccomment">/// Name of the person to greet
+    </span><span class="attr">#[arg(short, long)]
+    </span>name: String,
+
+    <span class="doccomment">/// Number of times to greet
+    </span><span class="attr">#[arg(short, long, default_value_t = <span class="number">1</span>)]
+    </span>count: u8,
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>args = Args::parse();
+
+    <span class="kw">for _ in </span><span class="number">0</span>..args.count {
+        <span class="macro">println!</span>(<span class="string">"Hello {}!"</span>, args.name);
+    }
+}</code></pre></div>
+<p>然后运行试试看：</p>
+<div class="example-wrap"><pre class="language-console"><code>$ demo --help
+A simple to use, efficient, and full-featured Command Line Argument Parser
+
+Usage: demo[EXE] [OPTIONS] --name &lt;NAME&gt;
+
+Options:
+  -n, --name &lt;NAME&gt;    Name of the person to greet
+  -c, --count &lt;COUNT&gt;  Number of times to greet [default: 1]
+  -h, --help           Print help
+  -V, --version        Print version
+
+$ demo --name Me
+Hello Me!
+</code></pre></div>
+<p><em>（在 Windows 上版本号和 <code>.exe</code> 扩展名已替换为占位符）</em></p>
+<p>另请参阅 derive [教程][_derive::_tutorial] 与 [参考][_derive]</p>
+<h4 id="related-projects"><a class="doc-anchor" href="#related-projects">§</a>相关项目</h4>
+<p>增强 clap：</p>
+<ul>
+<li><a href="https://crates.io/crates/wild">wild</a>，用于在 Windows 上实现类似 Linux 的通配符（<code>*</code>）支持</li>
+<li><a href="https://crates.io/crates/argfile">argfile</a>，用于从文件中加载额外参数（即响应文件）</li>
+<li><a href="https://crates.io/crates/shadow-rs">shadow-rs</a>，用于生成 <code>Command::long_version</code></li>
+<li><a href="https://crates.io/crates/clap_mangen">clap_mangen</a>，用于生成 man 手册页源文件（roff）</li>
+<li><a href="https://crates.io/crates/clap_complete">clap_complete</a>，用于支持 shell 补全</li>
+<li><a href="https://crates.io/crates/clap-i18n-richformatter">clap-i18n-richformatter</a>，用于借助 <code>clap::error::RichFormatter</code> 提供国际化（i18n）支持</li>
+</ul>
+<p>CLI 辅助工具</p>
+<ul>
+<li><a href="https://crates.io/crates/clio">clio</a>，用于读写作为参数指定的文件</li>
+<li><a href="https://crates.io/crates/clap-verbosity-flag">clap-verbosity-flag</a></li>
+<li><a href="https://crates.io/crates/clap-cargo">clap-cargo</a></li>
+<li><a href="https://crates.io/crates/colorchoice-clap">colorchoice-clap</a></li>
+</ul>
+<p>测试</p>
+<ul>
+<li><a href="https://crates.io/crates/trycmd"><code>trycmd</code></a>：批量快照测试</li>
+<li><a href="https://crates.io/crates/snapbox"><code>snapbox</code></a>：专用快照测试</li>
+<li><a href="https://crates.io/crates/assert_cmd"><code>assert_cmd</code></a> 与 <a href="https://crates.io/crates/assert_fs"><code>assert_fs</code></a>：自定义测试</li>
+</ul>
+<p>文档：</p>
+<ul>
+<li><a href="https://rust-cli.github.io/book/index.html">Command-line Apps for Rust</a> 书籍</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="builder/index.html" title="mod clap::builder">builder</a></dt><dd>定义 <a href="struct.Command.html" title="struct clap::Command"><code>Command</code></a> 的命令行 <a href="struct.Arg.html" title="struct clap::Arg">arguments</a></dd><dt><a class="mod" href="error/index.html" title="mod clap::error">error</a></dt><dd>错误报告</dd><dt><a class="mod" href="parser/index.html" title="mod clap::parser">parser</a></dt><dd><a href="struct.Command.html" title="struct clap::Command"><code>Command</code></a> 命令行参数解析器</dd></dl><h2 id="macros" class="section-header">宏<a href="#macros" class="anchor">§</a></h2><dl class="item-table"><dt><a class="macro" href="macro.arg.html" title="macro clap::arg">arg</a></dt><dd>根据用法字符串创建一个 <a href="struct.Arg.html" title="struct clap::Arg"><code>Arg</code></a>。</dd><dt><a class="macro" href="macro.command.html" title="macro clap::command">command</a></dt><dd>需要启用 <code>cargo</code> 特性标志。</dd><dt><a class="macro" href="macro.value_parser.html" title="macro clap::value_parser">value_<wbr>parser</a></dt><dd>根据目标类型选择相应的 <a href="builder/struct.ValueParser.html" title="struct clap::builder::ValueParser"><code>ValueParser</code></a> 实现</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Arg.html" title="struct clap::Arg">Arg</a></dt><dd>命令行参数的抽象表示。用于设置定义程序有效参数的所有选项和关联关系。</dd><dt><a class="struct" href="struct.ArgGroup.html" title="struct clap::ArgGroup">ArgGroup</a></dt><dd>指定一组逻辑上的 <a href="struct.Arg.html" title="struct clap::Arg">arguments</a></dd><dt><a class="struct" href="struct.ArgMatches.html" title="struct clap::ArgMatches">ArgMatches</a></dt><dd>解析结果的容器。</dd><dt><a class="struct" href="struct.Command.html" title="struct clap::Command">Command</a></dt><dd>构建命令行界面。</dd><dt><a class="struct" href="struct.Id.html" title="struct clap::Id">Id</a></dt><dd><a href="struct.Arg.html" title="struct clap::Arg"><code>Arg</code></a> 或 <a href="struct.ArgGroup.html" title="struct clap::ArgGroup"><code>ArgGroup</code></a> 的标识符</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.ArgAction.html" title="enum clap::ArgAction">ArgAction</a></dt><dd>解析过程中遇到参数时的行为</dd><dt><a class="enum" href="enum.ColorChoice.html" title="enum clap::ColorChoice">Color<wbr>Choice</a></dt><dd>表示程序输出的颜色偏好设置</dd><dt><a class="enum" href="enum.ValueHint.html" title="enum clap::ValueHint">Value<wbr>Hint</a></dt><dd>向 Shell 提供有关如何补全参数的提示。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.Args.html" title="trait clap::Args">Args</a></dt><dd>将一组参数解析为用户定义的容器。</dd><dt><a class="trait" href="trait.CommandFactory.html" title="trait clap::CommandFactory">Command<wbr>Factory</a></dt><dd>为用户定义的容器创建相应的 <a href="struct.Command.html" title="struct clap::Command"><code>Command</code></a>。</dd><dt><a class="trait" href="trait.FromArgMatches.html" title="trait clap::FromArgMatches">From<wbr>ArgMatches</a></dt><dd>将 <a href="struct.ArgMatches.html" title="struct clap::ArgMatches"><code>ArgMatches</code></a> 的实例转换为用户定义的容器。</dd><dt><a class="trait" href="trait.Parser.html" title="trait clap::Parser">Parser</a></dt><dd>将命令行参数解析为 <code>Self</code>。</dd><dt><a class="trait" href="trait.Subcommand.html" title="trait clap::Subcommand">Subcommand</a></dt><dd>将子命令解析为用户定义的枚举。</dd><dt><a class="trait" href="trait.ValueEnum.html" title="trait clap::ValueEnum">Value<wbr>Enum</a></dt><dd>将参数解析为枚举。</dd></dl><h2 id="types" class="section-header">类型别名<a href="#types" class="anchor">§</a></h2><dl class="item-table"><dt><a class="type" href="type.Error.html" title="type clap::Error">Error</a></dt><dd>命令行参数解析错误</dd></dl><script type="text/json" id="notable-traits-data">{"IntoIter<T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IntoIter.html\" title=\"struct core::result::IntoIter\">IntoIter</a>&lt;T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IntoIter.html\" title=\"struct core::result::IntoIter\">IntoIter</a>&lt;T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = T;</div></code></pre>","Iter<'_, T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.Iter.html\" title=\"struct core::result::Iter\">Iter</a>&lt;'a, T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;'a, T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.Iter.html\" title=\"struct core::result::Iter\">Iter</a>&lt;'a, T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = <a class=\"primitive\" href=\"https://doc.rust-lang.org/1.101.0/std/primitive.reference.html\">&amp;'a T</a>;</div></code></pre>","IterMut<'_, T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IterMut.html\" title=\"struct core::result::IterMut\">IterMut</a>&lt;'a, T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;'a, T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IterMut.html\" title=\"struct core::result::IterMut\">IterMut</a>&lt;'a, T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = <a class=\"primitive\" href=\"https://doc.rust-lang.org/1.101.0/std/primitive.reference.html\">&amp;'a mut T</a>;</div></code></pre>"}</script></section></div></main></body></html>

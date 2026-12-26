@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="使用 `Result` 类型进行错误处理。"><title>wasmtime_environ::__core::result - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module result</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module result</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#results-must-be-used" title="Results must be used">Results must be used</a></li><li><a href="#the-question-mark-operator-" title="The question mark operator, `?`">The question mark operator, <code>?</code></a></li><li><a href="#representation" title="Representation">Representation</a></li><li><a href="#method-overview" title="Method overview">Method overview</a><ul><li><a href="#querying-the-variant" title="Querying the variant">Querying the variant</a></li><li><a href="#adapters-for-working-with-references" title="Adapters for working with references">Adapters for working with references</a></li><li><a href="#extracting-contained-values" title="Extracting contained values">Extracting contained values</a></li><li><a href="#transforming-contained-values" title="Transforming contained values">Transforming contained values</a></li><li><a href="#boolean-operators" title="Boolean operators">Boolean operators</a></li><li><a href="#comparison-operators" title="Comparison operators">Comparison operators</a></li><li><a href="#iterating-over-result" title="Iterating over `Result`">Iterating over <code>Result</code></a></li><li><a href="#collecting-into-result" title="Collecting into `Result`">Collecting into <code>Result</code></a></li></ul></li></ul><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a></div><h1>模块 <span>result</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0">1.6.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/lib.rs.html#325">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>使用 <code>Result</code> 类型进行错误处理。</p>
+<p><a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 是用于返回和传播错误的类型。它是一个枚举，包含两个变体：表示成功并包含一个值的 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok(T)</code></a>，以及表示错误并包含一个错误值的 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err(E)</code></a>。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">enum </span><span class="prelude-ty">Result</span>&lt;T, E&gt; {
+   <span class="prelude-val">Ok</span>(T),
+   <span class="prelude-val">Err</span>(E),
+}</code></pre></div>
+<p>当预期可能发生错误且错误可恢复时，函数会返回 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a>。在 <code>std</code> crate 中，<a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 最常用于 <a href="../../std/io/index.html">I/O</a>。</p>
+<p>一个返回 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 的简单函数可以像这样定义和使用：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Debug)]
+</span><span class="kw">enum </span>Version { Version1, Version2 }
+
+<span class="kw">fn </span>parse_version(header: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Result</span>&lt;Version, <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str&gt; {
+    <span class="kw">match </span>header.get(<span class="number">0</span>) {
+        <span class="prelude-val">None </span>=&gt; <span class="prelude-val">Err</span>(<span class="string">"invalid header length"</span>),
+        <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span><span class="number">1</span>) =&gt; <span class="prelude-val">Ok</span>(Version::Version1),
+        <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span><span class="number">2</span>) =&gt; <span class="prelude-val">Ok</span>(Version::Version2),
+        <span class="prelude-val">Some</span>(<span class="kw">_</span>) =&gt; <span class="prelude-val">Err</span>(<span class="string">"invalid version"</span>),
+    }
+}
+
+<span class="kw">let </span>version = parse_version(<span class="kw-2">&amp;</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>]);
+<span class="kw">match </span>version {
+    <span class="prelude-val">Ok</span>(v) =&gt; <span class="macro">println!</span>(<span class="string">"working with version: {v:?}"</span>),
+    <span class="prelude-val">Err</span>(e) =&gt; <span class="macro">println!</span>(<span class="string">"error parsing header: {e:?}"</span>),
+}</code></pre></div>
+<p>在简单场景下对 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 进行模式匹配清晰直观，而 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 还提供了一些便捷方法，使其使用更加简洁。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// The `is_ok` and `is_err` methods do what they say.
+</span><span class="kw">let </span>good_result: <span class="prelude-ty">Result</span>&lt;i32, i32&gt; = <span class="prelude-val">Ok</span>(<span class="number">10</span>);
+<span class="kw">let </span>bad_result: <span class="prelude-ty">Result</span>&lt;i32, i32&gt; = <span class="prelude-val">Err</span>(<span class="number">10</span>);
+<span class="macro">assert!</span>(good_result.is_ok() &amp;&amp; !good_result.is_err());
+<span class="macro">assert!</span>(bad_result.is_err() &amp;&amp; !bad_result.is_ok());
+
+<span class="comment">// `map` and `map_err` consume the `Result` and produce another.
+</span><span class="kw">let </span>good_result: <span class="prelude-ty">Result</span>&lt;i32, i32&gt; = good_result.map(|i| i + <span class="number">1</span>);
+<span class="kw">let </span>bad_result: <span class="prelude-ty">Result</span>&lt;i32, i32&gt; = bad_result.map_err(|i| i - <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(good_result, <span class="prelude-val">Ok</span>(<span class="number">11</span>));
+<span class="macro">assert_eq!</span>(bad_result, <span class="prelude-val">Err</span>(<span class="number">9</span>));
+
+<span class="comment">// Use `and_then` to continue the computation.
+</span><span class="kw">let </span>good_result: <span class="prelude-ty">Result</span>&lt;bool, i32&gt; = good_result.and_then(|i| <span class="prelude-val">Ok</span>(i == <span class="number">11</span>));
+<span class="macro">assert_eq!</span>(good_result, <span class="prelude-val">Ok</span>(<span class="bool-val">true</span>));
+
+<span class="comment">// Use `or_else` to handle the error.
+</span><span class="kw">let </span>bad_result: <span class="prelude-ty">Result</span>&lt;i32, i32&gt; = bad_result.or_else(|i| <span class="prelude-val">Ok</span>(i + <span class="number">20</span>));
+<span class="macro">assert_eq!</span>(bad_result, <span class="prelude-val">Ok</span>(<span class="number">29</span>));
+
+<span class="comment">// Consume the result and return the contents with `unwrap`.
+</span><span class="kw">let </span>final_awesome_result = good_result.unwrap();
+<span class="macro">assert!</span>(final_awesome_result)</code></pre></div><h2 id="results-must-be-used"><a class="doc-anchor" href="#results-must-be-used">§</a>Result 必须被处理</h2>
+<p>使用返回值表示错误的一个常见问题是很容易忽略该返回值，从而未能处理错误。<a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 带有 <code>#[must_use]</code> 属性标注，当 Result 值被忽略时编译器会发出警告。这使得 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 在可能遇到错误但本身不返回其他有用值的函数中尤为实用。</p>
+<p>考虑由 <a href="../../std/io/trait.Write.html" title="io::Write"><code>Write</code></a> Trait 为 I/O 类型定义的 <a href="../../std/io/trait.Write.html#method.write_all" title="io::Write::write_all"><code>write_all</code></a> 方法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::io;
+
+<span class="kw">trait </span>Write {
+    <span class="kw">fn </span>write_all(<span class="kw-2">&amp;mut </span><span class="self">self</span>, bytes: <span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Result</span>&lt;(), io::Error&gt;;
+}</code></pre></div>
+<p><em>注意：<a href="../../std/io/trait.Write.html" title="io::Write"><code>Write</code></a> 的实际定义使用的是 <a href="../../std/io/type.Result.html" title="io::Result"><code>io::Result</code></a>，它只是 <code><a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;T, <a href="../../std/io/struct.Error.html" title="io::Error">io::Error</a>&gt;</code> 的一个别名。</em></p>
+<p>此方法不会产生返回值，但写入操作可能会失败。处理错误情况至关重要，而<em>不应</em>写出类似这样的代码：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::fs::File;
+<span class="kw">use </span>std::io::prelude::<span class="kw-2">*</span>;
+
+<span class="kw">let </span><span class="kw-2">mut </span>file = File::create(<span class="string">"valuable_data.txt"</span>).unwrap();
+<span class="comment">// If `write_all` errors, then we'll never know, because the return
+// value is ignored.
+</span>file.write_all(<span class="string">b"important message"</span>);</code></pre></div>
+<p>如果你在 Rust 中<em>确实</em>这样写了，编译器就会向你发出警告（默认情况下由 <code>unused_must_use</code> lint 控制）。</p>
+<p>如果你不想处理该错误，也可以改用 <a href="enum.Result.html#method.expect" title="method wasmtime_environ::__core::result::Result::expect"><code>expect</code></a> 直接断言成功。如果写入失败，这会触发 panic 并提供一条消息，解释为何期望此次写入能够成功：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::fs::File;
+<span class="kw">use </span>std::io::prelude::<span class="kw-2">*</span>;
+
+<span class="kw">let </span><span class="kw-2">mut </span>file = File::create(<span class="string">"valuable_data.txt"</span>).unwrap();
+file.write_all(<span class="string">b"important message"</span>).expect(<span class="string">"writing to the file should succeed"</span>);</code></pre></div>
+<p>你也可以直接断言成功：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">assert!</span>(file.write_all(<span class="string">b"important message"</span>).is_ok());</code></pre></div>
+<p>或者使用 <a href="../ops/trait.Try.html" title="trait wasmtime_environ::__core::ops::Try"><code>?</code></a> 将错误沿调用栈向上传播：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>write_message() -&gt; io::Result&lt;()&gt; {
+    <span class="kw">let </span><span class="kw-2">mut </span>file = File::create(<span class="string">"valuable_data.txt"</span>)<span class="question-mark">?</span>;
+    file.write_all(<span class="string">b"important message"</span>)<span class="question-mark">?</span>;
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div><h2 id="the-question-mark-operator-"><a class="doc-anchor" href="#the-question-mark-operator-">§</a>问号运算符 <code>?</code></h2>
+<p>在编写需要调用许多返回 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 类型的函数的代码时，错误处理可能会十分繁琐。问号运算符 <a href="../ops/trait.Try.html" title="trait wasmtime_environ::__core::ops::Try"><code>?</code></a> 隐藏了将错误沿调用栈向上传播的部分样板代码。</p>
+<p>它取代了这样的写法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::fs::File;
+<span class="kw">use </span>std::io::prelude::<span class="kw-2">*</span>;
+<span class="kw">use </span>std::io;
+
+<span class="kw">struct </span>Info {
+    name: String,
+    age: i32,
+    rating: i32,
+}
+
+<span class="kw">fn </span>write_info(info: <span class="kw-2">&amp;</span>Info) -&gt; io::Result&lt;()&gt; {
+    <span class="comment">// Early return on error
+    </span><span class="kw">let </span><span class="kw-2">mut </span>file = <span class="kw">match </span>File::create(<span class="string">"my_best_friends.txt"</span>) {
+           <span class="prelude-val">Err</span>(e) =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(e),
+           <span class="prelude-val">Ok</span>(f) =&gt; f,
+    };
+    <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = file.write_all(<span class="macro">format!</span>(<span class="string">"name: {}\n"</span>, info.name).as_bytes()) {
+        <span class="kw">return </span><span class="prelude-val">Err</span>(e)
+    }
+    <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = file.write_all(<span class="macro">format!</span>(<span class="string">"age: {}\n"</span>, info.age).as_bytes()) {
+        <span class="kw">return </span><span class="prelude-val">Err</span>(e)
+    }
+    <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = file.write_all(<span class="macro">format!</span>(<span class="string">"rating: {}\n"</span>, info.rating).as_bytes()) {
+        <span class="kw">return </span><span class="prelude-val">Err</span>(e)
+    }
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>取而代之的是：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::fs::File;
+<span class="kw">use </span>std::io::prelude::<span class="kw-2">*</span>;
+<span class="kw">use </span>std::io;
+
+<span class="kw">struct </span>Info {
+    name: String,
+    age: i32,
+    rating: i32,
+}
+
+<span class="kw">fn </span>write_info(info: <span class="kw-2">&amp;</span>Info) -&gt; io::Result&lt;()&gt; {
+    <span class="kw">let </span><span class="kw-2">mut </span>file = File::create(<span class="string">"my_best_friends.txt"</span>)<span class="question-mark">?</span>;
+    <span class="comment">// Early return on error
+    </span>file.write_all(<span class="macro">format!</span>(<span class="string">"name: {}\n"</span>, info.name).as_bytes())<span class="question-mark">?</span>;
+    file.write_all(<span class="macro">format!</span>(<span class="string">"age: {}\n"</span>, info.age).as_bytes())<span class="question-mark">?</span>;
+    file.write_all(<span class="macro">format!</span>(<span class="string">"rating: {}\n"</span>, info.rating).as_bytes())<span class="question-mark">?</span>;
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p><em>这样优雅多了！</em></p>
+<p>以 <a href="../ops/trait.Try.html" title="trait wasmtime_environ::__core::ops::Try"><code>?</code></a> 结尾的表达式将得到 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 解包后的值；除非结果是 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a>，此时将从外层函数提前返回 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a>。</p>
+<p><a href="../ops/trait.Try.html" title="trait wasmtime_environ::__core::ops::Try"><code>?</code></a> 可以在返回 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 的函数中使用，因为它提供了提前返回 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a> 的机制。</p>
+<h2 id="representation"><a class="doc-anchor" href="#representation">§</a>表示形式</h2>
+<p>在某些情况下，<a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 具有大小、对齐方式和 ABI 保证。具体而言，<code>T</code> 或 <code>E</code> 这两个类型中必须有一个符合 <code>Option</code> <a href="../option/index.html#representation" title="Option Representation">representation guarantees</a> 的要求（我们将该类型记为 <code>I</code>），而<em>另一个</em>类型则是对齐方式为 1 的零大小类型（即“1-ZST”）。</p>
+<p>如果满足这一条件，那么 <code>Result&lt;T, E&gt;</code> 就与 <code>I</code>（因此也与 <code>Option&lt;I&gt;</code>）具有相同的大小、对齐方式和 <a href="../primitive.fn.html#abi-compatibility">function call ABI</a>。因此，如果 <code>I</code> 是 <code>T</code>，那么将类型为 <code>I</code> 的值 <code>t</code> transmute 为类型 <code>Result&lt;T, E&gt;</code>（产生值 <code>Ok(t)</code>），以及将类型为 <code>Result&lt;T, E&gt;</code> 的值 <code>Ok(t)</code> transmute 为类型 <code>I</code>（产生值 <code>t</code>），都是健全的。如果 <code>I</code> 是 <code>E</code>，只需将 <code>Ok</code> 替换为 <code>Err</code>，上述结论同样适用。</p>
+<p>例如，<code>NonZeroI32</code> 符合 <code>Option</code> 的表示保证，且 <code>()</code> 是对齐方式为 1 的零大小类型。这意味着 <code>Result&lt;NonZeroI32, ()&gt;</code> 和 <code>Result&lt;(), NonZeroI32&gt;</code> 都与 <code>NonZeroI32</code>（以及 <code>Option&lt;NonZeroI32&gt;</code>）具有相同的大小、对齐方式和 ABI。它们之间唯一的区别在于所隐含的语义：</p>
+<ul>
+<li><code>Option&lt;NonZeroI32&gt;</code> 表示“可能存在一个非零的 i32”</li>
+<li><code>Result&lt;NonZeroI32, ()&gt;</code> 表示“如果存在，则是一个非零 i32 的成功结果”</li>
+<li><code>Result&lt;(), NonZeroI32&gt;</code> 表示“如果存在，则是一个非零 i32 的错误结果”</li>
+</ul>
+<h2 id="method-overview"><a class="doc-anchor" href="#method-overview">§</a>方法概览</h2>
+<p>除了能够配合模式匹配使用之外，<a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 还提供了种类繁多的各种方法。</p>
+<h3 id="querying-the-variant"><a class="doc-anchor" href="#querying-the-variant">§</a>查询变体</h3>
+<p>当 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 为 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 或 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a> 时，<a href="enum.Result.html#method.is_ok" title="method wasmtime_environ::__core::result::Result::is_ok"><code>is_ok</code></a> 和 <a href="enum.Result.html#method.is_err" title="method wasmtime_environ::__core::result::Result::is_err"><code>is_err</code></a> 方法分别返回 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html" title="primitive bool"><code>true</code></a>。</p>
+<p><a href="enum.Result.html#method.is_ok_and" title="method wasmtime_environ::__core::result::Result::is_ok_and"><code>is_ok_and</code></a> 和 <a href="enum.Result.html#method.is_err_and" title="method wasmtime_environ::__core::result::Result::is_err_and"><code>is_err_and</code></a> 方法会将提供的函数应用于 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 包含的内容以生成一个布尔值。如果该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 不是预期的变体，则不会执行该函数，而是直接返回 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html" title="primitive bool"><code>false</code></a>。</p>
+<h3 id="adapters-for-working-with-references"><a class="doc-anchor" href="#adapters-for-working-with-references">§</a>用于处理引用的适配器</h3>
+<ul>
+<li><a href="enum.Result.html#method.as_ref" title="method wasmtime_environ::__core::result::Result::as_ref"><code>as_ref</code></a> 从 <code>&amp;Result&lt;T, E&gt;</code> 转换为 <code>Result&lt;&amp;T, &amp;E&gt;</code></li>
+<li><a href="enum.Result.html#method.as_mut" title="method wasmtime_environ::__core::result::Result::as_mut"><code>as_mut</code></a> 从 <code>&amp;mut Result&lt;T, E&gt;</code> 转换为 <code>Result&lt;&amp;mut T, &amp;mut E&gt;</code></li>
+<li><a href="enum.Result.html#method.as_deref" title="method wasmtime_environ::__core::result::Result::as_deref"><code>as_deref</code></a> 从 <code>&amp;Result&lt;T, E&gt;</code> 转换为 <code>Result&lt;&amp;T::Target, &amp;E&gt;</code></li>
+<li><a href="enum.Result.html#method.as_deref_mut" title="method wasmtime_environ::__core::result::Result::as_deref_mut"><code>as_deref_mut</code></a> 从 <code>&amp;mut Result&lt;T, E&gt;</code> 转换为 <code>Result&lt;&amp;mut T::Target, &amp;mut E&gt;</code></li>
+</ul>
+<h3 id="extracting-contained-values"><a class="doc-anchor" href="#extracting-contained-values">§</a>提取包含的值</h3>
+<p>当 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 为 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 变体时，这些方法会提取其中包含的值。如果该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 为 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a>：</p>
+<ul>
+<li><a href="enum.Result.html#method.expect" title="method wasmtime_environ::__core::result::Result::expect"><code>expect</code></a> 使用提供的自定义消息触发 panic</li>
+<li><a href="enum.Result.html#method.unwrap" title="method wasmtime_environ::__core::result::Result::unwrap"><code>unwrap</code></a> 使用通用消息触发 panic</li>
+<li><a href="enum.Result.html#method.unwrap_or" title="method wasmtime_environ::__core::result::Result::unwrap_or"><code>unwrap_or</code></a> 返回提供的默认值</li>
+<li><a href="enum.Result.html#method.unwrap_or_default" title="method wasmtime_environ::__core::result::Result::unwrap_or_default"><code>unwrap_or_default</code></a> 返回类型 <code>T</code> 的默认值（该类型必须实现 <a href="../default/trait.Default.html" title="trait wasmtime_environ::__core::default::Default"><code>Default</code></a> Trait）</li>
+<li><a href="enum.Result.html#method.unwrap_or_else" title="method wasmtime_environ::__core::result::Result::unwrap_or_else"><code>unwrap_or_else</code></a> 返回求值所提供函数的结果</li>
+<li><a href="enum.Result.html#method.unwrap_unchecked" title="method wasmtime_environ::__core::result::Result::unwrap_unchecked"><code>unwrap_unchecked</code></a> 会产生 <em><a href="https://doc.rust-lang.org/reference/behavior-considered-undefined.html">undefined behavior</a></em></li>
+</ul>
+<p>会触发 panic 的 <a href="enum.Result.html#method.expect" title="method wasmtime_environ::__core::result::Result::expect"><code>expect</code></a> 和 <a href="enum.Result.html#method.unwrap" title="method wasmtime_environ::__core::result::Result::unwrap"><code>unwrap</code></a> 方法要求 <code>E</code> 实现 <a href="../fmt/trait.Debug.html" title="trait wasmtime_environ::__core::fmt::Debug"><code>Debug</code></a> Trait。</p>
+<p>当 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 为 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a> 变体时，这些方法会提取其中包含的值。它们要求 <code>T</code> 实现 <a href="../fmt/trait.Debug.html" title="trait wasmtime_environ::__core::fmt::Debug"><code>Debug</code></a> Trait。如果该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 为 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a>：</p>
+<ul>
+<li><a href="enum.Result.html#method.expect_err" title="method wasmtime_environ::__core::result::Result::expect_err"><code>expect_err</code></a> 使用提供的自定义消息触发 panic</li>
+<li><a href="enum.Result.html#method.unwrap_err" title="method wasmtime_environ::__core::result::Result::unwrap_err"><code>unwrap_err</code></a> 使用通用消息触发 panic</li>
+<li><a href="enum.Result.html#method.unwrap_err_unchecked" title="method wasmtime_environ::__core::result::Result::unwrap_err_unchecked"><code>unwrap_err_unchecked</code></a> 会产生 <em><a href="https://doc.rust-lang.org/reference/behavior-considered-undefined.html">undefined behavior</a></em></li>
+</ul>
+<h3 id="transforming-contained-values"><a class="doc-anchor" href="#transforming-contained-values">§</a>转换包含的值</h3>
+<p>这些方法将 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 转换为 <a href="../option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option"><code>Option</code></a>：</p>
+<ul>
+<li><a href="enum.Result.html#method.err" title="method wasmtime_environ::__core::result::Result::err"><code>err</code></a> 将 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 转换为 <a href="../option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option"><code>Option&lt;E&gt;</code></a>，将 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err(e)</code></a> 映射为 <a href="../option/enum.Option.html#variant.Some" title="variant wasmtime_environ::__core::option::Option::Some"><code>Some(e)</code></a>，并将 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok(v)</code></a> 映射为 <a href="../option/enum.Option.html#variant.None" title="variant wasmtime_environ::__core::option::Option::None"><code>None</code></a></li>
+<li><a href="enum.Result.html#method.ok" title="method wasmtime_environ::__core::result::Result::ok"><code>ok</code></a> 将 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 转换为 <a href="../option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option"><code>Option&lt;T&gt;</code></a>，将 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok(v)</code></a> 映射为 <a href="../option/enum.Option.html#variant.Some" title="variant wasmtime_environ::__core::option::Option::Some"><code>Some(v)</code></a>，并将 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err(e)</code></a> 映射为 <a href="../option/enum.Option.html#variant.None" title="variant wasmtime_environ::__core::option::Option::None"><code>None</code></a></li>
+<li><a href="enum.Result.html#method.transpose" title="method wasmtime_environ::__core::result::Result::transpose"><code>transpose</code></a> 将 <a href="../option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option"><code>Option</code></a> 的 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 转置为 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 的 <a href="../option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option"><code>Option</code></a></li>
+</ul>
+<p>这些方法转换 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 变体所包含的值：</p>
+<ul>
+<li><a href="enum.Result.html#method.map" title="method wasmtime_environ::__core::result::Result::map"><code>map</code></a> 通过将提供的函数应用于 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 包含的值，将 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 转换为 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;U, E&gt;</code></a>，同时保持 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a> 值不变</li>
+<li><a href="enum.Result.html#method.inspect" title="method wasmtime_environ::__core::result::Result::inspect"><code>inspect</code></a> 获取该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 的所有权，按引用将提供的函数应用于其中包含的值，然后返回该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a></li>
+</ul>
+<p>这些方法转换 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a> 变体所包含的值：</p>
+<ul>
+<li><a href="enum.Result.html#method.map_err" title="method wasmtime_environ::__core::result::Result::map_err"><code>map_err</code></a> 通过将提供的函数应用于 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a> 包含的值，将 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 转换为 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, F&gt;</code></a>，同时保持 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 值不变</li>
+<li><a href="enum.Result.html#method.inspect_err" title="method wasmtime_environ::__core::result::Result::inspect_err"><code>inspect_err</code></a> 获取该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 的所有权，按引用将提供的函数应用于 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a> 包含的值，然后返回该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a></li>
+</ul>
+<p>这些方法将 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 转换为可能具有不同类型的 <code>U</code> 值：</p>
+<ul>
+<li><a href="enum.Result.html#method.map_or" title="method wasmtime_environ::__core::result::Result::map_or"><code>map_or</code></a> 将提供的函数应用于 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 包含的值；如果该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 为 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a>，则返回提供的默认值</li>
+<li><a href="enum.Result.html#method.map_or_else" title="method wasmtime_environ::__core::result::Result::map_or_else"><code>map_or_else</code></a> 将提供的函数应用于 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 包含的值，或者将提供的默认回退函数应用于 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a> 包含的值</li>
+</ul>
+<h3 id="boolean-operators"><a class="doc-anchor" href="#boolean-operators">§</a>布尔运算符</h3>
+<p>这些方法将 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 视为布尔值，其中 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 的行为类似于 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html" title="primitive bool"><code>true</code></a>，而 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a> 的行为类似于 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html" title="primitive bool"><code>false</code></a>。这些方法分为两类：一类以 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 作为输入，另一类以函数作为输入（将被惰性求值）。</p>
+<p><a href="enum.Result.html#method.and" title="method wasmtime_environ::__core::result::Result::and"><code>and</code></a> 和 <a href="enum.Result.html#method.or" title="method wasmtime_environ::__core::result::Result::or"><code>or</code></a> 方法接收另一个 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 作为输入，并输出一个 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a>。<a href="enum.Result.html#method.and" title="method wasmtime_environ::__core::result::Result::and"><code>and</code></a> 方法能够产生内部类型 <code>U</code> 与 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 不同的 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;U, E&gt;</code></a> 值。<a href="enum.Result.html#method.or" title="method wasmtime_environ::__core::result::Result::or"><code>or</code></a> 方法能够产生错误类型 <code>F</code> 与 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 不同的 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, F&gt;</code></a> 值。</p>
+<div class="table"><table><thead><tr><th>方法</th><th>自身</th><th>输入</th><th>输出</th></tr></thead><tbody>
+<tr><td><a href="enum.Result.html#method.and" title="method wasmtime_environ::__core::result::Result::and"><code>and</code></a></td><td><code>Err(e)</code></td><td>（忽略）</td><td><code>Err(e)</code></td></tr>
+<tr><td><a href="enum.Result.html#method.and" title="method wasmtime_environ::__core::result::Result::and"><code>and</code></a></td><td><code>Ok(x)</code></td><td><code>Err(d)</code></td><td><code>Err(d)</code></td></tr>
+<tr><td><a href="enum.Result.html#method.and" title="method wasmtime_environ::__core::result::Result::and"><code>and</code></a></td><td><code>Ok(x)</code></td><td><code>Ok(y)</code></td><td><code>Ok(y)</code></td></tr>
+<tr><td><a href="enum.Result.html#method.or" title="method wasmtime_environ::__core::result::Result::or"><code>or</code></a></td><td><code>Err(e)</code></td><td><code>Err(d)</code></td><td><code>Err(d)</code></td></tr>
+<tr><td><a href="enum.Result.html#method.or" title="method wasmtime_environ::__core::result::Result::or"><code>or</code></a></td><td><code>Err(e)</code></td><td><code>Ok(y)</code></td><td><code>Ok(y)</code></td></tr>
+<tr><td><a href="enum.Result.html#method.or" title="method wasmtime_environ::__core::result::Result::or"><code>or</code></a></td><td><code>Ok(x)</code></td><td>（忽略）</td><td><code>Ok(x)</code></td></tr>
+</tbody></table>
+</div>
+<p><a href="enum.Result.html#method.and_then" title="method wasmtime_environ::__core::result::Result::and_then"><code>and_then</code></a> 和 <a href="enum.Result.html#method.or_else" title="method wasmtime_environ::__core::result::Result::or_else"><code>or_else</code></a> 方法接收一个函数作为输入，并且仅在需要生成新值时才对该函数求值。<a href="enum.Result.html#method.and_then" title="method wasmtime_environ::__core::result::Result::and_then"><code>and_then</code></a> 方法能够产生内部类型 <code>U</code> 与 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 不同的 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;U, E&gt;</code></a> 值。<a href="enum.Result.html#method.or_else" title="method wasmtime_environ::__core::result::Result::or_else"><code>or_else</code></a> 方法能够产生错误类型 <code>F</code> 与 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 不同的 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, F&gt;</code></a> 值。</p>
+<div class="table"><table><thead><tr><th>方法</th><th>自身</th><th>函数输入</th><th>函数结果</th><th>输出</th></tr></thead><tbody>
+<tr><td><a href="enum.Result.html#method.and_then" title="method wasmtime_environ::__core::result::Result::and_then"><code>and_then</code></a></td><td><code>Err(e)</code></td><td>（未提供）</td><td>（未求值）</td><td><code>Err(e)</code></td></tr>
+<tr><td><a href="enum.Result.html#method.and_then" title="method wasmtime_environ::__core::result::Result::and_then"><code>and_then</code></a></td><td><code>Ok(x)</code></td><td><code>x</code></td><td><code>Err(d)</code></td><td><code>Err(d)</code></td></tr>
+<tr><td><a href="enum.Result.html#method.and_then" title="method wasmtime_environ::__core::result::Result::and_then"><code>and_then</code></a></td><td><code>Ok(x)</code></td><td><code>x</code></td><td><code>Ok(y)</code></td><td><code>Ok(y)</code></td></tr>
+<tr><td><a href="enum.Result.html#method.or_else" title="method wasmtime_environ::__core::result::Result::or_else"><code>or_else</code></a></td><td><code>Err(e)</code></td><td><code>e</code></td><td><code>Err(d)</code></td><td><code>Err(d)</code></td></tr>
+<tr><td><a href="enum.Result.html#method.or_else" title="method wasmtime_environ::__core::result::Result::or_else"><code>or_else</code></a></td><td><code>Err(e)</code></td><td><code>e</code></td><td><code>Ok(y)</code></td><td><code>Ok(y)</code></td></tr>
+<tr><td><a href="enum.Result.html#method.or_else" title="method wasmtime_environ::__core::result::Result::or_else"><code>or_else</code></a></td><td><code>Ok(x)</code></td><td>（未提供）</td><td>（未求值）</td><td><code>Ok(x)</code></td></tr>
+</tbody></table>
+</div><h3 id="comparison-operators"><a class="doc-anchor" href="#comparison-operators">§</a>比较运算符</h3>
+<p>如果 <code>T</code> 和 <code>E</code> 都实现了 <a href="../cmp/trait.PartialOrd.html" title="trait wasmtime_environ::__core::cmp::PartialOrd"><code>PartialOrd</code></a>，则 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 会派生其 <a href="../cmp/trait.PartialOrd.html" title="trait wasmtime_environ::__core::cmp::PartialOrd"><code>PartialOrd</code></a> 实现。依照此顺序，<a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 被视为小于任意 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a>，而两个 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 之间或两个 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a> 之间的比较方式，分别与它们包含的值在 <code>T</code> 或 <code>E</code> 中的比较方式相同。如果 <code>T</code> 和 <code>E</code> 也都实现了 <a href="../cmp/trait.Ord.html" title="trait wasmtime_environ::__core::cmp::Ord"><code>Ord</code></a>，则 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 同样实现了它。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">assert!</span>(<span class="prelude-val">Ok</span>(<span class="number">1</span>) &lt; <span class="prelude-val">Err</span>(<span class="number">0</span>));
+<span class="kw">let </span>x: <span class="prelude-ty">Result</span>&lt;i32, ()&gt; = <span class="prelude-val">Ok</span>(<span class="number">0</span>);
+<span class="kw">let </span>y = <span class="prelude-val">Ok</span>(<span class="number">1</span>);
+<span class="macro">assert!</span>(x &lt; y);
+<span class="kw">let </span>x: <span class="prelude-ty">Result</span>&lt;(), i32&gt; = <span class="prelude-val">Err</span>(<span class="number">0</span>);
+<span class="kw">let </span>y = <span class="prelude-val">Err</span>(<span class="number">1</span>);
+<span class="macro">assert!</span>(x &lt; y);</code></pre></div><h3 id="iterating-over-result"><a class="doc-anchor" href="#iterating-over-result">§</a>遍历 <code>Result</code></h3>
+<p><a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 可以被迭代。当你需要一个条件性为空的迭代器时，这会很有用。该迭代器要么产出单个值（当该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 为 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 时），要么不产出任何值（当该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 为 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a> 时）。例如，如果该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 为 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok(v)</code></a>，则 <a href="enum.Result.html#method.into_iter" title="method wasmtime_environ::__core::result::Result::into_iter"><code>into_iter</code></a> 的行为与 <a href="../iter/fn.once.html" title="fn wasmtime_environ::__core::iter::once"><code>once(v)</code></a> 相同；如果该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 为 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a>，则其行为与 <a href="../iter/fn.empty.html" title="fn wasmtime_environ::__core::iter::empty"><code>empty()</code></a> 相同。</p>
+<p>针对 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result&lt;T, E&gt;</code></a> 的迭代器有三种类型：</p>
+<ul>
+<li><a href="enum.Result.html#method.into_iter" title="method wasmtime_environ::__core::result::Result::into_iter"><code>into_iter</code></a> 消耗该 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 并产出其中包含的值</li>
+<li><a href="enum.Result.html#method.iter" title="method wasmtime_environ::__core::result::Result::iter"><code>iter</code></a> 产出指向包含值的类型为 <code>&amp;T</code> 的不可变引用</li>
+<li><a href="enum.Result.html#method.iter_mut" title="method wasmtime_environ::__core::result::Result::iter_mut"><code>iter_mut</code></a> 产出指向包含值的类型为 <code>&amp;mut T</code> 的可变引用</li>
+</ul>
+<p>有关这如何发挥作用的示例，请参阅 <a href="../option/index.html#iterating-over-option" title="mod wasmtime_environ::__core::option">遍历 <code>Option</code></a>。</p>
+<p>你可能希望使用迭代器链多次执行一项可能失败的操作，同时忽略失败并继续处理成功的结果。在此示例中，我们利用 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 的可迭代特性，借助 <a href="../iter/trait.Iterator.html#method.flatten" title="method wasmtime_environ::__core::iter::Iterator::flatten"><code>flatten</code></a> 仅筛选出 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 值。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span><span class="kw-2">mut </span>results = <span class="macro">vec!</span>[];
+<span class="kw">let </span><span class="kw-2">mut </span>errs = <span class="macro">vec!</span>[];
+<span class="kw">let </span>nums: Vec&lt;<span class="kw">_</span>&gt; = [<span class="string">"17"</span>, <span class="string">"not a number"</span>, <span class="string">"99"</span>, <span class="string">"-27"</span>, <span class="string">"768"</span>]
+   .into_iter()
+   .map(u8::from_str)
+   <span class="comment">// Save clones of the raw `Result` values to inspect
+   </span>.inspect(|x| results.push(x.clone()))
+   <span class="comment">// Challenge: explain how this captures only the `Err` values
+   </span>.inspect(|x| errs.extend(x.clone().err()))
+   .flatten()
+   .collect();
+<span class="macro">assert_eq!</span>(errs.len(), <span class="number">3</span>);
+<span class="macro">assert_eq!</span>(nums, [<span class="number">17</span>, <span class="number">99</span>]);
+<span class="macro">println!</span>(<span class="string">"results {results:?}"</span>);
+<span class="macro">println!</span>(<span class="string">"errs {errs:?}"</span>);
+<span class="macro">println!</span>(<span class="string">"nums {nums:?}"</span>);</code></pre></div><h3 id="collecting-into-result"><a class="doc-anchor" href="#collecting-into-result">§</a>收集为 <code>Result</code></h3>
+<p><a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 实现了 <a href="enum.Result.html#impl-FromIterator%3CResult%3CT,+E%3E%3E-for-Result%3CV,+E%3E" title="enum wasmtime_environ::__core::result::Result"><code>FromIterator</code></a> Trait，从而允许将产出 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 值的迭代器收集为一个 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a>，其中包含由原始各个 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 值所含内容组成的集合；如果其中任意元素为 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a>，则结果为 <a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a>。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>v = [<span class="prelude-val">Ok</span>(<span class="number">2</span>), <span class="prelude-val">Ok</span>(<span class="number">4</span>), <span class="prelude-val">Err</span>(<span class="string">"err!"</span>), <span class="prelude-val">Ok</span>(<span class="number">8</span>)];
+<span class="kw">let </span>res: <span class="prelude-ty">Result</span>&lt;Vec&lt;<span class="kw">_</span>&gt;, <span class="kw-2">&amp;</span>str&gt; = v.into_iter().collect();
+<span class="macro">assert_eq!</span>(res, <span class="prelude-val">Err</span>(<span class="string">"err!"</span>));
+<span class="kw">let </span>v = [<span class="prelude-val">Ok</span>(<span class="number">2</span>), <span class="prelude-val">Ok</span>(<span class="number">4</span>), <span class="prelude-val">Ok</span>(<span class="number">8</span>)];
+<span class="kw">let </span>res: <span class="prelude-ty">Result</span>&lt;Vec&lt;<span class="kw">_</span>&gt;, <span class="kw-2">&amp;</span>str&gt; = v.into_iter().collect();
+<span class="macro">assert_eq!</span>(res, <span class="prelude-val">Ok</span>(<span class="macro">vec!</span>[<span class="number">2</span>, <span class="number">4</span>, <span class="number">8</span>]));</code></pre></div>
+<p><a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 还实现了 <a href="enum.Result.html#impl-Product%3CResult%3CU,+E%3E%3E-for-Result%3CT,+E%3E" title="enum wasmtime_environ::__core::result::Result"><code>Product</code></a> 和 <a href="enum.Result.html#impl-Sum%3CResult%3CU,+E%3E%3E-for-Result%3CT,+E%3E" title="enum wasmtime_environ::__core::result::Result"><code>Sum</code></a> Trait，从而允许产出 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 值的迭代器可以使用 <a href="../iter/trait.Iterator.html#method.product" title="method wasmtime_environ::__core::iter::Iterator::product"><code>product</code></a> 和 <a href="../iter/trait.Iterator.html#method.sum" title="method wasmtime_environ::__core::iter::Iterator::sum"><code>sum</code></a> 方法。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>v = [<span class="prelude-val">Err</span>(<span class="string">"error!"</span>), <span class="prelude-val">Ok</span>(<span class="number">1</span>), <span class="prelude-val">Ok</span>(<span class="number">2</span>), <span class="prelude-val">Ok</span>(<span class="number">3</span>), <span class="prelude-val">Err</span>(<span class="string">"foo"</span>)];
+<span class="kw">let </span>res: <span class="prelude-ty">Result</span>&lt;i32, <span class="kw-2">&amp;</span>str&gt; = v.into_iter().sum();
+<span class="macro">assert_eq!</span>(res, <span class="prelude-val">Err</span>(<span class="string">"error!"</span>));
+<span class="kw">let </span>v = [<span class="prelude-val">Ok</span>(<span class="number">1</span>), <span class="prelude-val">Ok</span>(<span class="number">2</span>), <span class="prelude-val">Ok</span>(<span class="number">21</span>)];
+<span class="kw">let </span>res: <span class="prelude-ty">Result</span>&lt;i32, <span class="kw-2">&amp;</span>str&gt; = v.into_iter().product();
+<span class="macro">assert_eq!</span>(res, <span class="prelude-val">Ok</span>(<span class="number">42</span>));</code></pre></div></div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.IntoIter.html" title="struct wasmtime_environ::__core::result::IntoIter">Into<wbr>Iter</a></dt><dd>针对 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 的 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 变体中所含值的迭代器。</dd><dt><a class="struct" href="struct.Iter.html" title="struct wasmtime_environ::__core::result::Iter">Iter</a></dt><dd>针对指向 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 的 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 变体的引用的迭代器。</dd><dt><a class="struct" href="struct.IterMut.html" title="struct wasmtime_environ::__core::result::IterMut">IterMut</a></dt><dd>针对指向 <a href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result"><code>Result</code></a> 的 <a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a> 变体的可变引用的迭代器。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a></dt><dd><code>Result</code> 是一种表示成功（<a href="enum.Result.html#variant.Ok" title="variant wasmtime_environ::__core::result::Result::Ok"><code>Ok</code></a>）或失败（<a href="enum.Result.html#variant.Err" title="variant wasmtime_environ::__core::result::Result::Err"><code>Err</code></a>）的类型。</dd></dl></section></div></main></body></html>

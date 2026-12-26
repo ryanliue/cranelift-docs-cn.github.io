@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="通用数据结构反序列化框架。"><title>serde_core::de - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="serde_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module de</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../serde_core/index.html">serde_<wbr>core</a><span class="version">1.0.228</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module de</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#the-deserialize-trait" title="The Deserialize trait">The Deserialize trait</a></li><li><a href="#the-deserializer-trait" title="The Deserializer trait">The Deserializer trait</a></li><li><a href="#implementations-of-deserialize-provided-by-serde" title="Implementations of Deserialize provided by Serde">Implementations of Deserialize provided by Serde</a></li></ul><h3><a href="#reexports">模块条目</a></h3><ul class="block"><li><a href="#reexports" title="Re-exports">Re-exports</a></li><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li><li><a href="#traits" title="Traits">Traits</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">所属 Crate serde_<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">serde_core</a></div><h1>模块 <span>de</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/serde_core/de/mod.rs.html#1-2392">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>通用数据结构反序列化框架。</p>
+<p>此模块中最重要的两个 Trait 是 <a href="../trait.Deserialize.html" title="trait serde_core::Deserialize"><code>Deserialize</code></a> 和 <a href="../trait.Deserializer.html" title="trait serde_core::Deserializer"><code>Deserializer</code></a>。</p>
+<ul>
+<li><strong>实现了 <code>Deserialize</code> 的类型是一种数据结构</strong>，它可以从 Serde 支持的任意数据格式反序列化而来；反之亦然</li>
+<li><strong>实现了 <code>Deserializer</code> 的类型是一种数据格式</strong>，它可以反序列化 Serde 支持的任意数据结构。</li>
+</ul>
+<h2 id="the-deserialize-trait"><a class="doc-anchor" href="#the-deserialize-trait">§</a>Deserialize Trait</h2>
+<p>Serde 为许多 Rust 基本类型和标准库类型提供了 <a href="../trait.Deserialize.html" title="trait serde_core::Deserialize"><code>Deserialize</code></a> 实现。完整列表如下。所有这些类型都可以直接使用 Serde 开箱即用地进行反序列化。</p>
+<p>此外，Serde 提供了一个名为 <a href="https://crates.io/crates/serde_derive"><code>serde_derive</code></a> 的过程宏，用于为你程序中的结构体和枚举自动生成 <a href="../trait.Deserialize.html" title="trait serde_core::Deserialize"><code>Deserialize</code></a> 实现。有关其用法，请参阅手册中的 <a href="https://serde.rs/derive.html">derive 章节</a>。</p>
+<p>在极少数情况下，你可能需要为程序中的某些类型手动实现 <a href="../trait.Deserialize.html" title="trait serde_core::Deserialize"><code>Deserialize</code></a>。有关更多说明，请参阅手册中的 <a href="https://serde.rs/impl-deserialize.html">实现 <code>Deserialize</code></a> 章节。</p>
+<p>第三方 crate 可能会为其公开的类型提供 <a href="../trait.Deserialize.html" title="trait serde_core::Deserialize"><code>Deserialize</code></a> 实现。例如，<a href="https://crates.io/crates/linked-hash-map"><code>linked-hash-map</code></a> crate 提供了 <a href="https://docs.rs/linked-hash-map/*/linked_hash_map/struct.LinkedHashMap.html"><code>LinkedHashMap&lt;K, V&gt;</code></a> 类型，它可以被 Serde 反序列化，因为该 crate 为其提供了 <a href="../trait.Deserialize.html" title="trait serde_core::Deserialize"><code>Deserialize</code></a> 的实现。</p>
+<h2 id="the-deserializer-trait"><a class="doc-anchor" href="#the-deserializer-trait">§</a>Deserializer Trait</h2>
+<p><a href="../trait.Deserializer.html" title="trait serde_core::Deserializer"><code>Deserializer</code></a> 的实现由第三方 crate 提供，例如 <a href="https://github.com/serde-rs/json"><code>serde_json</code></a>、<a href="https://github.com/dtolnay/serde-yaml"><code>serde_yaml</code></a> 和 <a href="https://github.com/jamesmunns/postcard"><code>postcard</code></a>。</p>
+<p>维护良好的部分格式列表列于 <a href="https://serde.rs/#data-formats">Serde 网站</a>上。</p>
+<h2 id="implementations-of-deserialize-provided-by-serde"><a class="doc-anchor" href="#implementations-of-deserialize-provided-by-serde">§</a>Serde 提供的 Deserialize 实现</h2>
+<p>这组类型与序列化所支持的类型集合略有不同。某些类型可以由 Serde 序列化，但无法反序列化。其中一个例子是 <code>OsStr</code>。</p>
+<ul>
+<li><strong>基本类型</strong>：
+<ul>
+<li>bool</li>
+<li>i8, i16, i32, i64, i128, isize</li>
+<li>u8, u16, u32, u64, u128, usize</li>
+<li>f32, f64</li>
+<li>char</li>
+</ul>
+</li>
+<li><strong>复合类型</strong>：
+<ul>
+<li>[T; 0] through [T; 32]</li>
+<li>tuples up to size 16</li>
+</ul>
+</li>
+<li><strong>常见标准库类型</strong>：
+<ul>
+<li>String</li>
+<li>Option&lt;T&gt;</li>
+<li>Result&lt;T, E&gt;</li>
+<li>PhantomData&lt;T&gt;</li>
+</ul>
+</li>
+<li><strong>包装类型</strong>：
+<ul>
+<li>Box&lt;T&gt;</li>
+<li>Box&lt;[T]&gt;</li>
+<li>Box&lt;str&gt;</li>
+<li>Cow&lt;’a, T&gt;</li>
+<li>Cell&lt;T&gt;</li>
+<li>RefCell&lt;T&gt;</li>
+<li>Mutex&lt;T&gt;</li>
+<li>RwLock&lt;T&gt;</li>
+<li>Rc&lt;T&gt; <em>（如果</em> features = [“rc”] <em>已启用）</em></li>
+<li>Arc&lt;T&gt; <em>（如果</em> features = [“rc”] <em>已启用）</em></li>
+</ul>
+</li>
+<li><strong>集合类型</strong>：
+<ul>
+<li>BTreeMap&lt;K, V&gt;</li>
+<li>BTreeSet&lt;T&gt;</li>
+<li>BinaryHeap&lt;T&gt;</li>
+<li>HashMap&lt;K, V, H&gt;</li>
+<li>HashSet&lt;T, H&gt;</li>
+<li>LinkedList&lt;T&gt;</li>
+<li>VecDeque&lt;T&gt;</li>
+<li>Vec&lt;T&gt;</li>
+</ul>
+</li>
+<li><strong>零拷贝类型</strong>：
+<ul>
+<li>&amp;str</li>
+<li>&amp;[u8]</li>
+</ul>
+</li>
+<li><strong>FFI 类型</strong>：
+<ul>
+<li>CString</li>
+<li>Box&lt;CStr&gt;</li>
+<li>OsString</li>
+</ul>
+</li>
+<li><strong>其他标准库类型</strong>：
+<ul>
+<li>Duration</li>
+<li>SystemTime</li>
+<li>Path</li>
+<li>PathBuf</li>
+<li>Range&lt;T&gt;</li>
+<li>RangeInclusive&lt;T&gt;</li>
+<li>Bound&lt;T&gt;</li>
+<li>num::NonZero*</li>
+<li><code>!</code> <em>（不稳定）</em></li>
+</ul>
+</li>
+<li><strong>网络类型</strong>：
+<ul>
+<li>IpAddr</li>
+<li>Ipv4Addr</li>
+<li>Ipv6Addr</li>
+<li>SocketAddr</li>
+<li>SocketAddrV4</li>
+<li>SocketAddrV6</li>
+</ul>
+</li>
+</ul>
+</div></details><h2 id="reexports" class="section-header">重导出<a href="#reexports" class="anchor">§</a></h2><dl class="item-table reexports"><dt id="reexport.StdError"><code>pub use core::error::<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/error/trait.Error.html" title="trait core::error::Error">Error</a> as StdError;</code></dt></dl><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="value/index.html" title="mod serde_core::de::value">value</a></dt><dd>使用 <code>IntoDeserializer</code> Trait 反序列化基础值的构建组件。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.IgnoredAny.html" title="struct serde_core::de::IgnoredAny">Ignored<wbr>Any</a></dt><dd>一种从反序列化器中高效丢弃数据的方式。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.Unexpected.html" title="enum serde_core::de::Unexpected">Unexpected</a></dt><dd><code>Unexpected</code> 表示对 <code>Visitor</code> Trait 的任一方法进行了非预期的调用。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.Deserialize.html" title="trait serde_core::de::Deserialize">Deserialize</a></dt><dd>一种可从 Serde 支持的任意数据格式反序列化的<strong>数据结构</strong>。</dd><dt><a class="trait" href="trait.DeserializeOwned.html" title="trait serde_core::de::DeserializeOwned">Deserialize<wbr>Owned</a></dt><dd>一种在反序列化时无需从反序列化器借用任何数据的数据结构。</dd><dt><a class="trait" href="trait.DeserializeSeed.html" title="trait serde_core::de::DeserializeSeed">Deserialize<wbr>Seed</a></dt><dd><code>DeserializeSeed</code> 是 <code>Deserialize</code> Trait 的有状态形式。如果你正在寻找向 <code>Deserialize</code> 实现中传入数据的方法，此 Trait 正是为此而生。</dd><dt><a class="trait" href="trait.Deserializer.html" title="trait serde_core::de::Deserializer">Deserializer</a></dt><dd>一种可反序列化 Serde 支持的任意数据结构的<strong>数据格式</strong>。</dd><dt><a class="trait" href="trait.EnumAccess.html" title="trait serde_core::de::EnumAccess">Enum<wbr>Access</a></dt><dd>提供对输入中枚举数据的 <code>Visitor</code> 访问。</dd><dt><a class="trait" href="trait.Error.html" title="trait serde_core::de::Error">Error</a></dt><dd><code>Error</code> Trait 允许 <code>Deserialize</code> 的实现创建描述性的错误消息，这些错误隶属于它们当前所运行的 <code>Deserializer</code>。</dd><dt><a class="trait" href="trait.Expected.html" title="trait serde_core::de::Expected">Expected</a></dt><dd><code>Expected</code> 表示对 <code>Visitor</code> 期望接收何种数据的说明。</dd><dt><a class="trait" href="trait.IntoDeserializer.html" title="trait serde_core::de::IntoDeserializer">Into<wbr>Deserializer</a></dt><dd>将现有值转换为一个 <code>Deserializer</code>，其他值可从中反序列化。</dd><dt><a class="trait" href="trait.MapAccess.html" title="trait serde_core::de::MapAccess">MapAccess</a></dt><dd>提供对输入中映射的每个条目的 <code>Visitor</code> 访问。</dd><dt><a class="trait" href="trait.SeqAccess.html" title="trait serde_core::de::SeqAccess">SeqAccess</a></dt><dd>提供对输入中序列的每个元素的 <code>Visitor</code> 访问。</dd><dt><a class="trait" href="trait.VariantAccess.html" title="trait serde_core::de::VariantAccess">Variant<wbr>Access</a></dt><dd><code>VariantAccess</code> 是一个由 <code>Deserializer</code> 创建并传递给 <code>Deserialize</code> 的访问器（Visitor），用于反序列化特定枚举变体的内容。</dd><dt><a class="trait" href="trait.Visitor.html" title="trait serde_core::de::Visitor">Visitor</a></dt><dd>此 Trait 表示遍历反序列化器的访问器（Visitor）。</dd></dl></section></div></main></body></html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="通过裸指针手动管理内存。"><title>wasmtime_environ::__core::ptr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module ptr</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module ptr</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#safety" title="Safety">Safety</a><ul><li><a href="#alignment" title="Alignment">Alignment</a></li><li><a href="#pointer-to-reference-conversion" title="Pointer to reference conversion">Pointer to reference conversion</a></li><li><a href="#allocation" title="Allocation">Allocation</a></li></ul></li><li><a href="#provenance" title="Provenance">Provenance</a><ul><li><a href="#pointers-vs-integers" title="Pointers Vs Integers">Pointers Vs Integers</a></li><li><a href="#strict-provenance" title="Strict Provenance">Strict Provenance</a></li><li><a href="#exposed-provenance" title="Exposed Provenance">Exposed Provenance</a></li></ul></li></ul><h3><a href="#macros">模块条目</a></h3><ul class="block"><li><a href="#macros" title="Macros">Macros</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#functions" title="Functions">Functions</a></li><li><a href="#types" title="Type Aliases">Type Aliases</a></li><li><a href="#trait-aliases" title="Trait Aliases">Trait Aliases</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a></div><h1>模块 <span>ptr</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0">1.6.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/lib.rs.html#277">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>通过裸指针手动管理内存。</p>
+<p><em><a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html" title="primitive pointer">另请参阅指针原始类型</a>。</em></p>
+<h2 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h2>
+<p>本模块中的许多函数都接受裸指针作为参数，并对其进行读取或写入。为了保持安全，这些指针对于给定的访问必须是<em>有效的</em>。一个指针是否有效取决于它所用于的操作（读取或写入）以及所访问的内存范围（即读取/写入多少字节）——询问“这个指针是否有效”毫无意义，必须询问“这个指针对于给定访问是否有效”。大多数函数使用 <code>*mut T</code> 和 <code>*const T</code> 仅访问单个值，此时文档会省略大小，并隐式假定其为 <code>size_of::&lt;T&gt;()</code> 字节。</p>
+<p>有效性的精确规则尚未确定。目前提供的保证非常有限：</p>
+<ul>
+<li><a href="fn.null.html" title="fn wasmtime_environ::__core::ptr::null">null</a> 指针对于读取/写入<em>从来都</em>不是有效的。</li>
+<li>对于 <a href="../../nomicon/exotic-sizes.html#zero-sized-types-zsts">size zero</a> 的内存访问，<em>每个</em>非空指针对读取/写入都是有效的。以下几点仅涉及非零大小的访问。</li>
+<li>要使一个指针对读取/写入有效，该指针必须是<em>可解引用的</em>——这是必要条件，但并不总是充分条件。指针的 <a href="#provenance">provenance</a> 用于确定它是从哪个 <a href="#allocation">allocation</a> 派生而来的；如果从该指针开始、给定大小的内存范围完全包含在该分配的边界之内，则该指针是可解引用的。请注意，在 Rust 中，每个（栈分配的）变量都被视为一个独立的内存分配。</li>
+<li>本模块中的函数所执行的所有访问，在用于线程间同步的 <a href="../sync/atomic/index.html" title="mod wasmtime_environ::__core::sync::atomic">atomic operations</a> 意义上都是<em>非原子的</em>。这意味着从不同线程对同一位置执行两次并发访问属于未定义行为，除非这两次访问都仅从内存读取。</li>
+<li>只要底层内存分配仍然存活，并且没有使用引用（仅使用裸指针）来访问同一块内存，将引用转换为指针的结果对读取/写入就是有效的。也就是说，引用访问和指针访问不能交错进行。</li>
+</ul>
+<p>这些公理，连同在指针运算中谨慎使用 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.offset" title="method pointer::offset"><code>offset</code></a>，已足以在不安全代码中正确实现许多有用的功能。随着 <a href="../../nomicon/aliasing.html">aliasing</a> 规则的逐步确立，未来将会提供更强的保证。有关更多信息，请参阅 <a href="../../book/ch19-01-unsafe-rust.html#dereferencing-a-raw-pointer">book</a> 以及参考手册中专门介绍 <a href="../../reference/behavior-considered-undefined.html">undefined behavior</a> 的章节。</p>
+<p>请注意，诸如 <a href="fn.read.html" title="fn wasmtime_environ::__core::ptr::read"><code>read</code></a> 和 <a href="fn.write.html" title="fn wasmtime_environ::__core::ptr::write"><code>write</code></a> 之类的操作在访问总大小为零时确实允许空指针。然而，其他操作会在内部将指针转换为引用。因此，“对读取/写入有效”的一般概念排除了空指针，而允许空指针的特定操作会在文档中将此列为例外。此外，<a href="fn.read_volatile.html" title="fn wasmtime_environ::__core::ptr::read_volatile"><code>read_volatile</code></a> 和 <a href="fn.write_volatile.html" title="fn wasmtime_environ::__core::ptr::write_volatile"><code>write_volatile</code></a> 可在更多场景中使用；详情请参阅它们的文档。</p>
+<p>如果一个指针对于任何非零大小的访问都无效，我们就称该指针是“悬垂的”。这意味着越界指针、指向已释放内存的指针、空指针，以及通过 <a href="struct.NonNull.html#method.dangling" title="associated function wasmtime_environ::__core::ptr::NonNull::dangling"><code>NonNull::dangling</code></a> 创建的指针，都是悬垂的。</p>
+<h3 id="alignment"><a class="doc-anchor" href="#alignment">§</a>对齐</h3>
+<p>如上定义的有效裸指针不一定是正确对齐的（其中“正确”对齐由被指类型定义，即 <code>*const T</code> 必须对齐到 <code>align_of::&lt;T&gt;()</code>）。然而，大多数函数要求其参数正确对齐，并会在文档中明确说明这一要求。值得注意的例外是 <a href="fn.read_unaligned.html" title="fn wasmtime_environ::__core::ptr::read_unaligned"><code>read_unaligned</code></a> 和 <a href="fn.write_unaligned.html" title="fn wasmtime_environ::__core::ptr::write_unaligned"><code>write_unaligned</code></a>。</p>
+<p>当函数要求正确对齐时，即使访问大小为 0（即即使实际上并未触及内存），该要求同样适用。在这种情况下，请考虑使用 <a href="struct.NonNull.html#method.dangling" title="associated function wasmtime_environ::__core::ptr::NonNull::dangling"><code>NonNull::dangling</code></a>。</p>
+<h3 id="pointer-to-reference-conversion"><a class="doc-anchor" href="#pointer-to-reference-conversion">§</a>指针到引用的转换</h3>
+<p>将指针转换为引用时（例如通过 <code>&amp;*ptr</code> 或 <code>&amp;mut *ptr</code>），必须遵守以下几条规则：</p>
+<ul>
+<li>
+<p>该指针必须正确对齐。</p>
+</li>
+<li>
+<p>该指针必须非空。</p>
+</li>
+<li>
+<p>该指针必须在上述定义的意义上“可解引用”。</p>
+</li>
+<li>
+<p>该指针必须指向一个类型为 <code>T</code> 的 <a href="../../reference/behavior-considered-undefined.html#invalid-values">valid value</a>。</p>
+</li>
+<li>
+<p>你必须遵守 Rust 的别名规则。确切的别名规则尚未确定，因此这里仅给出大致概览。具体规则还取决于创建的是可变引用还是共享引用。</p>
+<ul>
+<li>When creating a mutable reference, then while this reference exists, the memory it points to
+must not get accessed (read or written) through any other pointer or reference not derived
+from this reference.</li>
+<li>在创建共享引用时，只要该引用存在，它所指向的内存就不得被修改（位于 <code>UnsafeCell</code> 内部时除外）。</li>
+</ul>
+</li>
+</ul>
+<p>如果一个指针遵循了所有这些规则，则称它<em>可转换为（可变或共享）引用</em>。</p>
+<p>即使结果未被使用，这些规则同样适用！（关于已初始化的部分尚未完全确定，但在其确定之前，唯一安全的做法是确保它们确实已初始化。）</p>
+<p>上述规则所蕴含后果的一个示例是，诸如 <code>unsafe { &amp;*(0 as *const u8) }</code> 这样的表达式会立即导致未定义行为。</p>
+<h3 id="allocation"><a class="doc-anchor" href="#allocation">§</a>内存分配</h3>
+<p><a id="allocated-object"></a> <!-- keep old URLs working --></p>
+<p><em>内存分配</em>是程序内存中可从 Rust 寻址且可在其中进行指针运算的子集。内存分配的例子包括堆分配、栈分配变量、静态变量和常量。某些 Rust 操作——例如 <code>offset</code> 和字段投影（<code>expr.field</code>）——的安全前提条件，就是根据它们所作用的内存分配来定义的。</p>
+<p>一个内存分配具有基地址、大小以及一组内存地址。内存分配的大小可以为零，但即使如此它仍然具有基地址。内存分配的基地址不一定是唯一的。虽然目前一个内存分配所拥有的内存地址集合总是完全连续的（即没有“空洞”），但无法保证这一点在未来不会发生变化。</p>
+<p>内存分配既可以是可变的（常见情况），也可以是<em>只读的</em>。编译器会针对不具有内部可变性的 <code>static</code> 项以及 <code>const</code> 项隐式引入只读内存分配。对只读内存分配执行写入或创建指向它的可变引用属于未定义行为，而且大多数原子操作也不支持只读内存分配（例外情况请参阅 <a href="../sync/atomic/index.html#atomic-accesses-to-read-only-memory" title="mod wasmtime_environ::__core::sync::atomic">here</a>）。此外，某些特定于目标平台的内在函数在只读内存分配上也不受支持，即使其内存写入已被屏蔽也是如此，例如 <a href="../../core/arch/x86/fn._mm_maskmoveu_si128.html"><code>_mm_maskmoveu_si128</code></a>。</p>
+<p>内存分配的行为必须如同“正常”内存：特别是，读取不得产生副作用，且写入必须通过常规的同步原语对其他线程可见。内存分配必须支持目标平台可用的所有原子操作（由 <code>target_has_atomic*</code> 这组 cfg 标志确定）。只读内存分配只需支持 <a href="../sync/atomic/index.html#atomic-accesses-to-read-only-memory" title="mod wasmtime_environ::__core::sync::atomic">permitted there</a> 操作。用于原子操作的具体指令通常不作保证，因此可移植软件应将所有 Rust 内存分配置于支持全部原子指令的内存区域中。</p>
+<p>对于任何具有 <code>base</code> 地址、<code>size</code> 以及一组 <code>addresses</code> 的内存分配，以下各项均得到保证：</p>
+<ul>
+<li>对于 <code>addresses</code> 中的所有地址 <code>a</code>，<code>a</code> 都位于范围 <code>base .. (base + size)</code> 内（请注意，这要求 <code>a &lt; base + size</code> 而非 <code>a &lt;= base + size</code>）</li>
+<li><code>base</code> 不等于 <a href="fn.null.html" title="fn wasmtime_environ::__core::ptr::null"><code>null()</code></a>（即数值为 0 的地址）</li>
+<li><code>base + size &lt;= usize::MAX</code></li>
+<li><code>size &lt;= isize::MAX</code></li>
+</ul>
+<p>作为这些保证的推论，给定内存分配地址集合内的任意地址 <code>a</code>：</p>
+<ul>
+<li>保证 <code>a - base</code> 不会溢出 <code>isize</code></li>
+<li>保证 <code>a - base</code> 为非负数</li>
+<li>保证在给定 <code>o = a - base</code>（即 <code>a</code> 在该内存分配内的偏移量）时，<code>base + o</code> 不会在地址空间中发生回绕（换言之，不会溢出 <code>usize</code>）</li>
+</ul>
+<p>内存分配通常具有固定且不可更改的大小。然而，通过直接调用操作系统页表操作（例如经由 <code>mmap</code>）创建的内存分配，允许通过在末尾添加更多页面来扩展。目前不支持在开头之前添加更多页面，也不支持取消映射内存分配的部分区域（即缩小它或在其中打孔）。通过“编译器可识别的”操作（例如 <code>std::alloc</code> 方法或 <code>libc::malloc</code>）创建的内存分配永远不能改变其大小，即使它们底层使用了 <code>mmap</code> 也是如此。</p>
+<h2 id="provenance"><a class="doc-anchor" href="#provenance">§</a>来源（Provenance）</h2>
+<p>指针并<em>不仅仅</em>是“整数”或“地址”。例如，可以毫无争议地说释放后使用（Use After Free）显然属于未定义行为，即使你“走运”，在读取/写入之前被释放的内存恰好被重新分配了（事实上这是最糟糕的情况——如果不会发生这种事，释放后使用的问题就远没那么令人担忧了！）。再举一个例子，<a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.wrapping_offset" title="method pointer::wrapping_offset"><code>wrapping_offset</code></a> 的文档指出，即使指针被偏移到远超该内存分配所占用的内存范围之外，它仍会“记住”原始指针所指向的内存分配。要解释这类断言，指针必须以某种方式比单纯的地址<em>包含更多信息</em>：它们必须具有<strong>来源（provenance）</strong>。</p>
+<p>在 Rust 中，指针值从语义上包含以下信息：</p>
+<ul>
+<li>它所指向的<strong>地址</strong>，可以用一个 <code>usize</code> 表示。</li>
+<li>它所具有的<strong>来源</strong>，定义了它有权访问的内存。来源可以缺失，此时该指针无权访问任何内存。</li>
+</ul>
+<p>来源的确切结构尚未规定，但指针来源所定义的权限具有<em>空间</em>维度、<em>时间</em>维度和<em>可变性</em>维度：</p>
+<ul>
+<li>空间维度：允许该指针访问的内存地址集合。</li>
+<li>时间维度：允许该指针访问这些内存地址的时间跨度。</li>
+<li>可变性维度：该指针是仅可读取该内存，还是也可对其进行写入。请注意，这可以与其他维度相互作用，例如一个指针可能只允许修改地址子集内的内存，或仅在最大时间跨度的子集内允许修改。</li>
+</ul>
+<p>当创建一个 <a href="#allocation">allocation</a> 时，它具有唯一的原始指针。对于 alloc API 而言，这就是调用实际返回的指针；而对于局部变量和静态变量而言，则是该变量/静态变量的名称。（为了表述简洁清晰，这里对“指针”一词作了轻微的引申使用。）</p>
+<p>内存分配的原始指针所具有的来源，将该指针的<em>空间</em>权限限制在该内存分配的内存范围内，并将其<em>时间</em>权限限制在该内存分配的生命周期内。所有通过 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.offset" title="method pointer::offset"><code>offset</code></a>、借用和指针转换等操作从原始指针传递派生出的指针，都会隐式继承该来源。某些操作可能会<em>缩小</em>派生来源的权限，限制它能访问多少内存或有效多长时间（即借用子字段和获取子切片会缩小来源的空间维度，而所有借用都会缩小来源的时间维度）。然而，没有任何操作能够<em>扩大</em>派生来源的权限：即使你“知道”存在一个更大的内存分配，你也无法派生出具有更大来源的指针。同样，你也无法将两个相邻的来源重新“合并”为一个（即借助 <code>fn merge(&amp;[T], &amp;[T]) -&gt; &amp;[T]</code>）。</p>
+<p>指向某个内存位置的引用始终至少对该位置所占用的内存拥有来源。指向切片的引用始终至少对该切片所描述的范围拥有来源。引用的来源究竟是否以及在何时会被“缩小”至<em>恰好</em>覆盖其指向的内存，目前尚未确定。</p>
+<p><em>共享</em>引用所拥有的来源始终只允许读取内存，而绝不允许写入，位于 <a href="../cell/struct.UnsafeCell.html" title="struct wasmtime_environ::__core::cell::UnsafeCell"><code>UnsafeCell</code></a> 内部时除外。</p>
+<p>来源会影响程序是否存在未定义行为：</p>
+<ul>
+<li>
+<p>通过对该内存不具有来源的指针来访问内存属于未定义行为。请注意，位于其来源“末尾”的指针实际上并未超出其来源范围，它只是具有 0 个可加载/存储的字节。零大小访问不需要任何来源，因为它们访问的是空内存范围。</p>
+</li>
+<li>
+<p>对指针执行 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.offset" title="method pointer::offset"><code>offset</code></a> 使其跨越未包含于其派生自的内存分配的范围，或对并非派生自同一内存分配的两个指针执行 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.offset_from" title="method pointer::offset_from"><code>offset_from</code></a>，均属于未定义行为。来源正是用来确切定义“派生自”的含义的：指针的谱系会追溯到其源自的原始指针，从而确定相关的内存分配。特别是，对派生自已被释放对象的指针执行偏移总是属于未定义行为（UB），除非偏移量为 0。</p>
+</li>
+</ul>
+<p>但以下做法<em>仍然是</em>健全的：</p>
+<ul>
+<li>
+<p>仅凭地址创建一个没有来源的指针（参见 <a href="fn.without_provenance.html" title="fn wasmtime_environ::__core::ptr::without_provenance"><code>without_provenance</code></a>）。这样的指针不能用于内存访问（零大小访问除外）。这对于诸如 <code>null</code> 之类的哨兵值<em>或者</em>表示永远不会被解引用的带标签指针仍然很有用。一般而言，只要不对该整数使用要求其必须有效的操作（非零大小的偏移、读取、写入等），让一个整数“权当”指针来使用始终是健全的。</p>
+</li>
+<li>
+<p>在任意充分对齐的非空地址处伪造一个大小为零的内存分配。也就是说，常规的“零大小类型（ZST）是虚拟的，随心所欲即可”规则依然适用。</p>
+</li>
+<li>
+<p>对指针执行 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.wrapping_offset" title="method pointer::wrapping_offset"><code>wrapping_offset</code></a> 使其超出其来源范围。这包括“没有”来源的指针。特别是，这使得各种指针标签技巧都是健全的。</p>
+</li>
+<li>
+<p>按地址比较任意指针。指针比较会忽略来源，而地址<em>确实</em>只是整数，因此即使指针是悬垂的或来自不同来源，也始终会得到一致的结果。请注意，如果你“走运”地发现某个内存分配末尾的指针与另一个内存分配开头的指针具有“相同”的地址，基于这一事实所做的任何操作<em>很可能</em>毫无意义。这种无意义操作的影响范围受到如下事实的约束：这两个指针<em>仍然</em>不被允许访问对方的内存分配（字节），因为它们仍具有不同的来源。</p>
+</li>
+</ul>
+<p>请注意，Rust 中来源的完整定义尚未确定，因为这与尚未定案的 <a href="../../nomicon/aliasing.html">aliasing</a> 规则相互关联。</p>
+<h3 id="pointers-vs-integers"><a class="doc-anchor" href="#pointers-vs-integers">§</a>指针与整数</h3>
+<p>通过以上讨论可以非常清楚地看到，<code>usize</code> <em>无法</em>准确表示指针，而且将指针转换为 <code>usize</code> 通常是<em>只</em>提取地址的操作。将此地址转换回指针则必须以某种方式回答这个问题：所得指针应当具有哪种来源？</p>
+<p>Rust 提供了两种处理这种情况的方式：<em>严格来源（Strict Provenance）</em>与<em>暴露来源（Exposed Provenance）</em>。</p>
+<p>请注意，指针<em>可以</em>表示一个 <code>usize</code>（通过 <a href="fn.without_provenance.html" title="fn wasmtime_environ::__core::ptr::without_provenance"><code>without_provenance</code></a>），因此在某个值“有时是指针、有时是裸 <code>usize</code>”的情况下，应当使用的正确类型就是指针类型。</p>
+<h3 id="strict-provenance"><a class="doc-anchor" href="#strict-provenance">§</a>严格来源（Strict Provenance）</h3>
+<p>“严格来源”指的是一组旨在让处理来源更加显式的 API，意在替代将指针转换为整数再转换回来的做法。</p>
+<p>完全避免整数到指针的转换，能够成功绕开该操作固有的歧义。这有利于编译器优化，而且对于使用旨在检测并诊断指针误用的 <a href="https://github.com/rust-lang/miri">Miri</a> 等工具以及 <a href="https://www.cl.cam.ac.uk/research/security/ctsrd/cheri/">CHERI</a> 等架构而言，这几乎是必不可少的。</p>
+<p>使完全<em>无需</em>整数到指针转换的编程方式切实可行的关键洞见，在于 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.with_addr" title="method pointer::with_addr"><code>with_addr</code></a> 方法：</p>
+<div class="example-wrap"><pre class="language-text"><code>/// Creates a new pointer with the given address and the provenance  of `self`.
+///
+/// This is similar to a `addr as *const T` cast,
+/// but copies the provenance of `self` to the new pointer.
+/// This avoids the inherent ambiguity of the unary cast.
+///
+/// This is equivalent to using `wrapping_offset` to offset `self` to the given address,
+/// and therefore has all the same capabilities and restrictions.
+pub fn with_addr(self, addr: usize) -&gt; Self;</code></pre></div>
+<p>因此，<em>只要</em>你保留着一个指向你所关心的内存分配的指针——以便能够“重构”来源——你仍然可以下探到地址表示并执行任何你想要的巧妙位运算技巧。通常这非常容易，因为你只是取出一个指针，对地址做些处理，然后立即将其转换回指针。为了提升这种用例的易用性，我们提供了 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.map_addr" title="method pointer::map_addr"><code>map_addr</code></a> 方法。</p>
+<p>为了帮助明确代码正在“遵循”严格来源语义，我们还提供了 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.addr" title="method pointer::addr"><code>addr</code></a> 方法，它保证返回的地址不属于指针-整数-指针往返转换的一部分。未来我们可能会针对指针&lt;-&gt;整数转换提供一项 lint，以帮助你审查代码是否符合严格来源规范。</p>
+<h4 id="using-strict-provenance"><a class="doc-anchor" href="#using-strict-provenance">§</a>使用严格来源</h4>
+<p>大多数代码无需修改即可符合严格来源，因为唯一真正令人担忧的操作是将 <code>usize</code> 转换为指针。对于<em>确实</em>将 <code>usize</code> 转换为指针的代码，改动范围取决于你具体在做什么。</p>
+<p>一般而言，你只需确保：如果要将 <code>usize</code> 地址转换为指针，再使用该指针读取/写入内存，你需要保留一个本身具有足够来源来执行该读取/写入的指针。这样一来，所有从地址到指针的转换本质上都只是在施加偏移或索引。</p>
+<p>对于带标签指针之类的简单情况，<em>只要你将带标签指针表示为真正的指针而非 <code>usize</code></em>，这通常轻而易举。例如：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// A flag we want to pack into our pointer
+</span><span class="kw">static </span>HAS_DATA: usize = <span class="number">0x1</span>;
+<span class="kw">static </span>FLAG_MASK: usize = !HAS_DATA;
+
+<span class="comment">// Our value, which must have enough alignment to have spare least-significant-bits.
+</span><span class="kw">let </span>my_precious_data: u32 = <span class="number">17</span>;
+<span class="macro">assert!</span>(align_of::&lt;u32&gt;() &gt; <span class="number">1</span>);
+
+<span class="comment">// Create a tagged pointer
+</span><span class="kw">let </span>ptr = <span class="kw-2">&amp;</span>my_precious_data <span class="kw">as </span><span class="kw-2">*const </span>u32;
+<span class="kw">let </span>tagged = ptr.map_addr(|addr| addr | HAS_DATA);
+
+<span class="comment">// Check the flag:
+</span><span class="kw">if </span>tagged.addr() &amp; HAS_DATA != <span class="number">0 </span>{
+    <span class="comment">// Untag and read the pointer
+    </span><span class="kw">let </span>data = <span class="kw">unsafe </span>{ <span class="kw-2">*</span>tagged.map_addr(|addr| addr &amp; FLAG_MASK) };
+    <span class="macro">assert_eq!</span>(data, <span class="number">17</span>);
+} <span class="kw">else </span>{
+    <span class="macro">unreachable!</span>()
+}</code></pre></div>
+<p>（是的，如果你一直在并发数据结构中使用 <a href="../sync/atomic/type.AtomicUsize.html" title="type wasmtime_environ::__core::sync::atomic::AtomicUsize"><code>AtomicUsize</code></a> 来存储指针，你应该改用 <a href="../sync/atomic/type.AtomicPtr.html" title="type wasmtime_environ::__core::sync::atomic::AtomicPtr"><code>AtomicPtr</code></a>。如果这打乱了你原子地操作指针的方式，我们很想知道原因以及需要采取什么措施来解决它。）</p>
+<p>在<em>必须</em>仅凭地址创建有效指针的场景下（例如裸机代码访问固定地址处的内存映射接口），目前无法使用严格来源 API 来处理，而应使用 <a href="#exposed-provenance">exposed provenance</a>。</p>
+<h3 id="exposed-provenance"><a class="doc-anchor" href="#exposed-provenance">§</a>暴露来源（Exposed Provenance）</h3>
+<p>如上所述，使用严格来源 API 无法进行整数到指针的转换。这是有意为之的：严格来源的目标是提供清晰的规范，我们有信心能够将其无歧义地形式化，并对其进行精确的形式推理。而整数到指针的转换（目前）并不具备这样清晰的规范。</p>
+<p>然而，在某些情况下无法避免整数到指针的转换，或者避免它们需要进行大规模重构。遗留的平台 API 通常也假定 <code>usize</code> 可以捕获构成指针的全部信息。裸机平台有时也需要在无处获取正当来源的情况下“凭空”合成一个指针。</p>
+<p>Rust 用于处理整数到指针转换的模型称为<em>暴露来源</em>。然而，暴露来源的语义远不如严格来源稳固，目前尚不清楚能否为暴露来源定义令人满意的无歧义语义。（如果这听起来很糟，请放心，其他提供整数到指针转换的主流语言也好不到哪儿去。）此外，暴露来源无法（很好地）兼容 <a href="https://github.com/rust-lang/miri">Miri</a> 和 <a href="https://www.cl.cam.ac.uk/research/security/ctsrd/cheri/">CHERI</a> 等工具。</p>
+<p>暴露来源由 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.expose_provenance" title="method pointer::expose_provenance"><code>expose_provenance</code></a> 和 <a href="fn.with_exposed_provenance.html" title="fn wasmtime_environ::__core::ptr::with_exposed_provenance"><code>with_exposed_provenance</code></a> 方法提供，它们等价于指针与整数之间的 <code>as</code> 转换。</p>
+<ul>
+<li><a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.expose_provenance" title="method pointer::expose_provenance"><code>expose_provenance</code></a> 与 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.addr" title="method pointer::addr"><code>addr</code></a> 非常相似，但还会额外将该指针的来源加入到一个全局的“已暴露”来源列表中。（该列表纯粹是概念上的，它的存在是为了规范 Rust，但在实际执行中并不会实体化，<a href="https://github.com/rust-lang/miri">Miri</a> 之类的工具除外。）位于 Rust 抽象机控制之外的内存（例如 MMIO 寄存器）始终被视为已暴露，只要该内存与抽象机将要使用的内存（如栈、堆和静态变量）互不相交。</li>
+<li><a href="fn.with_exposed_provenance.html" title="fn wasmtime_environ::__core::ptr::with_exposed_provenance"><code>with_exposed_provenance</code></a> 可用于使用某个先前“已暴露”的来源构造指针。<a href="fn.with_exposed_provenance.html" title="fn wasmtime_environ::__core::ptr::with_exposed_provenance"><code>with_exposed_provenance</code></a> 仅接受 <code>addr: usize</code> 作为参数，因此与 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.with_addr" title="method pointer::with_addr"><code>with_addr</code></a> 不同，它没有任何关于返回指针应使用何种正确来源的指示——而这正是使整数到指针的转换如此难以严格规范的原因！编译器会尽力为你选取正确的来源，但目前我们无法保证所得指针将具有哪种来源。只有一点是明确的：如果<em>不存在</em>任何先前“已暴露”的来源能够证明返回指针的使用方式合理，则程序存在未定义行为。</li>
+</ul>
+<p>如果条件允许，我们鼓励将代码迁移到 <a href="#strict-provenance">严格来源（Strict Provenance）</a> API，从而避免对暴露来源的需求。尽可能多地采用此类代码，对于规避规范复杂性以及推动采用 <a href="https://www.cl.cam.ac.uk/research/security/ctsrd/cheri/">CHERI</a> 和 <a href="https://github.com/rust-lang/miri">Miri</a> 等工具是一项重大利好，这些工具能极大地帮助我们增强对（不安全）Rust 代码的信心。然而，我们也认识到这并不总是可行的，因此提供了暴露来源，作为一种显式“退出”严格来源那定义明确的语义、并“选择加入”整数到指针转换那不甚清晰的语义的途径。</p>
+</div></details><h2 id="macros" class="section-header">宏<a href="#macros" class="anchor">§</a></h2><dl class="item-table"><dt><a class="macro" href="macro.addr_of.html" title="macro wasmtime_environ::__core::ptr::addr_of">addr_of</a></dt><dd>在不创建中间引用的情况下，创建指向某个内存位置的 <code>const</code> 裸指针。</dd><dt><a class="macro" href="macro.addr_of_mut.html" title="macro wasmtime_environ::__core::ptr::addr_of_mut">addr_<wbr>of_<wbr>mut</a></dt><dd>在不创建中间引用的情况下，创建指向某个内存位置的 <code>mut</code> 裸指针。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a></dt><dd><code>*mut T</code>，但非零且为 <a href="https://doc.rust-lang.org/reference/subtyping.html">covariant</a>。</dd><dt><a class="struct" href="struct.DynMetadata.html" title="struct wasmtime_environ::__core::ptr::DynMetadata">DynMetadata</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd><code>Dyn = dyn SomeTrait</code> Trait 对象类型的元数据。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.Pointee.html" title="trait wasmtime_environ::__core::ptr::Pointee">Pointee</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>提供任意被指类型的指针元数据类型。</dd></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.addr_eq.html" title="fn wasmtime_environ::__core::ptr::addr_eq">addr_eq</a></dt><dd>比较两个指针的<em>地址</em>是否相等，忽略宽指针中的任何元数据。</dd><dt><a class="fn" href="fn.copy.html" title="fn wasmtime_environ::__core::ptr::copy">copy</a><sup title="unsafe 函数">⚠</sup></dt><dd>将 <code>count * size_of::&lt;T&gt;()</code> 个字节从 <code>src</code> 复制到 <code>dst</code>。源和目标可以重叠。</dd><dt><a class="fn" href="fn.copy_nonoverlapping.html" title="fn wasmtime_environ::__core::ptr::copy_nonoverlapping">copy_<wbr>nonoverlapping</a><sup title="unsafe 函数">⚠</sup></dt><dd>将 <code>count * size_of::&lt;T&gt;()</code> 个字节从 <code>src</code> 复制到 <code>dst</code>。源和目标<em>不得</em>重叠。</dd><dt><a class="fn" href="fn.dangling.html" title="fn wasmtime_environ::__core::ptr::dangling">dangling</a></dt><dd>创建一个新的悬垂指针，该指针非空且正确对齐。</dd><dt><a class="fn" href="fn.dangling_mut.html" title="fn wasmtime_environ::__core::ptr::dangling_mut">dangling_<wbr>mut</a></dt><dd>创建一个新的悬垂指针，该指针非空且正确对齐。</dd><dt><a class="fn" href="fn.drop_in_place.html" title="fn wasmtime_environ::__core::ptr::drop_in_place">drop_<wbr>in_<wbr>place</a><sup title="unsafe 函数">⚠</sup></dt><dd>执行被指向的值（如果有）的析构函数。</dd><dt><a class="fn" href="fn.eq.html" title="fn wasmtime_environ::__core::ptr::eq">eq</a></dt><dd>比较两个裸指针是否相等。</dd><dt><a class="fn" href="fn.fn_addr_eq.html" title="fn wasmtime_environ::__core::ptr::fn_addr_eq">fn_<wbr>addr_<wbr>eq</a></dt><dd>比较两个函数指针的<em>地址</em>是否相等。</dd><dt><a class="fn" href="fn.from_mut.html" title="fn wasmtime_environ::__core::ptr::from_mut">from_<wbr>mut</a></dt><dd>将可变引用转换为裸指针。</dd><dt><a class="fn" href="fn.from_ref.html" title="fn wasmtime_environ::__core::ptr::from_ref">from_<wbr>ref</a></dt><dd>将引用转换为裸指针。</dd><dt><a class="fn" href="fn.hash.html" title="fn wasmtime_environ::__core::ptr::hash">hash</a></dt><dd>对裸指针进行哈希计算。</dd><dt><a class="fn" href="fn.null.html" title="fn wasmtime_environ::__core::ptr::null">null</a></dt><dd>创建一个空的裸指针。</dd><dt><a class="fn" href="fn.null_mut.html" title="fn wasmtime_environ::__core::ptr::null_mut">null_<wbr>mut</a></dt><dd>创建一个空的可变裸指针。</dd><dt><a class="fn" href="fn.read.html" title="fn wasmtime_environ::__core::ptr::read">read</a><sup title="unsafe 函数">⚠</sup></dt><dd>从 <code>src</code> 读取值而不移动它。这会保持 <code>src</code> 中的内存不变。</dd><dt><a class="fn" href="fn.read_unaligned.html" title="fn wasmtime_environ::__core::ptr::read_unaligned">read_<wbr>unaligned</a><sup title="unsafe 函数">⚠</sup></dt><dd>从 <code>src</code> 读取值而不移动它。这会保持 <code>src</code> 中的内存不变。</dd><dt><a class="fn" href="fn.read_volatile.html" title="fn wasmtime_environ::__core::ptr::read_volatile">read_<wbr>volatile</a><sup title="unsafe 函数">⚠</sup></dt><dd>在不移动该值的情况下，从 <code>src</code> 对该值执行 volatile 读取。</dd><dt><a class="fn" href="fn.replace.html" title="fn wasmtime_environ::__core::ptr::replace">replace</a><sup title="unsafe 函数">⚠</sup></dt><dd>将 <code>src</code> 移动到所指向的 <code>dst</code> 中，并返回先前的 <code>dst</code> 值。</dd><dt><a class="fn" href="fn.slice_from_raw_parts.html" title="fn wasmtime_environ::__core::ptr::slice_from_raw_parts">slice_<wbr>from_<wbr>raw_<wbr>parts</a></dt><dd>根据指针和长度构造一个裸切片。</dd><dt><a class="fn" href="fn.slice_from_raw_parts_mut.html" title="fn wasmtime_environ::__core::ptr::slice_from_raw_parts_mut">slice_<wbr>from_<wbr>raw_<wbr>parts_<wbr>mut</a></dt><dd>根据指针和长度构造一个可变裸切片。</dd><dt><a class="fn" href="fn.swap.html" title="fn wasmtime_environ::__core::ptr::swap">swap</a><sup title="unsafe 函数">⚠</sup></dt><dd>交换同一类型两个可变位置上的值，且不对其中任何一个执行反初始化。</dd><dt><a class="fn" href="fn.swap_nonoverlapping.html" title="fn wasmtime_environ::__core::ptr::swap_nonoverlapping">swap_<wbr>nonoverlapping</a><sup title="unsafe 函数">⚠</sup></dt><dd>交换从 <code>x</code> 和 <code>y</code> 开始的两个内存区域之间的 <code>count * size_of::&lt;T&gt;()</code> 个字节。这两个区域<em>不得</em>重叠。</dd><dt><a class="fn" href="fn.with_exposed_provenance.html" title="fn wasmtime_environ::__core::ptr::with_exposed_provenance">with_<wbr>exposed_<wbr>provenance</a></dt><dd>将地址转换回指针，并拾取某个先前“暴露”的 <a href="index.html#provenance" title="mod wasmtime_environ::__core::ptr">provenance</a>。</dd><dt><a class="fn" href="fn.with_exposed_provenance_mut.html" title="fn wasmtime_environ::__core::ptr::with_exposed_provenance_mut">with_<wbr>exposed_<wbr>provenance_<wbr>mut</a></dt><dd>将地址转换回可变指针，并拾取某个先前“暴露”的 <a href="index.html#provenance" title="mod wasmtime_environ::__core::ptr">provenance</a>。</dd><dt><a class="fn" href="fn.without_provenance.html" title="fn wasmtime_environ::__core::ptr::without_provenance">without_<wbr>provenance</a></dt><dd>使用给定地址且不带 <a href="index.html#provenance" title="mod wasmtime_environ::__core::ptr">provenance</a> 创建一个指针。</dd><dt><a class="fn" href="fn.without_provenance_mut.html" title="fn wasmtime_environ::__core::ptr::without_provenance_mut">without_<wbr>provenance_<wbr>mut</a></dt><dd>使用给定地址且不带 <a href="index.html#provenance" title="mod wasmtime_environ::__core::ptr">provenance</a> 创建一个指针。</dd><dt><a class="fn" href="fn.write.html" title="fn wasmtime_environ::__core::ptr::write">write</a><sup title="unsafe 函数">⚠</sup></dt><dd>用给定值覆写某个内存位置，而不读取或丢弃旧值。</dd><dt><a class="fn" href="fn.write_bytes.html" title="fn wasmtime_environ::__core::ptr::write_bytes">write_<wbr>bytes</a><sup title="unsafe 函数">⚠</sup></dt><dd>将从 <code>dst</code> 开始的 <code>count * size_of::&lt;T&gt;()</code> 字节内存设置为 <code>val</code>。</dd><dt><a class="fn" href="fn.write_unaligned.html" title="fn wasmtime_environ::__core::ptr::write_unaligned">write_<wbr>unaligned</a><sup title="unsafe 函数">⚠</sup></dt><dd>用给定值覆写某个内存位置，而不读取或丢弃旧值。</dd><dt><a class="fn" href="fn.write_volatile.html" title="fn wasmtime_environ::__core::ptr::write_volatile">write_<wbr>volatile</a><sup title="unsafe 函数">⚠</sup></dt><dd>用给定值对内存位置执行 volatile 写入，而不读取或丢弃旧值。</dd><dt><a class="fn" href="fn.from_raw_parts.html" title="fn wasmtime_environ::__core::ptr::from_raw_parts">from_<wbr>raw_<wbr>parts</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>根据数据指针和元数据构造一个（可能是宽指针的）裸指针。</dd><dt><a class="fn" href="fn.from_raw_parts_mut.html" title="fn wasmtime_environ::__core::ptr::from_raw_parts_mut">from_<wbr>raw_<wbr>parts_<wbr>mut</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>执行与 <a href="fn.from_raw_parts.html" title="fn wasmtime_environ::__core::ptr::from_raw_parts"><code>from_raw_parts</code></a> 相同的功能，区别在于返回的是 <code>*mut</code> 裸指针，而非 <code>*const</code> 裸指针。</dd><dt><a class="fn" href="fn.metadata.html" title="fn wasmtime_environ::__core::ptr::metadata">metadata</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>提取指针的元数据部分。</dd></dl><h2 id="types" class="section-header">类型别名<a href="#types" class="anchor">§</a></h2><dl class="item-table"><dt class="deprecated"><a class="type" href="type.Alignment.html" title="type wasmtime_environ::__core::ptr::Alignment">Alignment</a><wbr><span class="stab deprecated" title="">已弃用</span><wbr><span class="stab unstable" title="">实验性</span></dt><dd>已弃用的 <a href="../mem/struct.Alignment.html" title="struct wasmtime_environ::__core::mem::Alignment">mem::Alignment</a> 重导出。</dd></dl><h2 id="trait-aliases" class="section-header">Trait 别名<a href="#trait-aliases" class="anchor">§</a></h2><dl class="item-table"><dt><a class="traitalias" href="traitalias.Thin.html" title="traitalias wasmtime_environ::__core::ptr::Thin">Thin</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>指向实现了此 Trait 别名的类型的指针是“瘦”指针。</dd></dl></section></div></main></body></html>

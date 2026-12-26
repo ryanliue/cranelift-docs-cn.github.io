@@ -1,0 +1,589 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用于构造 `T` 的未初始化实例的包装类型。"><title>MaybeUninit 位于 wasmtime_environ::__core::mem - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc union"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">MaybeUninit</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Maybe<wbr>Uninit</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#initialization-invariant" title="Initialization invariant">Initialization invariant</a></li><li><a href="#examples" title="Examples">Examples</a><ul><li><a href="#out-pointers" title="out-pointers">out-pointers</a></li><li><a href="#initializing-an-array-element-by-element" title="Initializing an array element-by-element">Initializing an array element-by-element</a></li><li><a href="#initializing-a-struct-field-by-field" title="Initializing a struct field-by-field">Initializing a struct field-by-field</a></li></ul></li><li><a href="#layout-1" title="Layout">Layout</a></li><li><a href="#validity" title="Validity">Validity</a></li></ul><h3><a href="#implementations">关联函数</a></h3><ul class="block method"><li><a href="#method.array_assume_init" title="array_assume_init">array_assume_init</a></li><li><a href="#method.from_ref" title="from_ref">from_ref</a></li><li><a href="#method.new" title="new">new</a></li><li><a href="#method.uninit" title="uninit">uninit</a></li><li><a href="#method.write" title="write">write</a></li><li><a href="#method.zeroed" title="zeroed">zeroed</a></li></ul><h3><a href="#implementations">方法</a></h3><ul class="block method"><li><a href="#method.as_bytes" title="as_bytes">as_bytes</a></li><li><a href="#method.as_bytes_mut" title="as_bytes_mut">as_bytes_mut</a></li><li><a href="#method.as_mut_ptr" title="as_mut_ptr">as_mut_ptr</a></li><li><a href="#method.as_ptr" title="as_ptr">as_ptr</a></li><li><a href="#method.assume_init" title="assume_init (Box&#60;MaybeUninit&#60;T&#62;, A&#62;)">assume_init (Box&#60;MaybeUninit&#60;T&#62;, A&#62;)</a></li><li><a href="#method.assume_init-1" title="assume_init (MaybeUninit&#60;T&#62;)">assume_init (MaybeUninit&#60;T&#62;)</a></li><li><a href="#method.assume_init_drop" title="assume_init_drop">assume_init_drop</a></li><li><a href="#method.assume_init_mut" title="assume_init_mut">assume_init_mut</a></li><li><a href="#method.assume_init_read" title="assume_init_read">assume_init_read</a></li><li><a href="#method.assume_init_ref" title="assume_init_ref">assume_init_ref</a></li><li><a href="#method.transpose" title="transpose">transpose</a></li><li><a href="#method.write-1" title="write">write</a></li></ul><h3><a href="#trait-implementations">Trait 实现</a></h3><ul class="block trait-implementation"><li><a href="#impl-AsMut%3C%5BMaybeUninit%3CT%3E;+N%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" title="AsMut&#60;[MaybeUninit&#60;T&#62;; N]&#62;">AsMut&#60;[MaybeUninit&#60;T&#62;; N]&#62;</a></li><li><a href="#impl-AsMut%3C%5BMaybeUninit%3CT%3E%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" title="AsMut&#60;[MaybeUninit&#60;T&#62;]&#62;">AsMut&#60;[MaybeUninit&#60;T&#62;]&#62;</a></li><li><a href="#impl-AsRef%3C%5BMaybeUninit%3CT%3E;+N%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" title="AsRef&#60;[MaybeUninit&#60;T&#62;; N]&#62;">AsRef&#60;[MaybeUninit&#60;T&#62;; N]&#62;</a></li><li><a href="#impl-AsRef%3C%5BMaybeUninit%3CT%3E%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" title="AsRef&#60;[MaybeUninit&#60;T&#62;]&#62;">AsRef&#60;[MaybeUninit&#60;T&#62;]&#62;</a></li><li><a href="#impl-Clone-for-MaybeUninit%3CT%3E" title="Clone">Clone</a></li><li><a href="#impl-Copy-for-MaybeUninit%3CT%3E" title="Copy">Copy</a></li><li><a href="#impl-Debug-for-MaybeUninit%3CT%3E" title="Debug">Debug</a></li><li><a href="#impl-From%3CMaybeUninit%3C%5BT;+N%5D%3E%3E-for-%5BMaybeUninit%3CT%3E;+N%5D" title="From&#60;MaybeUninit&#60;[T; N]&#62;&#62;">From&#60;MaybeUninit&#60;[T; N]&#62;&#62;</a></li><li><a href="#impl-From%3C%5BMaybeUninit%3CT%3E;+N%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" title="From&#60;[MaybeUninit&#60;T&#62;; N]&#62;">From&#60;[MaybeUninit&#60;T&#62;; N]&#62;</a></li></ul><h3><a href="#synthetic-implementations">自动 Trait 实现</a></h3><ul class="block synthetic-implementation"><li><a href="#impl-Forget-for-MaybeUninit%3CT%3E" title="Forget">Forget</a></li><li><a href="#impl-Freeze-for-MaybeUninit%3CT%3E" title="Freeze">Freeze</a></li><li><a href="#impl-RefUnwindSafe-for-MaybeUninit%3CT%3E" title="RefUnwindSafe">RefUnwindSafe</a></li><li><a href="#impl-Send-for-MaybeUninit%3CT%3E" title="Send">Send</a></li><li><a href="#impl-Sync-for-MaybeUninit%3CT%3E" title="Sync">Sync</a></li><li><a href="#impl-Unpin-for-MaybeUninit%3CT%3E" title="Unpin">Unpin</a></li><li><a href="#impl-UnsafeUnpin-for-MaybeUninit%3CT%3E" title="UnsafeUnpin">UnsafeUnpin</a></li><li><a href="#impl-UnwindSafe-for-MaybeUninit%3CT%3E" title="UnwindSafe">UnwindSafe</a></li></ul><h3><a href="#blanket-implementations">通用实现</a></h3><ul class="block blanket-implementation"><li><a href="#impl-Any-for-T" title="Any">Any</a></li><li><a href="#impl-Borrow%3CT%3E-for-T" title="Borrow&#60;T&#62;">Borrow&#60;T&#62;</a></li><li><a href="#impl-BorrowMut%3CT%3E-for-T" title="BorrowMut&#60;T&#62;">BorrowMut&#60;T&#62;</a></li><li><a href="#impl-CloneToUninit-for-T" title="CloneToUninit">CloneToUninit</a></li><li><a href="#impl-From%3CT%3E-for-T" title="From&#60;T&#62;">From&#60;T&#62;</a></li><li><a href="#impl-Into%3CU%3E-for-T" title="Into&#60;U&#62;">Into&#60;U&#62;</a></li><li><a href="#impl-ToOwned-for-T" title="ToOwned">ToOwned</a></li><li><a href="#impl-TryFrom%3CU%3E-for-T" title="TryFrom&#60;U&#62;">TryFrom&#60;U&#62;</a></li><li><a href="#impl-TryInto%3CU%3E-for-T" title="TryInto&#60;U&#62;">TryInto&#60;U&#62;</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>mem</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">mem</a></div><h1>联合体 <span class="union">Maybe<wbr>Uninit</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.36.0">1.36.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#355">源码</a> </span></div><pre class="rust item-decl"><code><div class="code-attribute">#[repr(transparent)]</div>pub union MaybeUninit&lt;T&gt; {
+    <span class="comment">/* private fields */</span>
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用于构造 <code>T</code> 的未初始化实例的包装类型。</p>
+<h2 id="initialization-invariant"><a class="doc-anchor" href="#initialization-invariant">§</a>初始化不变量</h2>
+<p>编译器通常会假定变量已根据其类型的要求<a href="../../reference/behavior-considered-undefined.html#r-undefined.validity">正确初始化或“有效”</a>。例如，引用类型的变量必须是已对齐且非空的。这是一个即使在 unsafe 代码中也必须<em>始终</em>维护的不变量。因此，对引用类型的变量进行零初始化会立即导致未定义行为，无论该引用是否曾被用于访问内存：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::{<span class="self">self</span>, MaybeUninit};
+
+<span class="kw">let </span>x: <span class="kw-2">&amp;</span>i32 = <span class="kw">unsafe </span>{ mem::zeroed() }; <span class="comment">// undefined behavior! ⚠️
+// The equivalent code with `MaybeUninit&lt;&amp;i32&gt;`:
+</span><span class="kw">let </span>x: <span class="kw-2">&amp;</span>i32 = <span class="kw">unsafe </span>{ MaybeUninit::zeroed().assume_init() }; <span class="comment">// undefined behavior! ⚠️</span></code></pre></div>
+<p>编译器会利用这一点进行各种优化，例如消除运行时检查以及优化 <code>enum</code> 布局。</p>
+<p>类似地，完全未初始化的内存可以具有任意内容，而 <code>bool</code> 必须始终为 <code>true</code> 或 <code>false</code>。因此，创建未初始化的 <code>bool</code> 属于未定义行为：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::{<span class="self">self</span>, MaybeUninit};
+
+<span class="kw">let </span>b: bool = <span class="kw">unsafe </span>{ mem::uninitialized() }; <span class="comment">// undefined behavior! ⚠️
+// The equivalent code with `MaybeUninit&lt;bool&gt;`:
+</span><span class="kw">let </span>b: bool = <span class="kw">unsafe </span>{ MaybeUninit::uninit().assume_init() }; <span class="comment">// undefined behavior! ⚠️</span></code></pre></div>
+<p>此外，未初始化内存的特殊之处在于它没有固定值（“固定”意味着“在未写入的情况下不会改变”）。多次读取同一个未初始化字节可能会得到不同的结果。这使得变量中包含未初始化数据成为未定义行为，即使该变量是原本可以保存任意<em>固定</em>位模式的整数类型也是如此：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::{<span class="self">self</span>, MaybeUninit};
+
+<span class="kw">let </span>x: i32 = <span class="kw">unsafe </span>{ mem::uninitialized() }; <span class="comment">// undefined behavior! ⚠️
+// The equivalent code with `MaybeUninit&lt;i32&gt;`:
+</span><span class="kw">let </span>x: i32 = <span class="kw">unsafe </span>{ MaybeUninit::uninit().assume_init() }; <span class="comment">// undefined behavior! ⚠️</span></code></pre></div>
+<p>相反，有时在调用 <code>assume_init</code> 之前不初始化 <code>MaybeUninit</code> 的<em>全部</em>字节也是可以的。例如，填充字节无需被初始化。有关这种情况的一个示例，请参阅下文按字段逐个初始化结构体的例子。</p>
+<p>除此之外，请记住大多数类型除了在类型层面被视为已初始化之外，还有额外的不变式。例如，一个由 <code>1</code> 初始化的 <a href="../../std/vec/struct.Vec.html"><code>Vec&lt;T&gt;</code></a> 会被视为已初始化（在当前实现下；这并不构成稳定保证），因为编译器所知道的关于它的唯一要求就是数据指针必须非空。创建这样的 <code>Vec&lt;T&gt;</code> 不会导致<em>立即</em>的未定义行为，但在大多数安全操作（包括销毁它）中都会导致未定义行为。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p><code>MaybeUninit&lt;T&gt;</code> 的作用是让 unsafe 代码能够处理未初始化数据。它向编译器发出信号，表明此处的数据可能<em>尚未</em>初始化：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="comment">// Create an explicitly uninitialized reference. The compiler knows that data inside
+// a `MaybeUninit&lt;T&gt;` may be invalid, and hence this is not UB:
+</span><span class="kw">let </span><span class="kw-2">mut </span>x = MaybeUninit::&lt;<span class="kw-2">&amp;</span>i32&gt;::uninit();
+<span class="comment">// Set it to a valid value.
+</span>x.write(<span class="kw-2">&amp;</span><span class="number">0</span>);
+<span class="comment">// Extract the initialized data -- this is only allowed *after* properly
+// initializing `x`!
+</span><span class="kw">let </span>x = <span class="kw">unsafe </span>{ x.assume_init() };</code></pre></div>
+<p>这样编译器就知道不要对此代码做出任何不正确的假设或优化。</p>
+<p>你可以将 <code>MaybeUninit&lt;T&gt;</code> 看作有点像 <code>Option&lt;T&gt;</code>，但没有任何运行时跟踪，也没有任何安全检查。</p>
+<h3 id="out-pointers"><a class="doc-anchor" href="#out-pointers">§</a>输出指针（out-pointers）</h3>
+<p>你可以使用 <code>MaybeUninit&lt;T&gt;</code> 来实现“输出指针”：不从函数返回数据，而是向其传递指向某块（未初始化）内存的指针来存放结果。当调用者控制存储结果的内存分配方式很重要，并且你希望避免不必要的移动时，这会很有用。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">unsafe fn </span>make_vec(out: <span class="kw-2">*mut </span>Vec&lt;i32&gt;) {
+    <span class="comment">// `write` does not drop the old contents, which is important.
+    </span><span class="kw">unsafe </span>{ out.write(<span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]); }
+}
+
+<span class="kw">let </span><span class="kw-2">mut </span>v = MaybeUninit::uninit();
+<span class="kw">unsafe </span>{ make_vec(v.as_mut_ptr()); }
+<span class="comment">// Now we know `v` is initialized! This also makes sure the vector gets
+// properly dropped.
+</span><span class="kw">let </span>v = <span class="kw">unsafe </span>{ v.assume_init() };
+<span class="macro">assert_eq!</span>(<span class="kw-2">&amp;</span>v, <span class="kw-2">&amp;</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]);</code></pre></div><h3 id="initializing-an-array-element-by-element"><a class="doc-anchor" href="#initializing-an-array-element-by-element">§</a>逐个元素初始化数组</h3>
+<p><code>MaybeUninit&lt;T&gt;</code> 可用于逐个元素初始化大型数组：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::{<span class="self">self</span>, MaybeUninit};
+
+<span class="kw">let </span>data = {
+    <span class="comment">// Create an uninitialized array of `MaybeUninit`.
+    </span><span class="kw">let </span><span class="kw-2">mut </span>data: [MaybeUninit&lt;Vec&lt;u32&gt;&gt;; <span class="number">1000</span>] = [<span class="kw">const </span>{ MaybeUninit::uninit() }; <span class="number">1000</span>];
+
+    <span class="comment">// Dropping a `MaybeUninit` does nothing, so if there is a panic during this loop,
+    // we have a memory leak, but there is no memory safety issue.
+    </span><span class="kw">for </span>elem <span class="kw">in </span><span class="kw-2">&amp;mut </span>data[..] {
+        elem.write(<span class="macro">vec!</span>[<span class="number">42</span>]);
+    }
+
+    <span class="comment">// Everything is initialized. Transmute the array to the
+    // initialized type.
+    </span><span class="kw">unsafe </span>{ mem::transmute::&lt;<span class="kw">_</span>, [Vec&lt;u32&gt;; <span class="number">1000</span>]&gt;(data) }
+};
+
+<span class="macro">assert_eq!</span>(<span class="kw-2">&amp;</span>data[<span class="number">0</span>], <span class="kw-2">&amp;</span>[<span class="number">42</span>]);</code></pre></div>
+<p>你也可以处理部分初始化的数组，这类数组可见于低级数据结构中。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="comment">// Create an uninitialized array of `MaybeUninit`.
+</span><span class="kw">let </span><span class="kw-2">mut </span>data: [MaybeUninit&lt;String&gt;; <span class="number">1000</span>] = [<span class="kw">const </span>{ MaybeUninit::uninit() }; <span class="number">1000</span>];
+<span class="comment">// Count the number of elements we have assigned.
+</span><span class="kw">let </span><span class="kw-2">mut </span>data_len: usize = <span class="number">0</span>;
+
+<span class="kw">for </span>elem <span class="kw">in </span><span class="kw-2">&amp;mut </span>data[<span class="number">0</span>..<span class="number">500</span>] {
+    elem.write(String::from(<span class="string">"hello"</span>));
+    data_len += <span class="number">1</span>;
+}
+
+<span class="comment">// For each item in the array, drop if we allocated it.
+</span><span class="kw">for </span>elem <span class="kw">in </span><span class="kw-2">&amp;mut </span>data[<span class="number">0</span>..data_len] {
+    <span class="kw">unsafe </span>{ elem.assume_init_drop(); }
+}</code></pre></div><h3 id="initializing-a-struct-field-by-field"><a class="doc-anchor" href="#initializing-a-struct-field-by-field">§</a>逐字段初始化结构体</h3>
+<p>你可以使用 <code>MaybeUninit&lt;T&gt;</code> 和 <a href="https://doc.rust-lang.org/reference/types/pointer.html#r-type.pointer.raw.constructor"><code>&amp;raw mut</code></a> 语法来逐字段初始化结构体：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="attr">#[derive(Debug, PartialEq)]
+</span><span class="kw">pub struct </span>Foo {
+    name: String,
+    list: Vec&lt;u8&gt;,
+}
+
+<span class="kw">let </span>foo = {
+    <span class="kw">let </span><span class="kw-2">mut </span>uninit: MaybeUninit&lt;Foo&gt; = MaybeUninit::uninit();
+    <span class="kw">let </span>ptr = uninit.as_mut_ptr();
+
+    <span class="comment">// Initializing the `name` field
+    // Using `write` instead of assignment via `=` to not call `drop` on the
+    // old, uninitialized value.
+    </span><span class="kw">unsafe </span>{ (<span class="kw-2">&amp;</span><span class="kw">raw </span><span class="kw-2">mut </span>(<span class="kw-2">*</span>ptr).name).write(<span class="string">"Bob"</span>.to_string()); }
+
+    <span class="comment">// Initializing the `list` field
+    // If there is a panic here, then the `String` in the `name` field leaks.
+    </span><span class="kw">unsafe </span>{ (<span class="kw-2">&amp;</span><span class="kw">raw </span><span class="kw-2">mut </span>(<span class="kw-2">*</span>ptr).list).write(<span class="macro">vec!</span>[<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>]); }
+
+    <span class="comment">// All the fields are initialized, so we call `assume_init` to get an initialized Foo.
+    </span><span class="kw">unsafe </span>{ uninit.assume_init() }
+};
+
+<span class="macro">assert_eq!</span>(
+    foo,
+    Foo {
+        name: <span class="string">"Bob"</span>.to_string(),
+        list: <span class="macro">vec!</span>[<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>]
+    }
+);</code></pre></div>
+<p>请注意，我们没有初始化填充字节，但这没问题——它不必被初始化。事实上，即使我们初始化了 <code>uninit</code> 中的填充字节，在复制结果时这些字节也会丢失：无论 <code>uninit</code> 中填充字节的内容是什么，它们在 <code>foo</code> 中始终都是未初始化的。</p>
+<h2 id="layout-1"><a class="doc-anchor" href="#layout-1">§</a>内存布局</h2>
+<p><code>MaybeUninit&lt;T&gt;</code> 保证与 <code>T</code> 具有相同的大小、对齐方式和 ABI：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+<span class="macro">assert_eq!</span>(size_of::&lt;MaybeUninit&lt;u64&gt;&gt;(), size_of::&lt;u64&gt;());
+<span class="macro">assert_eq!</span>(align_of::&lt;MaybeUninit&lt;u64&gt;&gt;(), align_of::&lt;u64&gt;());</code></pre></div>
+<p>但请记住，<em>包含</em> <code>MaybeUninit&lt;T&gt;</code> 的类型不一定具有相同的布局；Rust 通常不保证 <code>Foo&lt;T&gt;</code> 的字段与 <code>Foo&lt;U&gt;</code> 具有相同的顺序，即使 <code>T</code> 和 <code>U</code> 具有相同的大小和对齐方式。此外，由于任意位值对 <code>MaybeUninit&lt;T&gt;</code> 都是有效的，编译器无法应用非零/空位填充（niche-filling）优化，这可能导致大小变大：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">assert_eq!</span>(size_of::&lt;<span class="prelude-ty">Option</span>&lt;bool&gt;&gt;(), <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(size_of::&lt;<span class="prelude-ty">Option</span>&lt;MaybeUninit&lt;bool&gt;&gt;&gt;(), <span class="number">2</span>);</code></pre></div>
+<p>如果 <code>T</code> 是 FFI 安全的，那么 <code>MaybeUninit&lt;T&gt;</code> 同样如此。</p>
+<p>虽然 <code>MaybeUninit</code> 是 <code>#[repr(transparent)]</code>（表明它保证与 <code>T</code> 具有相同的大小、对齐方式和 ABI），但这<em>并未</em>改变前述的任何注意事项。<code>Option&lt;T&gt;</code> 和 <code>Option&lt;MaybeUninit&lt;T&gt;&gt;</code> 的大小仍可能不同，且包含 <code>T</code> 类型字段的类型的布局（和大小）可能与该字段为 <code>MaybeUninit&lt;T&gt;</code> 时不同。<code>MaybeUninit</code> 是一种联合体类型，联合体上的 <code>#[repr(transparent)]</code> 尚不稳定（参见 <a href="https://github.com/rust-lang/rust/issues/60405">the
+tracking issue</a>）。随着时间推移，联合体上 <code>#[repr(transparent)]</code> 的确切保证可能会演进，而 <code>MaybeUninit</code> 可能保持也可能不再保持为 <code>#[repr(transparent)]</code>。话虽如此，<code>MaybeUninit&lt;T&gt;</code> 将<em>始终</em>保证其与 <code>T</code> 具有相同的大小、对齐方式和 ABI；只是 <code>MaybeUninit</code> 实现该保证的方式可能会演进。</p>
+<p>请注意，即使 <code>T</code> 和 <code>MaybeUninit&lt;T&gt;</code> 是 ABI 兼容的，将 <code>&amp;mut T</code> 转换为 <code>&amp;mut MaybeUninit&lt;T&gt;</code> 并将其暴露给安全代码仍然是不健全的，因为这会允许安全代码访问未初始化内存：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>core::mem::MaybeUninit;
+
+<span class="kw">fn </span>unsound_transmute&lt;T&gt;(val: <span class="kw-2">&amp;mut </span>T) -&gt; <span class="kw-2">&amp;mut </span>MaybeUninit&lt;T&gt; {
+    <span class="kw">unsafe </span>{ core::mem::transmute(val) }
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span><span class="kw-2">mut </span>code = <span class="number">0</span>;
+    <span class="kw">let </span>code = <span class="kw-2">&amp;mut </span>code;
+    <span class="kw">let </span>code2 = unsound_transmute(code);
+    <span class="kw-2">*</span>code2 = MaybeUninit::uninit();
+    std::process::exit(<span class="kw-2">*</span>code); <span class="comment">// UB! Accessing uninitialized memory.
+</span>}</code></pre></div><h2 id="validity"><a class="doc-anchor" href="#validity">§</a>有效性</h2>
+<p><code>MaybeUninit&lt;T&gt;</code> 没有任何有效性要求——适当长度的任意 <a href="../../reference/memory-model.html#bytes">bytes</a> 序列，无论已初始化还是未初始化，都是有效的表示。</p>
+<p>移动或复制 <code>MaybeUninit&lt;T&gt;</code> 类型的值（即执行“有类型复制”）将会精确保留值表示中 <code>T</code> 类型所有非填充字节的内容，包括其 <a href="../ptr/index.html#provenance" title="mod wasmtime_environ::__core::ptr">provenance</a>。</p>
+<p>因此，在满足两个条件的情况下，可以使用 <code>MaybeUninit</code> 将一个值从 <code>T</code> 类型经 <code>MaybeUninit&lt;U&gt;</code> 类型再往返回 <code>T</code> 类型，同时保留原始值。其一，<code>U</code> 类型必须与 <code>T</code> 类型具有相同的大小。其二，对于 <code>U</code> 类型存在填充的所有字节偏移处，值表示中对应的字节必须是未初始化的。</p>
+<p>例如，由于 <code>[u8; size_of::&lt;T&gt;]</code> 类型没有填充，以下代码对于任意 <code>T</code> 类型都是健全的，并将返回原始值：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>identity(t: T) -&gt; T {
+    <span class="kw">unsafe </span>{
+        <span class="kw">let </span>u: MaybeUninit&lt;[u8; size_of::&lt;T&gt;()]&gt; = transmute(t);
+        transmute(u) <span class="comment">// OK.
+    </span>}
+}</code></pre></div>
+<p>注意：复制包含引用的值可能会隐式重新借用这些引用，从而导致返回值的来源（provenance）与原始值不同。这同样适用于平凡恒等函数：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>trivial_identity&lt;T&gt;(t: T) -&gt; T { t }</code></pre></div>
+<p>注意：移动或复制一个在类型存在填充的字节偏移处具有已初始化字节的值，可能会丢失这些字节的值，因此虽然原始值会被保留，但该值原始的字节<em>表示</em>可能无法保留。同样，这也同样适用于 <code>trivial_identity</code>。</p>
+<p>注意：当 <code>U</code> 类型在原始值表示具有已初始化字节的字节偏移处存在填充时，执行此往返操作可能导致未定义行为或产生不同的值。例如，以下代码是不健全的，因为 <code>T</code> 要求所有字节都已初始化：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[repr(C)] </span><span class="kw">struct </span>T([u8; <span class="number">4</span>]);
+<span class="attr">#[repr(C)] </span><span class="kw">struct </span>U(u8, u16);
+<span class="kw">fn </span>unsound_identity(t: T) -&gt; T {
+    <span class="kw">unsafe </span>{
+        <span class="kw">let </span>u: MaybeUninit&lt;U&gt; = transmute(t);
+        transmute(u) <span class="comment">// UB.
+    </span>}
+}</code></pre></div>
+<p>相反，以下代码是健全的，因为 <code>T</code> 允许值的表示中存在未初始化字节，但往返过程可能会改变该值：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[repr(C)] </span><span class="kw">struct </span>T(MaybeUninit&lt;[u8; <span class="number">4</span>]&gt;);
+<span class="attr">#[repr(C)] </span><span class="kw">struct </span>U(u8, u16);
+<span class="kw">fn </span>non_identity(t: T) -&gt; T {
+    <span class="kw">unsafe </span>{
+        <span class="comment">// May lose an initialized byte.
+        </span><span class="kw">let </span>u: MaybeUninit&lt;U&gt; = transmute(t);
+        transmute(u)
+    }
+}</code></pre></div></div></details><h2 id="implementations" class="section-header">实现<a href="#implementations" class="anchor">§</a></h2><div id="implementations-list"><details class="toggle implementors-toggle" open><summary><section id="impl-Box%3CMaybeUninit%3CT%3E,+A%3E" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/boxed.rs.html#1284">源码</a><a href="#impl-Box%3CMaybeUninit%3CT%3E,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T, A&gt; <a class="struct" href="../../prelude/struct.Box.html" title="struct wasmtime_environ::prelude::Box">Box</a>&lt;<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;, A&gt;<div class="where">where
+    A: <a class="trait" href="../alloc/trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.assume_init" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.82.0, const unstable">1.82.0 (const: <a href="https://github.com/rust-lang/rust/issues/79597" title="Tracking issue for const_heap">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/alloc/boxed.rs.html#1310">源码</a></span><h4 class="code-header">pub unsafe fn <a href="#method.assume_init" class="fn">assume_init</a>(self) -&gt; <a class="struct" href="../../prelude/struct.Box.html" title="struct wasmtime_environ::prelude::Box">Box</a>&lt;T, A&gt;</h4></section></summary><div class="docblock"><p>转换为 <code>Box&lt;T, A&gt;</code>。</p>
+<h5 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h5>
+<p>与 <a href="union.MaybeUninit.html#method.assume_init" title="method wasmtime_environ::__core::mem::MaybeUninit::assume_init"><code>MaybeUninit::assume_init</code></a> 一样，调用者需保证该值确实处于已初始化状态。在内容尚未完全初始化时调用此方法会立即导致未定义行为。</p>
+<h5 id="examples-1"><a class="doc-anchor" href="#examples-1">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span><span class="kw-2">mut </span>five = Box::&lt;u32&gt;::new_uninit();
+<span class="comment">// Deferred initialization:
+</span>five.write(<span class="number">5</span>);
+<span class="kw">let </span>five: Box&lt;u32&gt; = <span class="kw">unsafe </span>{ five.assume_init() };
+
+<span class="macro">assert_eq!</span>(<span class="kw-2">*</span>five, <span class="number">5</span>)</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.write" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.87.0">1.87.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/alloc/boxed.rs.html#1344">源码</a></span><h4 class="code-header">pub fn <a href="#method.write" class="fn">write</a>(boxed: <a class="struct" href="../../prelude/struct.Box.html" title="struct wasmtime_environ::prelude::Box">Box</a>&lt;<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;, A&gt;, value: T) -&gt; <a class="struct" href="../../prelude/struct.Box.html" title="struct wasmtime_environ::prelude::Box">Box</a>&lt;T, A&gt;</h4></section></summary><div class="docblock"><p>写入该值并转换为 <code>Box&lt;T, A&gt;</code>。</p>
+<p>此方法与 <a href="../../prelude/struct.Box.html#method.assume_init" title="method wasmtime_environ::prelude::Box::assume_init"><code>Box::assume_init</code></a> 类似，会转换该 Box，但在转换前先将 <code>value</code> 写入其中，从而保证安全性。在某些场景下，使用此方法可能会提升性能，因为编译器或许能够优化从栈上的复制操作。</p>
+<h5 id="examples-2"><a class="doc-anchor" href="#examples-2">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>big_box = Box::&lt;[usize; <span class="number">1024</span>]&gt;::new_uninit();
+
+<span class="kw">let </span><span class="kw-2">mut </span>array = [<span class="number">0</span>; <span class="number">1024</span>];
+<span class="kw">for </span>(i, place) <span class="kw">in </span>array.iter_mut().enumerate() {
+    <span class="kw-2">*</span>place = i;
+}
+
+<span class="comment">// The optimizer may be able to elide this copy, so previous code writes
+// to heap directly.
+</span><span class="kw">let </span>big_box = Box::write(big_box, array);
+
+<span class="kw">for </span>(i, x) <span class="kw">in </span>big_box.iter().enumerate() {
+    <span class="macro">assert_eq!</span>(<span class="kw-2">*</span>x, i);
+}</code></pre></div></div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-MaybeUninit%3CT%3E" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#384">源码</a><a href="#impl-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.new" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.36.0, const since 1.36.0">1.36.0 (const: 1.36.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#406">源码</a></span><h4 class="code-header">pub const fn <a href="#method.new" class="fn">new</a>(val: T) -&gt; <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;</h4></section></summary><div class="docblock"><p>创建一个用给定值初始化的新 <code>MaybeUninit&lt;T&gt;</code>。对此函数的返回值调用 <a href="union.MaybeUninit.html#method.assume_init" title="method wasmtime_environ::__core::mem::MaybeUninit::assume_init"><code>assume_init</code></a> 是安全的。</p>
+<p>请注意，丢弃 <code>MaybeUninit&lt;T&gt;</code> 永远不会调用 <code>T</code> 的 drop 代码。如果 <code>T</code> 已被初始化，确保它被丢弃是你自己的责任。</p>
+<h5 id="example"><a class="doc-anchor" href="#example">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span>v: MaybeUninit&lt;Vec&lt;u8&gt;&gt; = MaybeUninit::new(<span class="macro">vec!</span>[<span class="number">42</span>]);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.uninit" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.36.0, const since 1.36.0">1.36.0 (const: 1.36.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#429">源码</a></span><h4 class="code-header">pub const fn <a href="#method.uninit" class="fn">uninit</a>() -&gt; <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;</h4></section></summary><div class="docblock"><p>创建一个处于未初始化状态的新 <code>MaybeUninit&lt;T&gt;</code>。</p>
+<p>请注意，丢弃 <code>MaybeUninit&lt;T&gt;</code> 永远不会调用 <code>T</code> 的 drop 代码。如果 <code>T</code> 已被初始化，确保它被丢弃是你自己的责任。</p>
+<p>有关一些示例，请参阅 <a href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">type-level documentation</a>。</p>
+<h5 id="example-1"><a class="doc-anchor" href="#example-1">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span>v: MaybeUninit&lt;String&gt; = MaybeUninit::uninit();</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.zeroed" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.36.0, const since 1.75.0">1.36.0 (const: 1.75.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#480">源码</a></span><h4 class="code-header">pub const fn <a href="#method.zeroed" class="fn">zeroed</a>() -&gt; <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;</h4></section></summary><div class="docblock"><p>创建一个处于未初始化状态的新 <code>MaybeUninit&lt;T&gt;</code>，并用<code>0</code> 字节填充其内存。这是否已构成正确初始化取决于 <code>T</code>。例如，<code>MaybeUninit&lt;usize&gt;::zeroed()</code> 会被初始化，但 <code>MaybeUninit&lt;&amp;'static i32&gt;::zeroed()</code> 不会，因为引用不能为空。</p>
+<p>请注意，如果 <code>T</code> 存在填充字节，那么从此函数返回 <code>MaybeUninit&lt;T&gt;</code> 值时这些字节<em>不会</em>被保留，因此不保证这些字节会被置零。</p>
+<p>请注意，丢弃 <code>MaybeUninit&lt;T&gt;</code> 永远不会调用 <code>T</code> 的 drop 代码。如果 <code>T</code> 已被初始化，确保它被丢弃是你自己的责任。</p>
+<h5 id="example-2"><a class="doc-anchor" href="#example-2">§</a>示例</h5>
+<p>此函数的正确用法：将一个所有字段都可以将位模式 0 作为有效值保存的结构体初始化为零。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span>x = MaybeUninit::&lt;(u8, bool)&gt;::zeroed();
+<span class="kw">let </span>x = <span class="kw">unsafe </span>{ x.assume_init() };
+<span class="macro">assert_eq!</span>(x, (<span class="number">0</span>, <span class="bool-val">false</span>));</code></pre></div>
+<p>这可以在 const 上下文中使用，例如用于标示用于插件注册的静态数组的结束。</p>
+<p>此函数的<em>错误</em>用法：当 <code>0</code> 不是该类型的有效位模式时调用 <code>x.zeroed().assume_init()</code>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">enum </span>NotZero { One = <span class="number">1</span>, Two = <span class="number">2 </span>}
+
+<span class="kw">let </span>x = MaybeUninit::&lt;(u8, NotZero)&gt;::zeroed();
+<span class="kw">let </span>x = <span class="kw">unsafe </span>{ x.assume_init() };
+<span class="comment">// Inside a pair, we create a `NotZero` that does not have a valid discriminant.
+// This is undefined behavior. ⚠️</span></code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.write-1" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.55.0, const since 1.85.0">1.55.0 (const: 1.85.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#574">源码</a></span><h4 class="code-header">pub const fn <a href="#method.write-1" class="fn">write</a>(&amp;mut self, val: T) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut T</a></h4></section></summary><div class="docblock"><p>设置该<code>MaybeUninit&lt;T&gt;</code> 的值。</p>
+<p>这会覆盖先前的任何值而不会将其丢弃，因此请注意不要重复使用此方法，除非你希望跳过运行析构函数。为方便起见，此方法还会返回指向 <code>self</code>（现已安全初始化的）内容的可变引用。</p>
+<p>由于内容存储在 <code>ManuallyDrop</code> 内部，如果 MaybeUninit 离开作用域时未调用 <a href="union.MaybeUninit.html#method.assume_init" title="method wasmtime_environ::__core::mem::MaybeUninit::assume_init"><code>assume_init</code></a>、<a href="union.MaybeUninit.html#method.assume_init_drop" title="method wasmtime_environ::__core::mem::MaybeUninit::assume_init_drop"><code>assume_init_drop</code></a> 或类似方法，则不会为内部数据运行析构函数。接收此函数返回的可变引用的代码需要牢记这一点。Rust 的安全模型将泄漏视为安全的，但通常仍不希望发生泄漏。话虽如此，该可变引用的行为与任何其他可变引用一样，因此为其赋予新值会丢弃旧内容。</p>
+<h5 id="examples-3"><a class="doc-anchor" href="#examples-3">§</a>示例</h5>
+<p>此方法的正确用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span><span class="kw-2">mut </span>x = MaybeUninit::&lt;Vec&lt;u8&gt;&gt;::uninit();
+
+{
+    <span class="kw">let </span>hello = x.write((<span class="kw-2">&amp;</span><span class="string">b"Hello, world!"</span>).to_vec());
+    <span class="comment">// Setting hello does not leak prior allocations, but drops them
+    </span><span class="kw-2">*</span>hello = (<span class="kw-2">&amp;</span><span class="string">b"Hello"</span>).to_vec();
+    hello[<span class="number">0</span>] = <span class="string">'h' </span><span class="kw">as </span>u8;
+}
+<span class="comment">// x is initialized now:
+</span><span class="kw">let </span>s = <span class="kw">unsafe </span>{ x.assume_init() };
+<span class="macro">assert_eq!</span>(<span class="string">b"hello"</span>, s.as_slice());</code></pre></div>
+<p>这种用法会导致泄漏：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span><span class="kw-2">mut </span>x = MaybeUninit::&lt;String&gt;::uninit();
+
+x.write(<span class="string">"Hello"</span>.to_string());
+<span class="comment">// This leaks the contained string:
+</span>x.write(<span class="string">"hello"</span>.to_string());
+<span class="comment">// x is initialized now:
+</span><span class="kw">let </span>s = <span class="kw">unsafe </span>{ x.assume_init() };</code></pre></div>
+<p>在某些情况下，此方法可用于避免编写 unsafe 代码。下面的示例展示了一个借出固定引用的定长 arena 的部分实现。借助 <code>write</code>，我们可以避免通过裸指针写入的需要：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>core::pin::Pin;
+<span class="kw">use </span>core::mem::MaybeUninit;
+
+<span class="kw">struct </span>PinArena&lt;T&gt; {
+    memory: Box&lt;[MaybeUninit&lt;T&gt;]&gt;,
+    len: usize,
+}
+
+<span class="kw">impl </span>&lt;T&gt; PinArena&lt;T&gt; {
+    <span class="kw">pub fn </span>capacity(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
+        <span class="self">self</span>.memory.len()
+    }
+    <span class="kw">pub fn </span>push(<span class="kw-2">&amp;mut </span><span class="self">self</span>, val: T) -&gt; Pin&lt;<span class="kw-2">&amp;mut </span>T&gt; {
+        <span class="kw">if </span><span class="self">self</span>.len &gt;= <span class="self">self</span>.capacity() {
+            <span class="macro">panic!</span>(<span class="string">"Attempted to push to a full pin arena!"</span>);
+        }
+        <span class="kw">let </span>ref_ = <span class="self">self</span>.memory[<span class="self">self</span>.len].write(val);
+        <span class="self">self</span>.len += <span class="number">1</span>;
+        <span class="kw">unsafe </span>{ Pin::new_unchecked(ref_) }
+    }
+}</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.as_ptr" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.36.0, const since 1.59.0">1.36.0 (const: 1.59.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#617">源码</a></span><h4 class="code-header">pub const fn <a href="#method.as_ptr" class="fn">as_ptr</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*const T</a></h4></section></summary><div class="docblock"><p>获取指向所包含值的指针。除非该 <code>MaybeUninit&lt;T&gt;</code> 已初始化，否则从该指针读取或将其转换为引用均属于未定义行为。向该指针（非传递地）指向的内存写入属于未定义行为（在 <code>UnsafeCell&lt;T&gt;</code> 内部除外）。</p>
+<h5 id="examples-4"><a class="doc-anchor" href="#examples-4">§</a>示例</h5>
+<p>此方法的正确用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span><span class="kw-2">mut </span>x = MaybeUninit::&lt;Vec&lt;u32&gt;&gt;::uninit();
+x.write(<span class="macro">vec!</span>[<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>]);
+<span class="comment">// Create a reference into the `MaybeUninit&lt;T&gt;`. This is okay because we initialized it.
+</span><span class="kw">let </span>x_vec = <span class="kw">unsafe </span>{ <span class="kw-2">&amp;*</span>x.as_ptr() };
+<span class="macro">assert_eq!</span>(x_vec.len(), <span class="number">3</span>);</code></pre></div>
+<p>此方法的<em>错误</em>用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span>x = MaybeUninit::&lt;Vec&lt;u32&gt;&gt;::uninit();
+<span class="kw">let </span>x_vec = <span class="kw">unsafe </span>{ <span class="kw-2">&amp;*</span>x.as_ptr() };
+<span class="comment">// We have created a reference to an uninitialized vector! This is undefined behavior. ⚠️</span></code></pre></div>
+<p>（请注意，围绕指向未初始化数据的引用的规则尚未最终确定，但在其定稿之前，建议避免使用它们。）</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.as_mut_ptr" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.36.0, const since 1.83.0">1.36.0 (const: 1.83.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#659">源码</a></span><h4 class="code-header">pub const fn <a href="#method.as_mut_ptr" class="fn">as_mut_ptr</a>(&amp;mut self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*mut T</a></h4></section></summary><div class="docblock"><p>获取指向所包含值的可变指针。除非该 <code>MaybeUninit&lt;T&gt;</code> 已初始化，否则从该指针读取或将其转换为引用均属于未定义行为。</p>
+<h5 id="examples-5"><a class="doc-anchor" href="#examples-5">§</a>示例</h5>
+<p>此方法的正确用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span><span class="kw-2">mut </span>x = MaybeUninit::&lt;Vec&lt;u32&gt;&gt;::uninit();
+x.write(<span class="macro">vec!</span>[<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>]);
+<span class="comment">// Create a reference into the `MaybeUninit&lt;Vec&lt;u32&gt;&gt;`.
+// This is okay because we initialized it.
+</span><span class="kw">let </span>x_vec = <span class="kw">unsafe </span>{ <span class="kw-2">&amp;mut *</span>x.as_mut_ptr() };
+x_vec.push(<span class="number">3</span>);
+<span class="macro">assert_eq!</span>(x_vec.len(), <span class="number">4</span>);</code></pre></div>
+<p>此方法的<em>错误</em>用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span><span class="kw-2">mut </span>x = MaybeUninit::&lt;Vec&lt;u32&gt;&gt;::uninit();
+<span class="kw">let </span>x_vec = <span class="kw">unsafe </span>{ <span class="kw-2">&amp;mut *</span>x.as_mut_ptr() };
+<span class="comment">// We have created a reference to an uninitialized vector! This is undefined behavior. ⚠️</span></code></pre></div>
+<p>（请注意，围绕指向未初始化数据的引用的规则尚未最终确定，但在其定稿之前，建议避免使用它们。）</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.assume_init-1" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.36.0, const since 1.59.0">1.36.0 (const: 1.59.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#722">源码</a></span><h4 class="code-header">pub const unsafe fn <a href="#method.assume_init-1" class="fn">assume_init</a>(self) -&gt; T</h4></section></summary><div class="docblock"><p>从 <code>MaybeUninit&lt;T&gt;</code> 容器中提取值。这是确保数据会被丢弃的好方法，因为得到的 <code>T</code> 将遵循常规的丢弃处理。</p>
+<h5 id="safety-1"><a class="doc-anchor" href="#safety-1">§</a>安全性</h5>
+<p>调用者需保证该 <code>MaybeUninit&lt;T&gt;</code> 确实处于已初始化状态，即<a href="../../reference/behavior-considered-undefined.html#r-undefined.validity">对于类型 <code>T</code> 而言“有效”</a>的状态。在内容尚未完全初始化时调用此方法会立即导致未定义行为。<a href="#initialization-invariant">type-level documentation</a> 包含有关此初始化不变量的更多信息。</p>
+<p>一个常见的错误是认为对整数调用此函数是安全的，因为整数可以容纳所有位模式。另一个常见的错误是认为只要有任意字节未初始化，调用此函数就是未定义行为。这两种假设都是错误的。如果这让你感到惊讶，请阅读 <a href="#initialization-invariant">type-level documentation</a>。</p>
+<p>除此之外，请记住大多数类型除了在类型层面被视为已初始化之外，还有额外的不变式。例如，一个由 <code>1</code> 初始化的 <a href="../../std/vec/struct.Vec.html"><code>Vec&lt;T&gt;</code></a> 会被视为已初始化（在当前实现下；这并不构成稳定保证），因为编译器所知道的关于它的唯一要求就是数据指针必须非空。创建这样的 <code>Vec&lt;T&gt;</code> 不会导致<em>立即</em>的未定义行为，但在大多数安全操作（包括销毁它）中都会导致未定义行为。</p>
+<h5 id="examples-6"><a class="doc-anchor" href="#examples-6">§</a>示例</h5>
+<p>此方法的正确用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span><span class="kw-2">mut </span>x = MaybeUninit::&lt;bool&gt;::uninit();
+x.write(<span class="bool-val">true</span>);
+<span class="kw">let </span>x_init = <span class="kw">unsafe </span>{ x.assume_init() };
+<span class="macro">assert_eq!</span>(x_init, <span class="bool-val">true</span>);</code></pre></div>
+<p>此方法的<em>错误</em>用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span>x: i32 = <span class="kw">unsafe </span>{ MaybeUninit::uninit().assume_init() }; <span class="comment">// undefined behavior! ⚠️</span></code></pre></div>
+<p>更多示例请参阅[类型级文档][#examples]。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.assume_init_read" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.60.0, const since 1.75.0">1.60.0 (const: 1.75.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#794">源码</a></span><h4 class="code-header">pub const unsafe fn <a href="#method.assume_init_read" class="fn">assume_init_read</a>(&amp;self) -&gt; T</h4></section></summary><div class="docblock"><p>从 <code>MaybeUninit&lt;T&gt;</code> 容器中读取值。得到的 <code>T</code> 将遵循常规的丢弃处理。</p>
+<p>只要有可能，最好改用 <a href="union.MaybeUninit.html#method.assume_init" title="method wasmtime_environ::__core::mem::MaybeUninit::assume_init"><code>assume_init</code></a>，这样可以避免复制 <code>MaybeUninit&lt;T&gt;</code> 的内容。</p>
+<h5 id="safety-2"><a class="doc-anchor" href="#safety-2">§</a>安全性</h5>
+<p>调用者需保证该 <code>MaybeUninit&lt;T&gt;</code> 确实处于已初始化状态。在内容尚未完全初始化时调用此方法会导致未定义行为。<a href="#initialization-invariant">type-level documentation</a> 包含有关此初始化不变量的更多信息。</p>
+<p>此外，与 <a href="../ptr/fn.read.html" title="fn wasmtime_environ::__core::ptr::read"><code>ptr::read</code></a> 函数类似，无论所包含的类型是否实现了 <a href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy"><code>Copy</code></a> Trait，此函数都会创建内容的按位副本。当使用数据的多个副本时（多次调用 <code>assume_init_read</code>，或先调用 <code>assume_init_read</code> 再调用 <a href="union.MaybeUninit.html#method.assume_init" title="method wasmtime_environ::__core::mem::MaybeUninit::assume_init"><code>assume_init</code></a>），确保数据确实可以被复制是你自己的责任。</p>
+<h5 id="examples-7"><a class="doc-anchor" href="#examples-7">§</a>示例</h5>
+<p>此方法的正确用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span><span class="kw-2">mut </span>x = MaybeUninit::&lt;u32&gt;::uninit();
+x.write(<span class="number">13</span>);
+<span class="kw">let </span>x1 = <span class="kw">unsafe </span>{ x.assume_init_read() };
+<span class="comment">// `u32` is `Copy`, so we may read multiple times.
+</span><span class="kw">let </span>x2 = <span class="kw">unsafe </span>{ x.assume_init_read() };
+<span class="macro">assert_eq!</span>(x1, x2);
+
+<span class="kw">let </span><span class="kw-2">mut </span>x = MaybeUninit::&lt;<span class="prelude-ty">Option</span>&lt;Vec&lt;u32&gt;&gt;&gt;::uninit();
+x.write(<span class="prelude-val">None</span>);
+<span class="kw">let </span>x1 = <span class="kw">unsafe </span>{ x.assume_init_read() };
+<span class="comment">// Duplicating a `None` value is okay, so we may read multiple times.
+</span><span class="kw">let </span>x2 = <span class="kw">unsafe </span>{ x.assume_init_read() };
+<span class="macro">assert_eq!</span>(x1, x2);</code></pre></div>
+<p>此方法的<em>错误</em>用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span><span class="kw-2">mut </span>x = MaybeUninit::&lt;<span class="prelude-ty">Option</span>&lt;Vec&lt;u32&gt;&gt;&gt;::uninit();
+x.write(<span class="prelude-val">Some</span>(<span class="macro">vec!</span>[<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>]));
+<span class="kw">let </span>x1 = <span class="kw">unsafe </span>{ x.assume_init_read() };
+<span class="kw">let </span>x2 = <span class="kw">unsafe </span>{ x.assume_init_read() };
+<span class="comment">// We now created two copies of the same vector, leading to a double-free ⚠️ when
+// they both get dropped!</span></code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.assume_init_drop" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.60.0, const unstable">1.60.0 (const: <a href="https://github.com/rust-lang/rust/issues/109342" title="Tracking issue for const_drop_in_place">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#826-828">源码</a></span><h4 class="code-header">pub unsafe fn <a href="#method.assume_init_drop" class="fn">assume_init_drop</a>(&amp;mut self)</h4></section></summary><div class="docblock"><p>就地丢弃所包含的值。</p>
+<p>如果你拥有该 <code>MaybeUninit</code> 的所有权，也可以改用 <a href="union.MaybeUninit.html#method.assume_init" title="method wasmtime_environ::__core::mem::MaybeUninit::assume_init"><code>assume_init</code></a>。</p>
+<h5 id="safety-3"><a class="doc-anchor" href="#safety-3">§</a>安全性</h5>
+<p>调用者需保证该 <code>MaybeUninit&lt;T&gt;</code> 确实处于已初始化状态。在内容尚未完全初始化时调用此方法会导致未定义行为。</p>
+<p>除此之外，类型 <code>T</code> 的所有附加不变量也必须得到满足，因为 <code>T</code>（或其成员）的 <code>Drop</code> 实现可能依赖于此。例如，将 <code>Vec&lt;T&gt;</code> 设置为无效但非空的地址会使其处于已初始化状态（在当前实现下；这并不构成稳定保证），因为编译器对它唯一知晓的要求是数据指针必须非空。然而，丢弃这样的 <code>Vec&lt;T&gt;</code> 会导致未定义行为。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.assume_init_ref" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.55.0, const since 1.59.0">1.55.0 (const: 1.59.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#894">源码</a></span><h4 class="code-header">pub const unsafe fn <a href="#method.assume_init_ref" class="fn">assume_init_ref</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;T</a></h4></section></summary><div class="docblock"><p>获取指向所包含值的共享引用。</p>
+<p>当我们希望访问一个已初始化的 <code>MaybeUninit</code>，但不拥有该 <code>MaybeUninit</code> 的所有权（从而无法使用 <code>.assume_init()</code>）时，这会很有用。</p>
+<h5 id="safety-4"><a class="doc-anchor" href="#safety-4">§</a>安全性</h5>
+<p>在内容尚未完全初始化时调用此方法会导致未定义行为：调用者需保证该 <code>MaybeUninit&lt;T&gt;</code> 确实处于已初始化状态。</p>
+<h5 id="examples-8"><a class="doc-anchor" href="#examples-8">§</a>示例</h5><h6 id="correct-usage-of-this-method"><a class="doc-anchor" href="#correct-usage-of-this-method">§</a>此方法的正确用法：</h6>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span><span class="kw-2">mut </span>x = MaybeUninit::&lt;Vec&lt;u32&gt;&gt;::uninit();
+<span class="comment">// Initialize `x`:
+</span>x.write(<span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]);
+<span class="comment">// Now that our `MaybeUninit&lt;_&gt;` is known to be initialized, it is okay to
+// create a shared reference to it:
+</span><span class="kw">let </span>x: <span class="kw-2">&amp;</span>Vec&lt;u32&gt; = <span class="kw">unsafe </span>{
+    <span class="comment">// SAFETY: `x` has been initialized.
+    </span>x.assume_init_ref()
+};
+<span class="macro">assert_eq!</span>(x, <span class="kw-2">&amp;</span><span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>]);</code></pre></div><h6 id="incorrect-usages-of-this-method"><a class="doc-anchor" href="#incorrect-usages-of-this-method">§</a>此方法的<em>错误</em>用法：</h6>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span>x = MaybeUninit::&lt;Vec&lt;u32&gt;&gt;::uninit();
+<span class="kw">let </span>x_vec: <span class="kw-2">&amp;</span>Vec&lt;u32&gt; = <span class="kw">unsafe </span>{ x.assume_init_ref() };
+<span class="comment">// We have created a reference to an uninitialized vector! This is undefined behavior. ⚠️</span></code></pre></div>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::{cell::Cell, mem::MaybeUninit};
+
+<span class="kw">let </span>b = MaybeUninit::&lt;Cell&lt;bool&gt;&gt;::uninit();
+<span class="comment">// Initialize the `MaybeUninit` using `Cell::set`:
+</span><span class="kw">unsafe </span>{
+    b.assume_init_ref().set(<span class="bool-val">true</span>);
+    <span class="comment">//^^^^^^^^^^^^^^^ Reference to an uninitialized `Cell&lt;bool&gt;`: UB!
+</span>}</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.assume_init_mut" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.55.0, const since 1.84.0">1.55.0 (const: 1.84.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1011">源码</a></span><h4 class="code-header">pub const unsafe fn <a href="#method.assume_init_mut" class="fn">assume_init_mut</a>(&amp;mut self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut T</a></h4></section></summary><div class="docblock"><p>获取指向所包含值的可变（独占）引用。</p>
+<p>当我们希望访问一个已初始化的 <code>MaybeUninit</code>，但不拥有该 <code>MaybeUninit</code> 的所有权（从而无法使用 <code>.assume_init()</code>）时，这会很有用。</p>
+<h5 id="safety-5"><a class="doc-anchor" href="#safety-5">§</a>安全性</h5>
+<p>在内容尚未完全初始化时调用此方法会导致未定义行为：调用者需保证该 <code>MaybeUninit&lt;T&gt;</code> 确实处于已初始化状态。例如，不能使用<code>.assume_init_mut()</code> 来初始化 <code>MaybeUninit</code>。</p>
+<h5 id="examples-9"><a class="doc-anchor" href="#examples-9">§</a>示例</h5><h6 id="correct-usage-of-this-method-1"><a class="doc-anchor" href="#correct-usage-of-this-method-1">§</a>此方法的正确用法：</h6>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">extern </span><span class="string">"C" </span>{
+    <span class="doccomment">/// Initializes *all* the bytes of the input buffer.
+    </span><span class="kw">fn </span>initialize_buffer(buf: <span class="kw-2">*mut </span>[u8; <span class="number">1024</span>]);
+}
+
+<span class="kw">let </span><span class="kw-2">mut </span>buf = MaybeUninit::&lt;[u8; <span class="number">1024</span>]&gt;::uninit();
+
+<span class="comment">// Initialize `buf`:
+</span><span class="kw">unsafe </span>{ initialize_buffer(buf.as_mut_ptr()); }
+<span class="comment">// Now we know that `buf` has been initialized, so we could `.assume_init()` it.
+// However, using `.assume_init()` may trigger a `memcpy` of the 1024 bytes.
+// To assert our buffer has been initialized without copying it, we upgrade
+// the `&amp;mut MaybeUninit&lt;[u8; 1024]&gt;` to a `&amp;mut [u8; 1024]`:
+</span><span class="kw">let </span>buf: <span class="kw-2">&amp;mut </span>[u8; <span class="number">1024</span>] = <span class="kw">unsafe </span>{
+    <span class="comment">// SAFETY: `buf` has been initialized.
+    </span>buf.assume_init_mut()
+};
+
+<span class="comment">// Now we can use `buf` as a normal slice:
+</span>buf.sort_unstable();
+<span class="macro">assert!</span>(
+    buf.windows(<span class="number">2</span>).all(|pair| pair[<span class="number">0</span>] &lt;= pair[<span class="number">1</span>]),
+    <span class="string">"buffer is sorted"</span>,
+);</code></pre></div><h6 id="incorrect-usages-of-this-method-1"><a class="doc-anchor" href="#incorrect-usages-of-this-method-1">§</a>此方法的<em>错误</em>用法：</h6>
+<p>你不能使用 <code>.assume_init_mut()</code> 来初始化值：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span><span class="kw-2">mut </span>b = MaybeUninit::&lt;bool&gt;::uninit();
+<span class="kw">unsafe </span>{
+    <span class="kw-2">*</span>b.assume_init_mut() = <span class="bool-val">true</span>;
+    <span class="comment">// We have created a (mutable) reference to an uninitialized `bool`!
+    // This is undefined behavior. ⚠️
+</span>}</code></pre></div>
+<p>例如，你不能向未初始化的缓冲区中 <a href="../../std/io/trait.Read.html"><code>Read</code></a>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::{io, mem::MaybeUninit};
+
+<span class="kw">fn </span>read_chunk (reader: <span class="kw-2">&amp;</span><span class="lifetime">'_ </span><span class="kw-2">mut </span><span class="kw">dyn </span>io::Read) -&gt; io::Result&lt;[u8; <span class="number">64</span>]&gt;
+{
+    <span class="kw">let </span><span class="kw-2">mut </span>buffer = MaybeUninit::&lt;[u8; <span class="number">64</span>]&gt;::uninit();
+    reader.read_exact(<span class="kw">unsafe </span>{ buffer.assume_init_mut() })<span class="question-mark">?</span>;
+    <span class="comment">//                         ^^^^^^^^^^^^^^^^^^^^^^^^
+    // (mutable) reference to uninitialized memory!
+    // This is undefined behavior.
+    </span><span class="prelude-val">Ok</span>(<span class="kw">unsafe </span>{ buffer.assume_init() })
+}</code></pre></div>
+<p>你也不能使用直接字段访问来进行逐字段的渐进式初始化：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::{mem::MaybeUninit, ptr};
+
+<span class="kw">struct </span>Foo {
+    a: u32,
+    b: u8,
+}
+
+<span class="kw">let </span>foo: Foo = <span class="kw">unsafe </span>{
+    <span class="kw">let </span><span class="kw-2">mut </span>foo = MaybeUninit::&lt;Foo&gt;::uninit();
+    ptr::write(<span class="kw-2">&amp;mut </span>foo.assume_init_mut().a <span class="kw">as </span><span class="kw-2">*mut </span>u32, <span class="number">1337</span>);
+    <span class="comment">//              ^^^^^^^^^^^^^^^^^^^^^
+    // (mutable) reference to uninitialized memory!
+    // This is undefined behavior.
+    </span>ptr::write(<span class="kw-2">&amp;mut </span>foo.assume_init_mut().b <span class="kw">as </span><span class="kw-2">*mut </span>u8, <span class="number">42</span>);
+    <span class="comment">//              ^^^^^^^^^^^^^^^^^^^^^
+    // (mutable) reference to uninitialized memory!
+    // This is undefined behavior.
+    </span>foo.assume_init()
+};</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.array_assume_init" class="method"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1048">源码</a><h4 class="code-header">pub const unsafe fn <a href="#method.array_assume_init" class="fn">array_assume_init</a>&lt;const N: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a>&gt;(
+    array: [<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">N</a>],
+) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">[T; N]</a></h4></section><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>maybe_uninit_array_assume_init</code>)</span></div></span></summary><div class="docblock"><p>从 <code>MaybeUninit</code> 容器数组中提取值。</p>
+<h5 id="safety-6"><a class="doc-anchor" href="#safety-6">§</a>安全性</h5>
+<p>调用者需保证数组的所有元素都处于已初始化状态。</p>
+<h5 id="examples-10"><a class="doc-anchor" href="#examples-10">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(maybe_uninit_array_assume_init)]
+</span><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span><span class="kw-2">mut </span>array: [MaybeUninit&lt;i32&gt;; <span class="number">3</span>] = [MaybeUninit::uninit(); <span class="number">3</span>];
+array[<span class="number">0</span>].write(<span class="number">0</span>);
+array[<span class="number">1</span>].write(<span class="number">1</span>);
+array[<span class="number">2</span>].write(<span class="number">2</span>);
+
+<span class="comment">// SAFETY: Now safe as we initialised all elements
+</span><span class="kw">let </span>array = <span class="kw">unsafe </span>{
+    MaybeUninit::array_assume_init(array)
+};
+
+<span class="macro">assert_eq!</span>(array, [<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>]);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.as_bytes" class="method"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1081-1083">源码</a><h4 class="code-header">pub const fn <a href="#method.as_bytes" class="fn">as_bytes</a>(&amp;self) -&gt; &amp;[<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>&gt;]<div class="where">where
+    T: <a class="trait" href="../marker/trait.Freeze.html" title="trait wasmtime_environ::__core::marker::Freeze">Freeze</a>,</div></h4></section><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>maybe_uninit_as_bytes</code>)</span></div></span></summary><div class="docblock"><p>以可能未初始化的字节切片形式返回此 <code>MaybeUninit</code> 的内容。</p>
+<p>请注意，即使 <code>MaybeUninit</code> 的内容已初始化，该值仍可能包含保持未初始化状态的填充字节。</p>
+<p>此方法要求 <code>T: Freeze</code>。对于具有内部可变性的类型（如 <code>Cell&lt;T&gt;</code>），此方法不可用。</p>
+<h5 id="examples-11"><a class="doc-anchor" href="#examples-11">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(maybe_uninit_as_bytes)]
+</span><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span>val = <span class="number">0x12345678_i32</span>;
+<span class="kw">let </span>uninit = MaybeUninit::new(val);
+<span class="kw">let </span>uninit_bytes = uninit.as_bytes();
+<span class="kw">let </span>bytes = <span class="kw">unsafe </span>{ uninit_bytes.assume_init_ref() };
+<span class="macro">assert_eq!</span>(bytes, val.to_ne_bytes());</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.as_bytes_mut" class="method"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1115">源码</a><h4 class="code-header">pub const fn <a href="#method.as_bytes_mut" class="fn">as_bytes_mut</a>(&amp;mut self) -&gt; &amp;mut [<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>&gt;]</h4></section><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>maybe_uninit_as_bytes</code>)</span></div></span></summary><div class="docblock"><p>以可能未初始化的字节可变切片形式返回此 <code>MaybeUninit</code> 的内容。</p>
+<p>请注意，即使 <code>MaybeUninit</code> 的内容已初始化，该值仍可能包含保持未初始化状态的填充字节。</p>
+<h5 id="examples-12"><a class="doc-anchor" href="#examples-12">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(maybe_uninit_as_bytes)]
+</span><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span>val = <span class="number">0x12345678_i32</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>uninit = MaybeUninit::new(val);
+<span class="kw">let </span>uninit_bytes = uninit.as_bytes_mut();
+<span class="kw">if </span><span class="macro">cfg!</span>(target_endian = <span class="string">"little"</span>) {
+    uninit_bytes[<span class="number">0</span>].write(<span class="number">0xcd</span>);
+} <span class="kw">else </span>{
+    uninit_bytes[<span class="number">3</span>].write(<span class="number">0xcd</span>);
+}
+<span class="kw">let </span>val2 = <span class="kw">unsafe </span>{ uninit.assume_init() };
+<span class="macro">assert_eq!</span>(val2, <span class="number">0x123456cd</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.from_ref" class="method"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1149">源码</a><h4 class="code-header">pub const fn <a href="#method.from_ref" class="fn">from_ref</a>(r: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;T</a>) -&gt; &amp;<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;</h4></section><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>maybe_uninit_from_ref</code>)</span></div></span></summary><div class="docblock"><p>将 <code>&amp;T</code> 转换为 <code>&amp;MaybeUninit&lt;T&gt;</code>。</p>
+<p>该值保持已初始化状态。此函数仅改变引用的类型。</p>
+<p>不存在对应的 <code>from_mut</code> 方法，因为那样可能允许将未初始化内存写入原始值中。</p>
+<h5 id="examples-13"><a class="doc-anchor" href="#examples-13">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(maybe_uninit_from_ref, maybe_uninit_as_bytes)]
+</span><span class="kw">use </span>std::mem::MaybeUninit;
+
+<span class="kw">let </span>val = <span class="number">0x12345678_u32</span>;
+<span class="kw">let </span>uninit = MaybeUninit::from_ref(<span class="kw-2">&amp;</span>val);
+<span class="kw">let </span>bytes = uninit.as_bytes();
+
+<span class="comment">// All bytes of a u32 are initialized, so assume_init is sound here:
+</span><span class="kw">let </span>byte_val = <span class="kw">unsafe </span>{ bytes[<span class="number">0</span>].assume_init() };
+<span class="macro">assert_eq!</span>(byte_val, val.to_ne_bytes()[<span class="number">0</span>]);</code></pre></div></div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-MaybeUninit%3C%5BT;+N%5D%3E" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1643">源码</a><a href="#impl-MaybeUninit%3C%5BT;+N%5D%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T, const N: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a>&gt; <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">[T; N]</a>&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.transpose" class="method"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1656">源码</a><h4 class="code-header">pub const fn <a href="#method.transpose" class="fn">transpose</a>(self) -&gt; [<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">N</a>]</h4></section><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>maybe_uninit_uninit_array_transpose</code>)</span></div></span></summary><div class="docblock"><p>将 <code>MaybeUninit&lt;[T; N]&gt;</code> 转置为 <code>[MaybeUninit&lt;T&gt;; N]</code>。</p>
+<h5 id="examples-14"><a class="doc-anchor" href="#examples-14">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(maybe_uninit_uninit_array_transpose)]
+
+</span><span class="kw">let </span>data: [MaybeUninit&lt;u8&gt;; <span class="number">1000</span>] = MaybeUninit::uninit().transpose();</code></pre></div></div></details></div></details></div><h2 id="trait-implementations" class="section-header">Trait 实现<a href="#trait-implementations" class="anchor">§</a></h2><div id="trait-implementations-list"><details class="toggle implementors-toggle" open><summary><section id="impl-AsMut%3C%5BMaybeUninit%3CT%3E;+N%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.95.0">1.95.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1688">源码</a></span><a href="#impl-AsMut%3C%5BMaybeUninit%3CT%3E;+N%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T, const N: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a>&gt; <a class="trait" href="../convert/trait.AsMut.html" title="trait wasmtime_environ::__core::convert::AsMut">AsMut</a>&lt;[<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">N</a>]&gt; for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">[T; N]</a>&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.as_mut" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1690">源码</a><a href="#method.as_mut" class="anchor">§</a><h4 class="code-header">fn <a href="../convert/trait.AsMut.html#tymethod.as_mut" class="fn">as_mut</a>(&amp;mut self) -&gt; &amp;mut [<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">N</a>]</h4></section></summary><div class='docblock'>Converts this type into a mutable reference of the (usually inferred) input type.</div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-AsMut%3C%5BMaybeUninit%3CT%3E%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.95.0">1.95.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1697">源码</a></span><a href="#impl-AsMut%3C%5BMaybeUninit%3CT%3E%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T, const N: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a>&gt; <a class="trait" href="../convert/trait.AsMut.html" title="trait wasmtime_environ::__core::convert::AsMut">AsMut</a>&lt;[<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;]&gt; for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">[T; N]</a>&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.as_mut-1" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1699">源码</a><a href="#method.as_mut-1" class="anchor">§</a><h4 class="code-header">fn <a href="../convert/trait.AsMut.html#tymethod.as_mut" class="fn">as_mut</a>(&amp;mut self) -&gt; &amp;mut [<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;]</h4></section></summary><div class='docblock'>Converts this type into a mutable reference of the (usually inferred) input type.</div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-AsRef%3C%5BMaybeUninit%3CT%3E;+N%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.95.0">1.95.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1671">源码</a></span><a href="#impl-AsRef%3C%5BMaybeUninit%3CT%3E;+N%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T, const N: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a>&gt; <a class="trait" href="../convert/trait.AsRef.html" title="trait wasmtime_environ::__core::convert::AsRef">AsRef</a>&lt;[<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">N</a>]&gt; for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">[T; N]</a>&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.as_ref" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1673">源码</a><a href="#method.as_ref" class="anchor">§</a><h4 class="code-header">fn <a href="../convert/trait.AsRef.html#tymethod.as_ref" class="fn">as_ref</a>(&amp;self) -&gt; &amp;[<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">N</a>]</h4></section></summary><div class='docblock'>Converts this type into a shared reference of the (usually inferred) input type.</div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-AsRef%3C%5BMaybeUninit%3CT%3E%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.95.0">1.95.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1680">源码</a></span><a href="#impl-AsRef%3C%5BMaybeUninit%3CT%3E%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T, const N: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a>&gt; <a class="trait" href="../convert/trait.AsRef.html" title="trait wasmtime_environ::__core::convert::AsRef">AsRef</a>&lt;[<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;]&gt; for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">[T; N]</a>&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.as_ref-1" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1682">源码</a><a href="#method.as_ref-1" class="anchor">§</a><h4 class="code-header">fn <a href="../convert/trait.AsRef.html#tymethod.as_ref" class="fn">as_ref</a>(&amp;self) -&gt; &amp;[<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;]</h4></section></summary><div class='docblock'>Converts this type into a shared reference of the (usually inferred) input type.</div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-Clone-for-MaybeUninit%3CT%3E" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.36.0">1.36.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#361">源码</a></span><a href="#impl-Clone-for-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../clone/trait.Clone.html" title="trait wasmtime_environ::__core::clone::Clone">Clone</a> for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;<div class="where">where
+    T: <a class="trait" href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy">Copy</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.clone" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#363">源码</a><a href="#method.clone" class="anchor">§</a><h4 class="code-header">fn <a href="../clone/trait.Clone.html#tymethod.clone" class="fn">clone</a>(&amp;self) -&gt; <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;</h4></section></summary><div class='docblock'>Returns a duplicate of the value. <a href="../clone/trait.Clone.html#tymethod.clone">Read more</a></div></details><details class="toggle method-toggle" open><summary><section id="method.clone_from" class="method trait-impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.0.0, const unstable">1.0.0 (const: <a href="https://github.com/rust-lang/rust/issues/142757" title="Tracking issue for const_clone">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#245-247">源码</a></span><a href="#method.clone_from" class="anchor">§</a><h4 class="code-header">fn <a href="../clone/trait.Clone.html#method.clone_from" class="fn">clone_from</a>(&amp;mut self, source: &amp;Self)</h4></section></summary><div class='docblock'>Performs copy-assignment from <code>source</code>. <a href="../clone/trait.Clone.html#method.clone_from">Read more</a></div></details></div></details><section id="impl-Copy-for-MaybeUninit%3CT%3E" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.36.0">1.36.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#352">源码</a></span><a href="#impl-Copy-for-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy">Copy</a> for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;<div class="where">where
+    T: <a class="trait" href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy">Copy</a>,</div></h3></section><details class="toggle implementors-toggle" open><summary><section id="impl-Debug-for-MaybeUninit%3CT%3E" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.41.0">1.41.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#375">源码</a></span><a href="#impl-Debug-for-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../fmt/trait.Debug.html" title="trait wasmtime_environ::__core::fmt::Debug">Debug</a> for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.fmt" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#376">源码</a><a href="#method.fmt" class="anchor">§</a><h4 class="code-header">fn <a href="../fmt/trait.Debug.html#tymethod.fmt" class="fn">fmt</a>(&amp;self, f: &amp;mut <a class="struct" href="../fmt/struct.Formatter.html" title="struct wasmtime_environ::__core::fmt::Formatter">Formatter</a>&lt;'_&gt;) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../fmt/struct.Error.html" title="struct wasmtime_environ::__core::fmt::Error">Error</a>&gt;</h4></section></summary><div class='docblock'>Formats the value using the given formatter. <a href="../fmt/trait.Debug.html#tymethod.fmt">Read more</a></div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-From%3CMaybeUninit%3C%5BT;+N%5D%3E%3E-for-%5BMaybeUninit%3CT%3E;+N%5D" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.95.0">1.95.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1705">源码</a></span><a href="#impl-From%3CMaybeUninit%3C%5BT;+N%5D%3E%3E-for-%5BMaybeUninit%3CT%3E;+N%5D" class="anchor">§</a><h3 class="code-header">impl&lt;T, const N: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a>&gt; <a class="trait" href="../convert/trait.From.html" title="trait wasmtime_environ::__core::convert::From">From</a>&lt;<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">[T; N]</a>&gt;&gt; for [<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">N</a>]</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1707">源码</a><a href="#method.from" class="anchor">§</a><h4 class="code-header">fn <a href="../convert/trait.From.html#tymethod.from" class="fn">from</a>(arr: <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">[T; N]</a>&gt;) -&gt; [<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">N</a>]</h4></section></summary><div class='docblock'>Converts to this type from the input type.</div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-From%3C%5BMaybeUninit%3CT%3E;+N%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.95.0">1.95.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1663">源码</a></span><a href="#impl-From%3C%5BMaybeUninit%3CT%3E;+N%5D%3E-for-MaybeUninit%3C%5BT;+N%5D%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T, const N: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a>&gt; <a class="trait" href="../convert/trait.From.html" title="trait wasmtime_environ::__core::convert::From">From</a>&lt;[<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">N</a>]&gt; for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">[T; N]</a>&gt;</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from-1" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/mem/maybe_uninit.rs.html#1665">源码</a><a href="#method.from-1" class="anchor">§</a><h4 class="code-header">fn <a href="../convert/trait.From.html#tymethod.from" class="fn">from</a>(arr: [<a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">N</a>]) -&gt; <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.array.html">[T; N]</a>&gt;</h4></section></summary><div class='docblock'>Converts to this type from the input type.</div></details></div></details></div><h2 id="synthetic-implementations" class="section-header">自动 Trait 实现<a href="#synthetic-implementations" class="anchor">§</a></h2><div id="synthetic-implementations-list"><section id="impl-Forget-for-MaybeUninit%3CT%3E" class="impl"><a href="#impl-Forget-for-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../marker/trait.Forget.html" title="trait wasmtime_environ::__core::marker::Forget">Forget</a> for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;</h3></section><section id="impl-Freeze-for-MaybeUninit%3CT%3E" class="impl"><a href="#impl-Freeze-for-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../marker/trait.Freeze.html" title="trait wasmtime_environ::__core::marker::Freeze">Freeze</a> for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;<div class="where">where
+    T: <a class="trait" href="../marker/trait.Freeze.html" title="trait wasmtime_environ::__core::marker::Freeze">Freeze</a>,</div></h3></section><section id="impl-RefUnwindSafe-for-MaybeUninit%3CT%3E" class="impl"><a href="#impl-RefUnwindSafe-for-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../panic/trait.RefUnwindSafe.html" title="trait wasmtime_environ::__core::panic::RefUnwindSafe">RefUnwindSafe</a> for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;<div class="where">where
+    T: <a class="trait" href="../panic/trait.RefUnwindSafe.html" title="trait wasmtime_environ::__core::panic::RefUnwindSafe">RefUnwindSafe</a>,</div></h3></section><section id="impl-Send-for-MaybeUninit%3CT%3E" class="impl"><a href="#impl-Send-for-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../marker/trait.Send.html" title="trait wasmtime_environ::__core::marker::Send">Send</a> for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;<div class="where">where
+    T: <a class="trait" href="../marker/trait.Send.html" title="trait wasmtime_environ::__core::marker::Send">Send</a>,</div></h3></section><section id="impl-Sync-for-MaybeUninit%3CT%3E" class="impl"><a href="#impl-Sync-for-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../marker/trait.Sync.html" title="trait wasmtime_environ::__core::marker::Sync">Sync</a> for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;<div class="where">where
+    T: <a class="trait" href="../marker/trait.Sync.html" title="trait wasmtime_environ::__core::marker::Sync">Sync</a>,</div></h3></section><section id="impl-Unpin-for-MaybeUninit%3CT%3E" class="impl"><a href="#impl-Unpin-for-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin">Unpin</a> for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;<div class="where">where
+    T: <a class="trait" href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin">Unpin</a>,</div></h3></section><section id="impl-UnsafeUnpin-for-MaybeUninit%3CT%3E" class="impl"><a href="#impl-UnsafeUnpin-for-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../marker/trait.UnsafeUnpin.html" title="trait wasmtime_environ::__core::marker::UnsafeUnpin">UnsafeUnpin</a> for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;<div class="where">where
+    T: <a class="trait" href="../marker/trait.UnsafeUnpin.html" title="trait wasmtime_environ::__core::marker::UnsafeUnpin">UnsafeUnpin</a>,</div></h3></section><section id="impl-UnwindSafe-for-MaybeUninit%3CT%3E" class="impl"><a href="#impl-UnwindSafe-for-MaybeUninit%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../panic/trait.UnwindSafe.html" title="trait wasmtime_environ::__core::panic::UnwindSafe">UnwindSafe</a> for <a class="union" href="union.MaybeUninit.html" title="union wasmtime_environ::__core::mem::MaybeUninit">MaybeUninit</a>&lt;T&gt;<div class="where">where
+    T: <a class="trait" href="../panic/trait.UnwindSafe.html" title="trait wasmtime_environ::__core::panic::UnwindSafe">UnwindSafe</a>,</div></h3></section></div><h2 id="blanket-implementations" class="section-header">通用实现<a href="#blanket-implementations" class="anchor">§</a></h2><div id="blanket-implementations-list"><details class="toggle implementors-toggle"><summary><section id="impl-Any-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/any.rs.html#142">源码</a><a href="#impl-Any-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../any/trait.Any.html" title="trait wasmtime_environ::__core::any::Any">Any</a> for T<div class="where">where
+    T: 'static + ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.type_id" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/any.rs.html#143">源码</a><a href="#method.type_id" class="anchor">§</a><h4 class="code-header">fn <a href="../any/trait.Any.html#tymethod.type_id" class="fn">type_id</a>(&amp;self) -&gt; <a class="struct" href="../any/struct.TypeId.html" title="struct wasmtime_environ::__core::any::TypeId">TypeId</a></h4></section></summary><div class='docblock'>Gets the <code>TypeId</code> of <code>self</code>. <a href="../any/trait.Any.html#tymethod.type_id">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-Borrow%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#212">源码</a><a href="#impl-Borrow%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../borrow/trait.Borrow.html" title="trait wasmtime_environ::__core::borrow::Borrow">Borrow</a>&lt;T&gt; for T<div class="where">where
+    T: ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.borrow" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#214">源码</a><a href="#method.borrow" class="anchor">§</a><h4 class="code-header">fn <a href="../borrow/trait.Borrow.html#tymethod.borrow" class="fn">borrow</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;T</a></h4></section></summary><div class='docblock'>Immutably borrows from an owned value. <a href="../borrow/trait.Borrow.html#tymethod.borrow">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-BorrowMut%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#221">源码</a><a href="#impl-BorrowMut%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../borrow/trait.BorrowMut.html" title="trait wasmtime_environ::__core::borrow::BorrowMut">BorrowMut</a>&lt;T&gt; for T<div class="where">where
+    T: ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.borrow_mut" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#222">源码</a><a href="#method.borrow_mut" class="anchor">§</a><h4 class="code-header">fn <a href="../borrow/trait.BorrowMut.html#tymethod.borrow_mut" class="fn">borrow_mut</a>(&amp;mut self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut T</a></h4></section></summary><div class='docblock'>Mutably borrows from an owned value. <a href="../borrow/trait.BorrowMut.html#tymethod.borrow_mut">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-CloneToUninit-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#648">源码</a><a href="#impl-CloneToUninit-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../clone/trait.CloneToUninit.html" title="trait wasmtime_environ::__core::clone::CloneToUninit">CloneToUninit</a> for T<div class="where">where
+    T: <a class="trait" href="../clone/trait.Clone.html" title="trait wasmtime_environ::__core::clone::Clone">Clone</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.clone_to_uninit" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#650">源码</a><a href="#method.clone_to_uninit" class="anchor">§</a><h4 class="code-header">unsafe fn <a href="../clone/trait.CloneToUninit.html#tymethod.clone_to_uninit" class="fn">clone_to_uninit</a>(&amp;self, dest: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>)</h4></section></summary><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>clone_to_uninit</code>)</span></div></span><div class='docblock'>Performs copy-assignment from <code>self</code> to <code>dest</code>. <a href="../clone/trait.CloneToUninit.html#tymethod.clone_to_uninit">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-From%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#787">源码</a><a href="#impl-From%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../convert/trait.From.html" title="trait wasmtime_environ::__core::convert::From">From</a>&lt;T&gt; for T</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from-2" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#790">源码</a><a href="#method.from-2" class="anchor">§</a><h4 class="code-header">fn <a href="../convert/trait.From.html#tymethod.from" class="fn">from</a>(t: T) -&gt; T</h4></section></summary><div class="docblock"><p>返回未修改的参数。</p>
+</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-Into%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#769-771">源码</a><a href="#impl-Into%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="../convert/trait.Into.html" title="trait wasmtime_environ::__core::convert::Into">Into</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="../convert/trait.From.html" title="trait wasmtime_environ::__core::convert::From">From</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#779">源码</a><a href="#method.into" class="anchor">§</a><h4 class="code-header">fn <a href="../convert/trait.Into.html#tymethod.into" class="fn">into</a>(self) -&gt; U</h4></section></summary><div class="docblock"><p>调用 <code>U::from(self)</code>。</p>
+<p>也就是说，此转换的具体行为取决于 <code><a href="../convert/trait.From.html" title="trait wasmtime_environ::__core::convert::From">From</a>&lt;T&gt; for U</code> 的实现。</p>
+</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-ToOwned-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#72-74">源码</a><a href="#impl-ToOwned-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../../prelude/trait.ToOwned.html" title="trait wasmtime_environ::prelude::ToOwned">ToOwned</a> for T<div class="where">where
+    T: <a class="trait" href="../clone/trait.Clone.html" title="trait wasmtime_environ::__core::clone::Clone">Clone</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Owned" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#76">源码</a><a href="#associatedtype.Owned" class="anchor">§</a><h4 class="code-header">type <a href="../../prelude/trait.ToOwned.html#associatedtype.Owned" class="associatedtype">Owned</a> = T</h4></section></summary><div class='docblock'>The resulting type after obtaining ownership.</div></details><details class="toggle method-toggle" open><summary><section id="method.to_owned" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#77">源码</a><a href="#method.to_owned" class="anchor">§</a><h4 class="code-header">fn <a href="../../prelude/trait.ToOwned.html#tymethod.to_owned" class="fn">to_owned</a>(&amp;self) -&gt; T</h4></section></summary><div class='docblock'>Creates owned data from borrowed data, usually by cloning. <a href="../../prelude/trait.ToOwned.html#tymethod.to_owned">Read more</a></div></details><details class="toggle method-toggle" open><summary><section id="method.clone_into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#81">源码</a><a href="#method.clone_into" class="anchor">§</a><h4 class="code-header">fn <a href="../../prelude/trait.ToOwned.html#method.clone_into" class="fn">clone_into</a>(&amp;self, target: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut T</a>)</h4></section></summary><div class='docblock'>Uses borrowed data to replace owned data, usually by cloning. <a href="../../prelude/trait.ToOwned.html#method.clone_into">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-TryFrom%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#814-816">源码</a><a href="#impl-TryFrom%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="../convert/trait.TryFrom.html" title="trait wasmtime_environ::__core::convert::TryFrom">TryFrom</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="../convert/trait.Into.html" title="trait wasmtime_environ::__core::convert::Into">Into</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Error" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#818">源码</a><a href="#associatedtype.Error" class="anchor">§</a><h4 class="code-header">type <a href="../convert/trait.TryFrom.html#associatedtype.Error" class="associatedtype">Error</a> = <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a></h4></section></summary><div class='docblock'>The type returned in the event of a conversion error.</div></details><details class="toggle method-toggle" open><summary><section id="method.try_from" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#821">源码</a><a href="#method.try_from" class="anchor">§</a><h4 class="code-header">fn <a href="../convert/trait.TryFrom.html#tymethod.try_from" class="fn">try_from</a>(value: U) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;T, <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a>&gt;</h4></section></summary><div class='docblock'>Performs the conversion.</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-TryInto%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#798-800">源码</a><a href="#impl-TryInto%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="../convert/trait.TryInto.html" title="trait wasmtime_environ::__core::convert::TryInto">TryInto</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="../convert/trait.TryFrom.html" title="trait wasmtime_environ::__core::convert::TryFrom">TryFrom</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Error-1" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#802">源码</a><a href="#associatedtype.Error-1" class="anchor">§</a><h4 class="code-header">type <a href="../convert/trait.TryInto.html#associatedtype.Error" class="associatedtype">Error</a> = &lt;U as <a class="trait" href="../convert/trait.TryFrom.html" title="trait wasmtime_environ::__core::convert::TryFrom">TryFrom</a>&lt;T&gt;&gt;::<a class="associatedtype" href="../convert/trait.TryFrom.html#associatedtype.Error" title="type wasmtime_environ::__core::convert::TryFrom::Error">Error</a></h4></section></summary><div class='docblock'>The type returned in the event of a conversion error.</div></details><details class="toggle method-toggle" open><summary><section id="method.try_into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#805">源码</a><a href="#method.try_into" class="anchor">§</a><h4 class="code-header">fn <a href="../convert/trait.TryInto.html#tymethod.try_into" class="fn">try_into</a>(self) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;U, &lt;U as <a class="trait" href="../convert/trait.TryFrom.html" title="trait wasmtime_environ::__core::convert::TryFrom">TryFrom</a>&lt;T&gt;&gt;::<a class="associatedtype" href="../convert/trait.TryFrom.html#associatedtype.Error" title="type wasmtime_environ::__core::convert::TryFrom::Error">Error</a>&gt;</h4></section></summary><div class='docblock'>Performs the conversion.</div></details></div></details></div></section></div></main></body></html>

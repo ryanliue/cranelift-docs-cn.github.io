@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="调用给定的宏 `$mac` 一次，并将各个 `VM*` 类型的定义作为参数传入，这些类型的布局在运行时、编译偏移量以及 Cranelift 别名区域之间共享。"><title>for_each_vm_type 位于 wasmtime_environ - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">for_each_vm_type</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">for_<wbr>each_<wbr>vm_<wbr>type</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#grammar" title="Grammar">Grammar</a><ul><li><a href="#enums" title="Enums">Enums</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate wasmtime_<wbr>environ</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">wasmtime_environ</a></div><h1>宏 <span class="macro">for_<wbr>each_<wbr>vm_<wbr>type</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/wasmtime_environ/vmtypes.rs.html#94-1166">源码</a> </span></div><pre class="rust item-decl"><code>macro_rules! for_each_vm_type {
+    ($mac:ident) =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>调用给定的宏 <code>$mac</code> 一次，并将各个 <code>VM*</code> 类型的定义作为参数传入，这些类型的布局在运行时、编译偏移量以及 Cranelift 别名区域之间共享。</p>
+<p>这是一个高阶宏：调用方定义一个匹配下文所定义语法的 <code>macro_rules!</code> 宏，并将其名称作为参数传入本宏的调用中，例如 <code>for_each_vm_type!(define_vm_types)</code>。</p>
+<h2 id="grammar"><a class="doc-anchor" href="#grammar">§</a>语法</h2>
+<p>每个类型要么是 <code>struct</code>，要么是 <code>#[repr(C, _)]</code> <code>enum</code>，其前面带有：</p>
+<ul>
+<li>
+<p>文档注释属性（<code>#[doc = "..."]</code>）。</p>
+</li>
+<li>
+<p>可选的 <code>#[cfg(...)]</code> 属性，用于通过实际使用该类型代码的 Cargo 特性对其进行门控。</p>
+<p>只有运行时的 <code>struct</code> 定义（及其布局测试）受其门控。类型的偏移量和别名区域始终都会生成，因为 <code>wasmtime-environ</code> 和 <code>wasmtime-internal-cranelift</code> crate 并未为各种 Wasm 特性设置对应的 Cargo 特性。</p>
+</li>
+<li>
+<p>可选的 <code>#[derive(...)]</code> 属性。</p>
+</li>
+<li>
+<p>一个 <code>#[repr(...)]</code> 属性。</p>
+</li>
+<li>
+<p>一个 <code>#[snake_name = &lt;ident&gt;]</code> 属性，给出该类型在 <code>snake_case</code> 中的名称，用于生成访问器方法名。</p>
+</li>
+</ul>
+<p>每个字段的前面可以带有文档注释属性，以及可选的以下标记属性（按此顺序排列）：</p>
+<ul>
+<li>
+<p><code>#[aggregate]</code>：此字段是复合结构（嵌套结构体或数组），而非单个标量。已编译的 Wasm 代码会分块访问此类字段的内部，因此整个字段没有单一的 Cranelift 类型，也不会为其生成别名区域访问器。该字段的偏移量仍会生成，因为内部访问正是相对于该偏移量计算的。</p>
+</li>
+<li>
+<p><code>#[indexed]</code>：此字段是标量类型的定长数组，已编译的 Wasm 代码通过编译期常量索引逐个访问其元素。与 <code>#[aggregate]</code> 类似，该字段没有单一的 Cranelift 类型；但与 <code>#[aggregate]</code> 不同的是，它的每个元素都有各自的 Cranelift 类型，因此会为其生成一个接收该索引的别名区域访问器，并且每个元素都拥有自己的别名区域。</p>
+</li>
+<li>
+<p><code>#[readonly]</code> 和/或 <code>#[can_move]</code>：描述 Cranelift 可以如何处理对该字段的加载和存储操作。</p>
+</li>
+</ul>
+<h3 id="enums"><a class="doc-anchor" href="#enums">§</a>枚举</h3>
+<p>类型也可以是 <code>enum</code>，必须采用针对整数 <code>$tag</code> 的 <code>#[repr(C, $tag)]</code>：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Debug)]
+#[repr(C, u32)]
+#[snake_name = vm_example]
+</span><span class="kw">pub enum </span>VMExample {
+    <span class="attr">#[snake_name = variant_a]
+    </span>VariantA {
+        field: u32,
+    } = <span class="number">0</span>,
+
+    <span class="attr">#[snake_name = variant_b]
+    </span>VariantB {
+        other: u64,
+    } = <span class="number">1</span>,
+}</code></pre></div>
+<p>Rust 会将此类枚举布局为一个 <code>#[repr(C)]</code> 结构体，由 <code>$tag</code> 类型的判别值（tag）以及紧随其后的各变体联合体组成，正是这一点使得同一套偏移量机制能够描述它。<code>C</code> 保证了这种布局，因此是必需的。</p>
+<p>除了结构体的规则之外，每个变体还需要显式判别值（已编译代码用于比较的 tag 值）、即使为空也必须带有花括号，以及用于其生成访问器的专属 <code>#[snake_name]</code>。后续属性仅作用于运行时定义；<code>#[cfg]</code> 不在其列，因为类型的布局绝不能随 Cargo 特性而变化。变体字段接受结构体字段的标记属性，但不带可见性修饰符。</p>
+<p>枚举会获得两个别名区域，而不像结构体那样每个字段一个：一个用于判别值（tag），另一个由所有变体的字段共享，因为它们在内存中是重叠的。</p>
+</div></details></section></div></main></body></html>

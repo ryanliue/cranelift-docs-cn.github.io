@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="获取所有权并“忘记”该值，而不运行其析构函数。"><title>forget 位于 wasmtime_environ::__core::mem - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">forget</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">forget</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#safety" title="Safety">Safety</a></li><li><a href="#examples" title="Examples">Examples</a></li><li><a href="#relationship-with-manuallydrop" title="Relationship with `ManuallyDrop`">Relationship with <code>ManuallyDrop</code></a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>mem</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">mem</a></div><h1>函数 <span class="fn">forget</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0, const since 1.46.0">1.6.0 (const: 1.46.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/mod.rs.html#191">源码</a> </span></div><pre class="rust item-decl"><code>pub const fn forget&lt;T&gt;(t: T)</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>获取所有权并“忘记”该值，<strong>且不运行其析构函数</strong>。</p>
+<p>该值所管理的任何资源（例如堆内存或文件句柄）都将永远滞留在不可访问的状态中。然而，这并不保证指向该内存的指针仍然有效。</p>
+<ul>
+<li>如果你想泄漏内存，请参阅 <a href="../../std/boxed/struct.Box.html#method.leak"><code>Box::leak</code></a>。</li>
+<li>如果你想获取指向该内存的裸指针，请参阅 <a href="../../std/boxed/struct.Box.html#method.into_raw"><code>Box::into_raw</code></a>。</li>
+<li>如果你想妥善销毁一个值并运行其析构函数，请参阅 <a href="fn.drop.html" title="fn wasmtime_environ::__core::mem::drop"><code>mem::drop</code></a>。</li>
+</ul>
+<h2 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h2>
+<p><code>forget</code> 未被标记为 <code>unsafe</code>，因为 Rust 的安全性保证并不包含析构函数总是会运行的保证。例如，程序可以使用 <a href="../../std/rc/struct.Rc.html"><code>Rc</code></a> 创建引用循环，或者调用 <a href="../../std/process/fn.exit.html"><code>process::exit</code></a> 在不运行析构函数的情况下退出。因此，允许从安全代码调用 <code>mem::forget</code> 并不会从根本上改变 Rust 的安全性保证。</p>
+<p>话虽如此，泄漏内存或 I/O 对象等资源通常是不可取的。在某些针对 FFI 或不安全代码的特殊用例中可能会有此需求，但即便如此，通常也更推荐使用 <a href="struct.ManuallyDrop.html" title="struct wasmtime_environ::__core::mem::ManuallyDrop"><code>ManuallyDrop</code></a>。</p>
+<p>由于允许忘记一个值，你编写的任何 <code>unsafe</code> 代码都必须考虑到这种可能性。你不能返回一个值并期望调用者必然会运行该值的析构函数。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p><code>mem::forget</code> 的典型安全用法是绕过由 <code>Drop</code> Trait 实现的值析构函数。例如，以下代码将泄漏一个 <code>File</code>，即回收该变量占用的空间，但从不关闭底层系统资源：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem;
+<span class="kw">use </span>std::fs::File;
+
+<span class="kw">let </span>file = File::open(<span class="string">"foo.txt"</span>).unwrap();
+mem::forget(file);</code></pre></div>
+<p>当底层资源的所有权先前已转移给 Rust 外部的代码时（例如将原始文件描述符传递给 C 代码），这非常有用。</p>
+<h2 id="relationship-with-manuallydrop"><a class="doc-anchor" href="#relationship-with-manuallydrop">§</a>与 <code>ManuallyDrop</code> 的关系</h2>
+<p>虽然 <code>mem::forget</code> 也可用于转移<em>内存</em>所有权，但这样做很容易出错。应当改用 <a href="struct.ManuallyDrop.html" title="struct wasmtime_environ::__core::mem::ManuallyDrop"><code>ManuallyDrop</code></a>。例如，考虑以下代码：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem;
+
+<span class="kw">let </span><span class="kw-2">mut </span>v = <span class="macro">vec!</span>[<span class="number">65</span>, <span class="number">122</span>];
+<span class="comment">// Build a `String` using the contents of `v`
+</span><span class="kw">let </span>s = <span class="kw">unsafe </span>{ String::from_raw_parts(v.as_mut_ptr(), v.len(), v.capacity()) };
+<span class="comment">// leak `v` because its memory is now managed by `s`
+</span>mem::forget(v);  <span class="comment">// ERROR - v is invalid and must not be passed to a function
+</span><span class="macro">assert_eq!</span>(s, <span class="string">"Az"</span>);
+<span class="comment">// `s` is implicitly dropped and its memory deallocated.</span></code></pre></div>
+<p>上述示例存在两个问题：</p>
+<ul>
+<li>如果在构造 <code>String</code> 和调用 <code>mem::forget()</code> 之间添加更多代码，其中的 panic 将导致双重释放，因为同一块内存会同时被 <code>v</code> 和 <code>s</code> 处理。</li>
+<li>在调用 <code>v.as_mut_ptr()</code> 并将数据的所有权转移给 <code>s</code> 之后，<code>v</code> 的值是无效的。即使只是将值移动到 <code>mem::forget</code>（它不会检查该值），某些类型对其值也有严格要求，当它们悬垂或不再拥有所有权时就会变为无效。以任何方式使用无效值——包括将它们传递给函数或从函数返回——都构成未定义行为，并可能破坏编译器所做的假设。</li>
+</ul>
+<p>改用 <code>ManuallyDrop</code> 可以避免这两个问题：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem::ManuallyDrop;
+
+<span class="kw">let </span>v = <span class="macro">vec!</span>[<span class="number">65</span>, <span class="number">122</span>];
+<span class="comment">// Before we disassemble `v` into its raw parts, make sure it
+// does not get dropped!
+</span><span class="kw">let </span><span class="kw-2">mut </span>v = ManuallyDrop::new(v);
+<span class="comment">// Now disassemble `v`. These operations cannot panic, so there cannot be a leak.
+</span><span class="kw">let </span>(ptr, len, cap) = (v.as_mut_ptr(), v.len(), v.capacity());
+<span class="comment">// Finally, build a `String`.
+</span><span class="kw">let </span>s = <span class="kw">unsafe </span>{ String::from_raw_parts(ptr, len, cap) };
+<span class="macro">assert_eq!</span>(s, <span class="string">"Az"</span>);
+<span class="comment">// `s` is implicitly dropped and its memory deallocated.</span></code></pre></div>
+<p><code>ManuallyDrop</code> 能可靠地防止双重释放，因为我们在执行任何其他操作之前就禁用了 <code>v</code> 的析构函数。<code>mem::forget()</code> 不允许这样做，因为它会消耗其参数，迫使我们只能在从 <code>v</code> 中提取所需内容之后才能调用它。即使在构造 <code>ManuallyDrop</code> 和构建字符串之间触发了 panic（如所示代码中不会发生这种情况），其结果也只是内存泄漏而非双重释放。换言之，<code>ManuallyDrop</code> 宁可偏向于泄漏，也不会偏向于（双重）销毁。</p>
+<p>此外，<code>ManuallyDrop</code> 使我们在将所有权转移给 <code>s</code> 之后无需再“触碰” <code>v</code>——从而完全避免了与 <code>v</code> 交互以在不运行其析构函数的情况下将其销毁的最后一步。</p>
+</div></details></section></div></main></body></html>

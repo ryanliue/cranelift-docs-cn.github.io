@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="一个恒等函数，用于提示编译器对 `black_box` 可能执行的操作保持最大程度的悲观假设。"><title>black_box 位于 wasmtime_environ::__core::hint - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">black_box</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">black_<wbr>box</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#when-is-this-useful" title="When is this useful?">When is this useful?</a></li><li><a href="#how-to-use-this" title="How to use this">How to use this</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>hint</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">hint</a></div><h1>函数 <span class="fn">black_<wbr>box</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.66.0, const since 1.86.0">1.66.0 (const: 1.86.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/hint.rs.html#490">源码</a> </span></div><pre class="rust item-decl"><code>pub const fn black_box&lt;T&gt;(dummy: T) -&gt; T</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>一个 <em><strong>提示</strong></em>编译器对 <code>black_box</code> 可能执行的操作保持最大程度悲观假设的恒等函数。</p>
+<p>与 <a href="../convert/fn.identity.html" title="fn wasmtime_environ::__core::convert::identity"><code>std::convert::identity</code></a> 不同，鼓励 Rust 编译器假定 <code>black_box</code> 可以按照 Rust 代码所允许的任意可能有效方式使用 <code>dummy</code>，前提是不会在调用方代码中引入未定义行为。这一特性使 <code>black_box</code> 在编写不希望执行某些优化的代码（例如基准测试）时非常有用。</p>
+<div class="warning">
+<p>但请注意，<code>black_box</code> 仅在“尽力而为”的基础上提供（也只能如此）。它能在多大程度上阻止优化，可能因所使用的平台和代码生成后端而异。除了将其作为恒等函数之外，程序不能依赖 <code>black_box</code> 来保证 <em>正确性</em>。因此，<strong>绝不能依赖它来控制关键的程序行为。</strong>这也意味着此函数不提供任何用于密码学或安全目的的保证。</p>
+<p>这一限制并非 <code>black_box</code> 所独有；整个 Rust 语言中都不存在能够提供恒定时间密码学所需保证的机制。（LLVM 中同样不存在此类机制，因此其他所有基于 LLVM 的编译器也都是如此。）</p>
+</div>
+<h2 id="when-is-this-useful"><a class="doc-anchor" href="#when-is-this-useful">§</a>这在什么时候有用？</h2>
+<p>尽管不适用于那些任务关键型场景，但 <code>black_box</code> 的功能通常可以可靠地用于基准测试，并且在此类场景中应当使用它。它会尽力确保编译器不会根据上下文将部分预期的测试代码优化掉。例如：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>contains(haystack: <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>str], needle: <span class="kw-2">&amp;</span>str) -&gt; bool {
+    haystack.iter().any(|x| x == <span class="kw-2">&amp;</span>needle)
+}
+
+<span class="kw">pub fn </span>benchmark() {
+    <span class="kw">let </span>haystack = <span class="macro">vec!</span>[<span class="string">"abc"</span>, <span class="string">"def"</span>, <span class="string">"ghi"</span>, <span class="string">"jkl"</span>, <span class="string">"mno"</span>];
+    <span class="kw">let </span>needle = <span class="string">"ghi"</span>;
+    <span class="kw">for _ in </span><span class="number">0</span>..<span class="number">10 </span>{
+        contains(<span class="kw-2">&amp;</span>haystack, needle);
+    }
+}</code></pre></div>
+<p>从理论上讲，编译器可能会做出如下优化：</p>
+<ul>
+<li><code>needle</code> 和 <code>haystack</code> 未发生变化，将调用 <code>contains</code> 移到循环外并删除该循环</li>
+<li>内联 <code>contains</code></li>
+<li><code>needle</code> 和 <code>haystack</code> 的值在编译期已知，<code>contains</code> 恒为真。移除该调用并替换为 <code>true</code></li>
+<li><code>contains</code> 的结果未被使用：完全删除此函数调用</li>
+<li><code>benchmark</code> 现在已无用途：删除此函数</li>
+</ul>
+<p>上述情况不太可能全部发生，但编译器确实能够进行某些导致基准测试极不准确的优化。这正是 <code>black_box</code> 发挥作用的地方：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::hint::black_box;
+
+<span class="comment">// Same `contains` function.
+</span><span class="kw">fn </span>contains(haystack: <span class="kw-2">&amp;</span>[<span class="kw-2">&amp;</span>str], needle: <span class="kw-2">&amp;</span>str) -&gt; bool {
+    haystack.iter().any(|x| x == <span class="kw-2">&amp;</span>needle)
+}
+
+<span class="kw">pub fn </span>benchmark() {
+    <span class="kw">let </span>haystack = <span class="macro">vec!</span>[<span class="string">"abc"</span>, <span class="string">"def"</span>, <span class="string">"ghi"</span>, <span class="string">"jkl"</span>, <span class="string">"mno"</span>];
+    <span class="kw">let </span>needle = <span class="string">"ghi"</span>;
+    <span class="kw">for _ in </span><span class="number">0</span>..<span class="number">10 </span>{
+        <span class="comment">// Force the compiler to run `contains`, even though it is a pure function whose
+        // results are unused.
+        </span>black_box(contains(
+            <span class="comment">// Prevent the compiler from making assumptions about the input.
+            </span>black_box(<span class="kw-2">&amp;</span>haystack),
+            black_box(needle),
+        ));
+    }
+}</code></pre></div>
+<p>这实质上是在告诉编译器阻止跨越任何 <code>black_box</code> 调用的优化。因此，现在它将：</p>
+<ul>
+<li>将传给 <code>contains</code> 的两个参数都视为不可预测的：<code>contains</code> 的函数体不能再基于参数值进行优化</li>
+<li>将对 <code>contains</code> 的调用及其结果视为易变的（volatile）：<code>benchmark</code> 的函数体无法将其优化掉</li>
+</ul>
+<p>这使得我们的基准测试更贴近该函数的实际使用方式——在实际使用中，参数通常在编译期未知，且结果会以某种方式被使用。</p>
+<h2 id="how-to-use-this"><a class="doc-anchor" href="#how-to-use-this">§</a>如何使用</h2>
+<p>在实践中，<code>black_box</code> 有两个用途：</p>
+<ol>
+<li>阻止编译器对 <code>black_box</code> 返回的值进行相关优化</li>
+<li>强制计算传给 <code>black_box</code> 的值，即使 <code>black_box</code> 的返回值未被使用</li>
+</ol>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::hint::black_box;
+
+<span class="kw">let </span>zero = <span class="number">0</span>;
+<span class="kw">let </span>five = <span class="number">5</span>;
+
+<span class="comment">// The compiler will see this and remove the `* five` call, because it knows that multiplying
+// any integer by 0 will result in 0.
+</span><span class="kw">let </span>c = zero * five;
+
+<span class="comment">// Adding `black_box` here disables the compiler's ability to reason about the first operand in the multiplication.
+// It is forced to assume that it can be any possible number, so it cannot remove the `* five`
+// operation.
+</span><span class="kw">let </span>c = black_box(zero) * five;</code></pre></div>
+<p>尽管大多数情况不会像上面的示例那样一目了然，但它仍然说明了如何使用 <code>black_box</code>。在对函数进行基准测试时，通常应将输入包裹在 <code>black_box</code> 中，以防止编译器做出在实际应用中不切实际的优化。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::hint::black_box;
+
+<span class="comment">// This is a simple function that increments its input by 1. Note that it is pure, meaning it
+// has no side-effects. This function has no effect if its result is unused. (An example of a
+// function *with* side-effects is `println!()`.)
+</span><span class="kw">fn </span>increment(x: u8) -&gt; u8 {
+    x + <span class="number">1
+</span>}
+
+<span class="comment">// Here, we call `increment` but discard its result. The compiler, seeing this and knowing that
+// `increment` is pure, will eliminate this function call entirely. This may not be desired,
+// though, especially if we're trying to track how much time `increment` takes to execute.
+</span><span class="kw">let _ </span>= increment(black_box(<span class="number">5</span>));
+
+<span class="comment">// Here, we force `increment` to be executed. This is because the compiler treats `black_box`
+// as if it has side-effects, and thus must compute its input.
+</span><span class="kw">let _ </span>= black_box(increment(black_box(<span class="number">5</span>)));</code></pre></div>
+<p>在某些额外场景中，你可能希望将函数的结果包裹在 <code>black_box</code> 中以强制执行该函数。不过这要视具体情况而定，并且可能不会产生任何效果（例如当函数返回像 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html" title="primitive unit"><code>()</code> 单元类型</a>这样的零大小类型时）。</p>
+<p>请注意，<code>black_box</code> 不会影响对其输入的处理方式，只会影响其输出。因此，传给 <code>black_box</code> 的表达式仍可能被优化：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::hint::black_box;
+
+<span class="comment">// The compiler sees this...
+</span><span class="kw">let </span>y = black_box(<span class="number">5 </span>* <span class="number">10</span>);
+
+<span class="comment">// ...as this. As such, it will likely simplify `5 * 10` to just `50`.
+</span><span class="kw">let </span>_0 = <span class="number">5 </span>* <span class="number">10</span>;
+<span class="kw">let </span>y = black_box(_0);</code></pre></div>
+<p>在上面的示例中，<code>5 * 10</code> 表达式被视为与 <code>black_box</code> 调用相互独立，因此仍会被编译器优化。你可以通过将乘法运算移到 <code>black_box</code> 之外来避免这种情况：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::hint::black_box;
+
+<span class="comment">// No assumptions can be made about either operand, so the multiplication is not optimized out.
+</span><span class="kw">let </span>y = black_box(<span class="number">5</span>) * black_box(<span class="number">10</span>);</code></pre></div>
+<p>在常量求值期间，<code>black_box</code> 会被视为无操作。</p>
+</div></details></section></div></main></body></html>

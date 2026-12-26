@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="capstone-rs"><title>capstone - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="capstone" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate capstone</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../capstone/index.html">capstone</a><span class="version">0.14.0</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#capstone-rs" title="capstone-rs">capstone-rs</a></li><li><a href="#requirements" title="Requirements">Requirements</a></li><li><a href="#example" title="Example">Example</a></li><li><a href="#features" title="Features">Features</a></li><li><a href="#reporting-issues" title="Reporting Issues">Reporting Issues</a></li><li><a href="#author" title="Author">Author</a></li><li><a href="#license" title="License">License</a></li></ul><h3><a href="#modules">Crate 条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#macros" title="Macros">Macros</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li><li><a href="#statics" title="Statics">Statics</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#types" title="Type Aliases">Type Aliases</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>capstone</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/capstone/lib.rs.html#1-53">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><h2 id="capstone-rs"><a class="doc-anchor" href="#capstone-rs">§</a>capstone-rs</h2>
+<p><a href="https://crates.io/crates/capstone"><img src="https://img.shields.io/crates/v/capstone.svg" alt="Crates.io Badge" /></a></p>
+<p>Linux/macOS/Windows <a href="https://github.com/capstone-rust/capstone-rs/actions"><img src="https://github.com/capstone-rust/capstone-rs/actions/workflows/main.yml/badge.svg" alt="Github Workflow CI Badge" /></a> | FreeBSD <a href="https://cirrus-ci.com/github/capstone-rust/capstone-rs"><img src="https://api.cirrus-ci.com/github/capstone-rust/capstone-rs.svg" alt="Cirrus CI Badge" /></a></p>
+<p><a href="https://codecov.io/gh/capstone-rust/capstone-rs"><img src="https://codecov.io/gh/capstone-rust/capstone-rs/branch/master/graph/badge.svg" alt="codecov" /></a></p>
+<p><strong><a href="https://docs.rs/capstone/">API 文档</a></strong></p>
+<p><a href="https://www.capstone-engine.org/">capstone library</a> 反汇编框架的绑定。</p>
+<p><code>Capstone</code> 结构体是此库的主要接口。</p>
+<h2 id="requirements"><a class="doc-anchor" href="#requirements">§</a>要求</h2>
+<p><code>capstone-rs</code> 使用 <a href="capstone-sys"><code>capstone-sys</code></a> crate 提供对 Capstone C 库的底层绑定。</p>
+<p>有关要求和支持的平台，请参阅 <a href="capstone-sys"><code>capstone-sys</code></a> 页面。</p>
+<ul>
+<li>最低 Rust 版本：<code>1.81.0</code></li>
+</ul>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">extern crate </span>capstone;
+
+<span class="kw">use </span>capstone::prelude::<span class="kw-2">*</span>;
+
+<span class="kw">const </span>X86_CODE: <span class="kw-2">&amp;</span><span class="lifetime">'static </span>[u8] = <span class="string">b"\x55\x48\x8b\x05\xb8\x13\x00\x00\xe9\x14\x9e\x08\x00\x45\x31\xe4"</span>;
+
+<span class="doccomment">/// Print register names
+</span><span class="kw">fn </span>reg_names(cs: <span class="kw-2">&amp;</span>Capstone, regs: <span class="kw-2">&amp;</span>[RegId]) -&gt; String {
+    <span class="kw">let </span>names: Vec&lt;String&gt; = regs.iter().map(|<span class="kw-2">&amp;</span>x| cs.reg_name(x).unwrap()).collect();
+    names.join(<span class="string">", "</span>)
+}
+
+<span class="doccomment">/// Print instruction group names
+</span><span class="kw">fn </span>group_names(cs: <span class="kw-2">&amp;</span>Capstone, regs: <span class="kw-2">&amp;</span>[InsnGroupId]) -&gt; String {
+    <span class="kw">let </span>names: Vec&lt;String&gt; = regs.iter().map(|<span class="kw-2">&amp;</span>x| cs.group_name(x).unwrap()).collect();
+    names.join(<span class="string">", "</span>)
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>cs = Capstone::new()
+        .x86()
+        .mode(arch::x86::ArchMode::Mode64)
+        .syntax(arch::x86::ArchSyntax::Att)
+        .detail(<span class="bool-val">true</span>)
+        .build()
+        .expect(<span class="string">"Failed to create Capstone object"</span>);
+
+    <span class="kw">let </span>insns = cs.disasm_all(X86_CODE, <span class="number">0x1000</span>)
+        .expect(<span class="string">"Failed to disassemble"</span>);
+    <span class="macro">println!</span>(<span class="string">"Found {} instructions"</span>, insns.len());
+    <span class="kw">for </span>i <span class="kw">in </span>insns.as_ref() {
+        <span class="macro">println!</span>();
+        <span class="macro">println!</span>(<span class="string">"{}"</span>, i);
+
+        <span class="kw">let </span>detail: InsnDetail = cs.insn_detail(<span class="kw-2">&amp;</span>i).expect(<span class="string">"Failed to get insn detail"</span>);
+        <span class="kw">let </span>arch_detail: ArchDetail = detail.arch_detail();
+        <span class="kw">let </span>ops = arch_detail.operands();
+
+        <span class="kw">let </span>output: <span class="kw-2">&amp;</span>[(<span class="kw-2">&amp;</span>str, String)] = <span class="kw-2">&amp;</span>[
+            (<span class="string">"insn id:"</span>, <span class="macro">format!</span>(<span class="string">"{:?}"</span>, i.id().<span class="number">0</span>)),
+            (<span class="string">"bytes:"</span>, <span class="macro">format!</span>(<span class="string">"{:?}"</span>, i.bytes())),
+            (<span class="string">"read regs:"</span>, reg_names(<span class="kw-2">&amp;</span>cs, detail.regs_read())),
+            (<span class="string">"write regs:"</span>, reg_names(<span class="kw-2">&amp;</span>cs, detail.regs_write())),
+            (<span class="string">"insn groups:"</span>, group_names(<span class="kw-2">&amp;</span>cs, detail.groups())),
+        ];
+
+        <span class="kw">for </span><span class="kw-2">&amp;</span>(<span class="kw-2">ref </span>name, <span class="kw-2">ref </span>message) <span class="kw">in </span>output.iter() {
+            <span class="macro">println!</span>(<span class="string">"{:4}{:12} {}"</span>, <span class="string">""</span>, name, message);
+        }
+
+        <span class="macro">println!</span>(<span class="string">"{:4}operands: {}"</span>, <span class="string">""</span>, ops.len());
+        <span class="kw">for </span>op <span class="kw">in </span>ops {
+            <span class="macro">println!</span>(<span class="string">"{:8}{:?}"</span>, <span class="string">""</span>, op);
+        }
+    }
+}</code></pre></div>
+<p>运行结果：</p>
+<div class="example-wrap"><pre class="language-plain"><code>Found 4 instructions
+
+0x1000: pushq %rbp
+    read regs:   rsp
+    write regs:  rsp
+    insn groups: mode64
+
+0x1001: movq 0x13b8(%rip), %rax
+    read regs:
+    write regs:
+    insn groups:
+
+0x1008: jmp 0x8ae21
+    read regs:
+    write regs:
+    insn groups: jump
+
+0x100d: xorl %r12d, %r12d
+    read regs:
+    write regs:  rflags
+    insn groups:</code></pre></div>
+<p>若要查看更多演示，请参阅 <a href="capstone-rs/examples"><code>examples/</code></a> 目录。欢迎提交更复杂的演示！</p>
+<h2 id="features"><a class="doc-anchor" href="#features">§</a>功能特性</h2>
+<ul>
+<li><code>full</code><sup>†</sup>：不在 <a href="https://www.capstone-engine.org/diet.html">diet mode</a> 中编译 Capstone C 库</li>
+<li><code>std</code><sup>†</sup>：启用仅限 <code>std</code> 的功能，例如 <a href="https://doc.rust-lang.org/std/error/trait.Error.html"><code>Error</code> Trait</a></li>
+<li><code>use_bindgen</code>：运行 <code>bindgen</code> 来生成针对 Capstone C 库的 Rust 绑定，而非使用预生成的绑定（不推荐）</li>
+<li><code>arch_$ARCH</code><sup>†</sup>：在 capstone 中启用对 <code>$ARCH</code> 架构的支持，例如 <code>arch_arm64</code> 可启用对 arm64 架构的支持</li>
+<li><code>support_all_archs</code><sup>†</sup>：启用 capstone 中所有可用的架构，并隐含启用所有 <code>arch_$ARCH</code> 特性</li>
+<li><code>check_only</code>：不编译和链接 capstone C 库，启用后可使 <code>cargo check</code> 速度提升 5 倍</li>
+</ul>
+<p><sup>†</sup>：默认启用</p>
+<h2 id="reporting-issues"><a class="doc-anchor" href="#reporting-issues">§</a>问题反馈</h2>
+<p>请提交一个 <a href="https://github.com/capstone-rust/capstone-rs/issues">Github issue</a></p>
+<h2 id="author"><a class="doc-anchor" href="#author">§</a>作者</h2>
+<ul>
+<li>库作者：Nguyen Anh Quynh</li>
+<li>Binding Author(s):
+<ul>
+<li>m4b <a href="mailto:m4b.github.io@gmail.com">m4b.github.io@gmail.com</a></li>
+<li>Richo Healey <a href="mailto:richo@psych0tik.net">richo@psych0tik.net</a></li>
+<li>Travis Finkenauer <a href="mailto:tmfinken@gmail.com">tmfinken@gmail.com</a></li>
+</ul>
+</li>
+</ul>
+<p>你可以在 <a href="https://github.com/capstone-rust/capstone-rs/graphs/contributors">Github 上查看完整的贡献者列表</a>。</p>
+<h2 id="license"><a class="doc-anchor" href="#license">§</a>许可证</h2>
+<p><a href="capstone-rs/LICENSE">MIT</a></p>
+</div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="InsnGroupType/index.html" title="mod capstone::InsnGroupType">Insn<wbr>Group<wbr>Type</a></dt><dt><a class="mod" href="arch/index.html" title="mod capstone::arch">arch</a></dt><dd>包含特定于架构的类型和模块</dd><dt><a class="mod" href="prelude/index.html" title="mod capstone::prelude">prelude</a></dt><dd>包含你可能总是需要导入的项</dd></dl><h2 id="macros" class="section-header">宏<a href="#macros" class="anchor">§</a></h2><dl class="item-table"><dt><a class="macro" href="macro.define_cs_enum_wrapper_reverse.html" title="macro capstone::define_cs_enum_wrapper_reverse">define_<wbr>cs_<wbr>enum_<wbr>wrapper_<wbr>reverse</a></dt><dd>定义从 C 枚举生成的 Rust 枚举</dd><dt><a class="macro" href="macro.define_impl_bitmask.html" title="macro capstone::define_impl_bitmask">define_<wbr>impl_<wbr>bitmask</a></dt><dd>为位掩码定义 getter 方法</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Capstone.html" title="struct capstone::Capstone">Capstone</a></dt><dd>capstone 反汇编器的一个实例</dd><dt><a class="struct" href="struct.DisasmIter.html" title="struct capstone::DisasmIter">Disasm<wbr>Iter</a></dt><dd>用于处理迭代反汇编的结构体。</dd><dt><a class="struct" href="struct.EmptyExtraModeIter.html" title="struct capstone::EmptyExtraModeIter">Empty<wbr>Extra<wbr>Mode<wbr>Iter</a></dt><dd>表示空的 <code>ExtraMode</code> 集合。</dd><dt><a class="struct" href="struct.Insn.html" title="struct capstone::Insn">Insn</a></dt><dd>单条已反汇编的 CPU 指令。</dd><dt><a class="struct" href="struct.InsnDetail.html" title="struct capstone::InsnDetail">Insn<wbr>Detail</a></dt><dd>包含关于 <a href="struct.Insn.html" title="struct capstone::Insn"><code>Insn</code></a> 的架构无关详细信息。</dd><dt><a class="struct" href="struct.InsnGroupId.html" title="struct capstone::InsnGroupId">Insn<wbr>Group<wbr>Id</a></dt><dd>表示指令所属的分组，该分组可能特定于具体架构。</dd><dt><a class="struct" href="struct.InsnId.html" title="struct capstone::InsnId">InsnId</a></dt><dd>表示指令 ID，该 ID 可能特定于具体架构。</dd><dt><a class="struct" href="struct.Instructions.html" title="struct capstone::Instructions">Instructions</a></dt><dd>表示由 <a href="struct.Capstone.html" title="struct capstone::Capstone"><code>Capstone</code></a> 的 <code>disasm*()</code> 方法返回的 <a href="struct.Insn.html" title="struct capstone::Insn"><code>Insn</code></a> 切片。</dd><dt><a class="struct" href="struct.OwnedInsn.html" title="struct capstone::OwnedInsn">Owned<wbr>Insn</a></dt><dd>位于 Rust 堆上的单条已反汇编 CPU 指令。</dd><dt><a class="struct" href="struct.RegAccessRef.html" title="struct capstone::RegAccessRef">RegAccess<wbr>Ref</a></dt><dt><a class="struct" href="struct.RegId.html" title="struct capstone::RegId">RegId</a></dt><dd>表示寄存器 ID，该 ID 特定于具体架构。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.AccessType.html" title="enum capstone::AccessType">Access<wbr>Type</a></dt><dd>表示操作数的访问方式。</dd><dt><a class="enum" href="enum.Arch.html" title="enum capstone::Arch">Arch</a></dt><dd>反汇编器支持的架构</dd><dt><a class="enum" href="enum.Endian.html" title="enum capstone::Endian">Endian</a></dt><dd>反汇编器的字节序</dd><dt><a class="enum" href="enum.Error.html" title="enum capstone::Error">Error</a></dt><dd>此库的错误枚举</dd><dt><a class="enum" href="enum.ExtraMode.html" title="enum capstone::ExtraMode">Extra<wbr>Mode</a></dt><dd>可与某些模式一同启用的额外模式或功能</dd><dt><a class="enum" href="enum.Mode.html" title="enum capstone::Mode">Mode</a></dt><dd>反汇编器模式</dd><dt><a class="enum" href="enum.Syntax.html" title="enum capstone::Syntax">Syntax</a></dt><dd>反汇编语法</dd></dl><h2 id="statics" class="section-header">静态变量<a href="#statics" class="anchor">§</a></h2><dl class="item-table"><dt><a class="static" href="static.NO_EXTRA_MODE.html" title="static capstone::NO_EXTRA_MODE">NO_<wbr>EXTRA_<wbr>MODE</a></dt><dd>表示未启用任何额外模式。可作为 <code>extra_mode</code> 参数传递给 <code>Capstone::new_raw()</code>。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.EnumList.html" title="trait capstone::EnumList">Enum<wbr>List</a></dt><dd>类 C 枚举可以列出其变体</dd></dl><h2 id="types" class="section-header">类型别名<a href="#types" class="anchor">§</a></h2><dl class="item-table"><dt><a class="type" href="type.CsResult.html" title="type capstone::CsResult">CsResult</a></dt><dt><a class="type" href="type.InsnGroupIdInt.html" title="type capstone::InsnGroupIdInt">Insn<wbr>Group<wbr>IdInt</a></dt><dd><code>InsnGroupId</code> 中使用的整数类型</dd><dt><a class="type" href="type.InsnIdInt.html" title="type capstone::InsnIdInt">Insn<wbr>IdInt</a></dt><dd><code>InsnId</code> 中使用的整数类型</dd><dt><a class="type" href="type.RegAccessType.html" title="type capstone::RegAccessType">RegAccess<wbr>Type</a></dt><dd>此前该枚举名为 RegAccessType，参见 issue #135 以保持与旧代码的兼容性</dd><dt><a class="type" href="type.RegIdInt.html" title="type capstone::RegIdInt">RegId<wbr>Int</a></dt><dd><code>RegId</code> 中使用的整数类型</dd></dl><script type="text/json" id="notable-traits-data">{"IntoIter<T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IntoIter.html\" title=\"struct core::result::IntoIter\">IntoIter</a>&lt;T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IntoIter.html\" title=\"struct core::result::IntoIter\">IntoIter</a>&lt;T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = T;</div></code></pre>","Iter<'_, T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.Iter.html\" title=\"struct core::result::Iter\">Iter</a>&lt;'a, T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;'a, T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.Iter.html\" title=\"struct core::result::Iter\">Iter</a>&lt;'a, T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = <a class=\"primitive\" href=\"https://doc.rust-lang.org/1.101.0/core/primitive.reference.html\">&amp;'a T</a>;</div></code></pre>","IterMut<'_, T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IterMut.html\" title=\"struct core::result::IterMut\">IterMut</a>&lt;'a, T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;'a, T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IterMut.html\" title=\"struct core::result::IterMut\">IterMut</a>&lt;'a, T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = <a class=\"primitive\" href=\"https://doc.rust-lang.org/1.101.0/core/primitive.reference.html\">&amp;'a mut T</a>;</div></code></pre>"}</script></section></div></main></body></html>

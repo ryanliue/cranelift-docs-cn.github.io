@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="将数据固定（Pin）在内存中某个位置的类型。"><title>wasmtime_environ::__core::pin - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module pin</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module pin</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#what-is-moving" title="What is “moving”?">What is “moving”?</a></li><li><a href="#what-is-pinning" title="What is “pinning”?">What is “pinning”?</a><ul><li><a href="#address-sensitive-values-aka-when-we-need-pinning" title="Address-sensitive values, AKA “when we need pinning”">Address-sensitive values, AKA “when we need pinning”</a></li><li><a href="#using-pinptr-to-pin-values" title="Using `Pin&#60;Ptr&#62;` to pin values">Using <code>Pin&lt;Ptr&gt;</code> to pin values</a></li><li><a href="#interaction-between-deref-and-pinptr" title="Interaction between `Deref` and `Pin&#60;Ptr&#62;`">Interaction between <code>Deref</code> and <code>Pin&lt;Ptr&gt;</code></a></li><li><a href="#fixing-addrtracker" title="Fixing `AddrTracker`">Fixing <code>AddrTracker</code></a></li><li><a href="#unpin" title="`Unpin`"><code>Unpin</code></a></li></ul></li><li><a href="#examples-of-address-sensitive-types" title="Examples of address-sensitive types">Examples of address-sensitive types</a><ul><li><a href="#a-self-referential-struct" title="A self-referential struct">A self-referential struct</a></li><li><a href="#an-intrusive-doubly-linked-list" title="An intrusive, doubly-linked list">An intrusive, doubly-linked list</a></li></ul></li><li><a href="#subtle-details-and-the-drop-guarantee" title="Subtle details and the `Drop` guarantee">Subtle details and the <code>Drop</code> guarantee</a><ul><li><a href="#drop-guarantee" title="`Drop` guarantee"><code>Drop</code> guarantee</a></li></ul></li><li><a href="#implementing-an-address-sensitive-type" title="Implementing an address-sensitive type.">Implementing an address-sensitive type.</a><ul><li><a href="#implementing-drop-for-types-with-address-sensitive-states" title="Implementing `Drop` for types with address-sensitive states">Implementing <code>Drop</code> for types with address-sensitive states</a></li><li><a href="#assigning-pinned-data" title="“Assigning” pinned data">“Assigning” pinned data</a></li><li><a href="#projections-and-structural-pinning" title="Projections and Structural Pinning">Projections and Structural Pinning</a></li></ul></li></ul><h3><a href="#macros">模块条目</a></h3><ul class="block"><li><a href="#macros" title="Macros">Macros</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a></div><h1>模块 <span>pin</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.33.0">1.33.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/lib.rs.html#318">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>将数据固定（Pin）在内存中某个位置的类型。</p>
+<p>有时能够依赖某个特定值无法<em>移动</em>（即它在内存中的地址无法改变）会很有用。当存在一个或多个指向该值的 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html" title="primitive pointer"><em>pointers</em></a> 时，这一点尤为有用。能够依赖这样一种保证，即 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html" title="primitive pointer">pointer</a> 所指向的值（其<strong>被指向对象</strong>）将会</p>
+<ol>
+<li>不会被<em>移动</em>出其内存位置</li>
+<li>更一般地，在同一内存位置保持<em>有效</em></li>
+</ol>
+<p>这被称为“固定”（pinning）。我们会说满足这些保证的值已经“被固定”（pinned）了，也就是说它被永久地（直至其生命周期结束）固定在了其内存位置上，如同被钉在告示板上一样。固定一个值是 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 代码能够推理出指向被固定值的裸指针是否仍然有效的一个极其有用的构建块。<a href="index.html#subtle-details-and-the-drop-guarantee" title="mod wasmtime_environ::__core::pin">正如我们稍后将看到的</a>，一旦一个值被固定，它在其内存位置上必然始终有效，直至其生命周期结束。要在自引用类型和侵入式数据结构等事物之上实现安全接口，这种“固定”概念是必不可少的，因为目前仅使用受借用检查的 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference">references</a> 无法在完全安全的 Rust 中对它们进行建模。</p>
+<p>“固定”使我们能够将存在于某个内存位置的<em>值</em>置于这样一种状态：安全代码无法将该值<em>移动</em>到其他内存位置，或以其他方式使其在当前位置失效（除非它实现了 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>，我们稍后将 <a href="index.html#unpin" title="mod wasmtime_environ::__core::pin">talk about below</a>）。任何希望以可能违反这些保证的方式与被固定值进行交互的代码，都必须承诺不会实际违反这些保证，并使用 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 关键字标明这一保证由用户而非编译器来维护。通过这种方式，我们可以允许其他 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 代码信赖指向被固定值的任意指针，在其被固定期间都是有效且可解引用的。</p>
+<p>请注意，只要你不使用 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a>，就不可能以破坏健全性的方式创建或误用被固定的值。有关如何固定一个值以及如何从用户视角在不使用 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 的情况下使用该被固定值的实践细节，请参阅 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 的文档。</p>
+<p>本文档的其余部分旨在作为 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 用户在实现依赖固定来保证有效性的接口中 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 部分时的权威参考；在安全代码中使用 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 的用户无需详细阅读。</p>
+<p>本文档分为以下几个部分：</p>
+<ul>
+<li><a href="index.html#what-is-moving" title="mod wasmtime_environ::__core::pin">什么是“<em>移动</em>”？</a></li>
+<li><a href="index.html#what-is-pinning" title="mod wasmtime_environ::__core::pin">什么是“固定”？</a></li>
+<li><a href="index.html#address-sensitive-values-aka-when-we-need-pinning" title="mod wasmtime_environ::__core::pin">地址敏感性，又名“我们何时需要固定？”</a></li>
+<li><a href="#examples-of-address-sensitive-types">具有地址敏感状态的类型示例</a>
+<ul>
+<li><a href="#a-self-referential-struct">自引用结构体</a></li>
+<li><a href="#an-intrusive-doubly-linked-list">侵入式双向链表</a></li>
+</ul>
+</li>
+<li><a href="index.html#subtle-details-and-the-drop-guarantee" title="mod wasmtime_environ::__core::pin">细节与 <code>Drop</code> 保证</a></li>
+</ul>
+<h2 id="what-is-moving"><a class="doc-anchor" href="#what-is-moving">§</a>什么是“<em>移动</em>”？</h2>
+<p>当我们说一个值被<em>移动</em>时，我们的意思是编译器将该值逐字节地从一个位置复制到另一个位置。从纯粹的机械意义上讲，这与将一个值从内存中的一处 <a href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy"><code>Copy</code></a>（复制）到另一处完全相同。在 Rust 中，“移动”蕴含着所有权从一个变量转移到另一个变量的语义，这正是 <a href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy"><code>Copy</code></a> 与移动之间的关键区别。不过，在本模块的文档中，当我们以斜体书写<em>移动</em>时，我们<em>特指</em>该值在机械意义上已被<em>移动</em>到内存中的一个新位置。</p>
+<p>Rust 中的所有值都是平凡可<em>移动</em>的。这意味着一个值所在的地址在两次借用之间不一定保持稳定。编译器有权将一个值<em>移动</em>到新地址，而无需运行任何代码来通知该值其地址已发生变更。尽管在语义上并未发生移动的地方，编译器不会插入内存<em>移动</em>，但在许多地方一个值都<em>可能</em>被移动。例如，在进行赋值或将值传递给函数时。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Default)]
+</span><span class="kw">struct </span>AddrTracker(<span class="prelude-ty">Option</span>&lt;usize&gt;);
+
+<span class="kw">impl </span>AddrTracker {
+    <span class="comment">// If we haven't checked the addr of self yet, store the current
+    // address. If we have, confirm that the current address is the same
+    // as it was last time, or else panic.
+    </span><span class="kw">fn </span>check_for_move(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
+        <span class="kw">let </span>current_addr = <span class="self">self </span><span class="kw">as </span><span class="kw-2">*mut </span><span class="self">Self </span><span class="kw">as </span>usize;
+        <span class="kw">match </span><span class="self">self</span>.<span class="number">0 </span>{
+            <span class="prelude-val">None </span>=&gt; <span class="self">self</span>.<span class="number">0 </span>= <span class="prelude-val">Some</span>(current_addr),
+            <span class="prelude-val">Some</span>(prev_addr) =&gt; <span class="macro">assert_eq!</span>(prev_addr, current_addr),
+        }
+    }
+}
+
+<span class="comment">// Create a tracker and store the initial address
+</span><span class="kw">let </span><span class="kw-2">mut </span>tracker = AddrTracker::default();
+tracker.check_for_move();
+
+<span class="comment">// Here we shadow the variable. This carries a semantic move, and may therefore also
+// come with a mechanical memory *move*
+</span><span class="kw">let </span><span class="kw-2">mut </span>tracker = tracker;
+
+<span class="comment">// May panic!
+// tracker.check_for_move();</span></code></pre></div>
+<p>从这个意义上讲，Rust 并不保证 <code>check_for_move()</code> 永远不会 panic，因为编译器在许多情况下都可以<em>移动</em> <code>tracker</code>。</p>
+<p>常见的智能指针类型，如 <a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a> 和 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut T</code></a>，同样允许<em>移动</em>它们所指向的底层<em>值</em>：你可以从 <a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a> 中移出值，或者可以使用 <a href="../mem/fn.replace.html" title="fn wasmtime_environ::__core::mem::replace"><code>mem::replace</code></a> 将一个 <code>T</code> 从 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut T</code></a> 中移出。因此，仅仅把一个值（例如上面的 <code>tracker</code>）放在指针背后，本身不足以确保其地址不会改变。</p>
+<h2 id="what-is-pinning"><a class="doc-anchor" href="#what-is-pinning">§</a>什么是“固定（pinning）”？</h2>
+<p>当一个值被置于某种状态，保证从被固定之时起直到其 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> 被调用为止，它始终<em>位于内存中的同一位置</em>，我们就说这个值已被<em>固定</em>。</p>
+<h3 id="address-sensitive-values-aka-when-we-need-pinning"><a class="doc-anchor" href="#address-sensitive-values-aka-when-we-need-pinning">§</a>地址敏感的值，又名“我们何时需要固定”</h3>
+<p>Rust 中的大多数值完全可以随意被<em>移动</em>。对于<em>总是</em>满足<em>任意</em>该类型的值都可以被随意<em>移动</em>这一条件的类型，应当实现 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>，我们将在<a href="index.html#unpin" title="mod wasmtime_environ::__core::pin">below</a>对此作进一步讨论。</p>
+<p><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 专门用于让我们能够围绕那些在特定状态下会变得“地址敏感”的类型实现<em>安全接口</em>。处于这种“地址敏感”状态的值<em>不能</em>被随意<em>移动</em>。在其生命周期中处于地址敏感状态的这段时间里，该值必须保持<em>未被移动</em>且有效，因为某些接口正是依赖这些不变式成立，才能保证其实现是健全的。</p>
+<p>作为可能变得地址敏感的类型的一个直观示例，考虑一个包含指向其自身另一部分数据的指针的类型，<em>即</em>“自引用”类型。为了健全地实现此类类型，指向 <code>self</code> 数据的指针在每次被访问时都必须被证明是有效的。但如果该值被<em>移动</em>了，该指针仍将指向该值原先所在的旧地址，而不是 <code>self</code> 的新位置，从而变得无效。此类自引用类型的一个典型例子，就是编译器为 <code>async fn</code> 实现 <a href="../future/trait.Future.html" title="future::Future"><code>Future</code></a> 而生成的状态机。</p>
+<p>具有<em>地址敏感</em>状态的此类类型，通常遵循大致如下的生命周期：</p>
+<ol>
+<li>A value is created which can be freely moved around.
+<ul>
+<li>例如，调用一个返回实现了 <a href="../future/trait.Future.html" title="future::Future"><code>Future</code></a> 的状态机的 async 函数</li>
+</ul>
+</li>
+<li>An operation causes the value to depend on its own address not changing
+<ul>
+<li>例如，对生成的 <a href="../future/trait.Future.html" title="future::Future"><code>Future</code></a> 首次调用 <a href="../future/trait.Future.html#tymethod.poll" title="future::Future::poll"><code>poll</code></a></li>
+</ul>
+</li>
+<li>该类型安全接口的后续部分使用内部 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 操作，并假定该值的地址保持稳定
+<ul>
+<li>例如，后续对 <a href="../future/trait.Future.html#tymethod.poll" title="future::Future::poll"><code>poll</code></a> 的调用</li>
+</ul>
+</li>
+<li>在该值失效（例如被释放）之前，它会被<em>析构</em>，从而有机会通知所有指向自身的对象：这些指针即将失效
+<ul>
+<li>例如，对 <a href="../future/trait.Future.html" title="future::Future"><code>Future</code></a> 调用 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> <sup id="fnref1"><a href="#fn1">1</a></sup></li>
+</ul>
+</li>
+</ol>
+<p>有两种可行的方式可以确保上文第 2 步和第 3 步所要求的不变式（它们适用于任何地址敏感类型，而不仅限于自引用类型）不被破坏。</p>
+<ol>
+<li>让值在自身被移动时检测到这一情况，并更新所有指向自身的指针。</li>
+<li>保证在预期指向它的指针能够被有效解引用的这段时间内，该值的地址不会改变（且其内存不会被用于其他用途）。</li>
+</ol>
+<p>正如我们所讨论的，由于 Rust 可以在不通知值本身已被移动的情况下移动值，因此第一种方案被排除了。</p>
+<p>为了实现第二种方案，我们必须以某种方式强制维持其核心不变式，<em>即</em>防止该值被<em>移动</em>或以其他方式失效（你可能会注意到，这听起来非常像<em>固定</em>一个值的定义）。在 Rust 中，人们或许可以通过以下几种方式来强制确保这一不变式：</p>
+<ol>
+<li>提供一个完全 <code>unsafe</code> 的 API 来与该对象交互，从而要求每个调用者自行维护该不变式</li>
+<li>将不可移动的值存储在该对象内部一个经过精心管理的指针背后</li>
+<li>借助类型系统来编码并强制确保这一不变式，具体做法是提供受限的 API 表面，用于与<em>任何</em>需要这些不变式的对象进行交互</li>
+</ol>
+<p>第一种方案显然并不可取，因为接口的 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 特性会像病毒一样扩散到所有与该对象交互的代码中。</p>
+<p>对于某些用例——尤其是自引用类型——第二种方案是一个可行的解决办法。在这种模型下，任何具有地址敏感状态的类型最终都会把自身数据存储在诸如 <a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a> 之类的东西中，精心管理对该数据的内部访问以确保不会发生任何<em>移动</em>或其他失效情况，并最终在其之上提供一个安全接口。</p>
+<p>使用这种模型存在若干相互关联的缺点。最显著的一点是，每个独立对象都必须<em>独自</em>承担确保自身数据不被<em>移动</em>或以其他方式失效的责任。由于不同类型的值之间缺乏共享的契约，一个对象无法假定与之交互的其他对象会正确遵守与其数据交互相关的不变式，因此不得不对所有对象加以防范。正因如此，地址敏感类型的<em>组合</em>每引入一个新对象，就至少需要增加一层指针间接寻址（而且在实践中还伴随着一次堆内存分配）。</p>
+<p>尽管还有其他原因，但正是组合开销高昂这一问题，成为推动 Rust 转向采用不同模型的关键因素。例如，当我们考虑将最终构成异步任务的各个 <a href="../future/trait.Future.html" title="future::Future"><code>Future</code></a>（包括地址敏感的 <code>async fn</code> 状态机）组合在一起所带来的后果时，这个问题尤为突出。完全可能有许多层 <a href="../future/trait.Future.html" title="future::Future"><code>Future</code></a> 相互组合，其中包括处理任务不同部分的多层 <code>async fn</code>。在这种情况下，为每一层组合都强制进行间接寻址和内存分配，被认为是不可接受的。</p>
+<p><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 正是第三种方案的实现。它通过围绕“固定”数据的各项保证建立一套<em>共享的契约语言</em>，使我们能够解决第二种方案中讨论的种种问题。</p>
+<h3 id="using-pinptr-to-pin-values"><a class="doc-anchor" href="#using-pinptr-to-pin-values">§</a>使用 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 来固定值</h3>
+<p>为了固定一个值，我们将一个<em>指向该值的指针</em>（类型为 <code>Ptr</code>）包装进 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 中。<a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 可以包装任意指针类型，从而作出一项承诺：<strong>被指对象</strong>不会被<em>移动</em>或 <a href="index.html#subtle-details-and-the-drop-guarantee" title="mod wasmtime_environ::__core::pin">otherwise invalidated</a>。</p>
+<p>我们将这样一个由 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 包装的指针称为<strong>固定指针</strong>（或称固定引用、固定 <code>Box</code> 等），因为正是它的存在在概念上将底层被指对象固定在原处：它就像那枚将数据钉在软木板（内存）上的隐喻之“图钉”。</p>
+<p>请注意，<a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 所包装的并不是我们想要固定的值本身，而是指向该值的指针！一个 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 固定的不是 <code>Ptr</code>；相反，它固定的是该指针的<em><strong>被指对象</strong>的值</em>。</p>
+<h4 id="pinning-as-a-library-contract"><a class="doc-anchor" href="#pinning-as-a-library-contract">§</a>作为库契约的固定机制</h4>
+<p>固定并不需要也不使用任何编译器“魔法”<sup id="fnref2"><a href="#fn2">2</a></sup>，它仅仅代表库的 API 中 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 部分与其用户之间的一种特定契约。</p>
+<p>作为 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> API 中 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 部分的使用者，务必着重强调这一点。在实践中，这意味着通过为一个值创建 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 来执行“固定”一个值的操作，<em>实际上并不会</em>改变编译器对内部值的行为！完全有可能使用错误的 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 代码为一个实际上并不满足固定值必须满足的不变式的值创建 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a>，从而甚至在（从那一点起）完全安全的代码中引发未定义行为。类似地，使用 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a>，人们可以从 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 获取到一个原始 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut T</code></a>，并利用它非法地将已固定的值<em>移出</em>。确保这些不变式不被违反，是 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> API 中 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 部分使用者的职责。</p>
+<p>这与例如会改变程序编译输出语义的 <a href="../cell/struct.UnsafeCell.html" title="struct wasmtime_environ::__core::cell::UnsafeCell"><code>UnsafeCell</code></a> 不同。一个 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 是指向某个值的句柄，我们承诺不会将值从中移出，但 Rust 仍然认为所有值本身从根本上都是可移动的，<em>例如</em>通过赋值或 <a href="../mem/fn.replace.html" title="fn wasmtime_environ::__core::mem::replace"><code>mem::replace</code></a> 进行移动。</p>
+<h4 id="how-pin-prevents-misuse-in-safe-code"><a class="doc-anchor" href="#how-pin-prevents-misuse-in-safe-code">§</a><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 如何防止在安全代码中被误用</h4>
+<p>为了达成固定被指对象的值的目标，<a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 在安全代码中限制了对被包装的 <code>Ptr</code> 类型的访问。具体而言，<a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 禁止以允许用户在不使用 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 的情况下<em>移动</em>底层被指对象的值、或将该内存另作他用的方式访问被包装的指针。例如，<a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;&amp;mut T&gt;</code></a> 使得无法安全地获取被包装的 <code><a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut</a> T</code>，因为通过那个 <code><a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut</a> T</code> 就可以使用 <a href="../mem/fn.replace.html" title="fn wasmtime_environ::__core::mem::replace"><code>mem::replace</code></a> 等操作将底层值从指针中<em>移出</em>。</p>
+<p>如上所述，与 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 交互的 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 代码必须手动维护这一承诺，以便其他 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 代码能够依赖被指对象的值保持<em>未被移动</em>且有效。针对处于地址敏感状态的值进行操作的接口，会接受形如 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut</a> T&gt;</code> 或 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="../../std/boxed/struct.Box.html" title="Box">Box</a>&lt;T&gt;&gt;</code> 的参数，以此向调用者表明这一契约。</p>
+<p><a href="index.html#subtle-details-and-the-drop-guarantee" title="mod wasmtime_environ::__core::pin">如下文所述</a>，在地址敏感类型的接口中选择启用固定保证，也会对该类型上某些安全 Trait 的实现产生影响。</p>
+<h3 id="interaction-between-deref-and-pinptr"><a class="doc-anchor" href="#interaction-between-deref-and-pinptr">§</a><a href="../ops/trait.Deref.html" title="ops::Deref"><code>Deref</code></a> 与 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 之间的交互</h3>
+<p>由于 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 可以包装任意指针类型，它借助 <a href="../ops/trait.Deref.html" title="ops::Deref"><code>Deref</code></a> 和 <a href="../ops/trait.DerefMut.html" title="ops::DerefMut"><code>DerefMut</code></a> 来识别已固定的被指数据的类型，并对其提供（受限的）访问。</p>
+<p>如果一个 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 中的 <a href="../ops/trait.Deref.html" title="ops::Deref"><code>Ptr: Deref</code></a> 是指向已固定的 <a href="../ops/trait.Deref.html#associatedtype.Target" title="ops::Deref::Target"><code>Ptr::Target</code></a> 的“<code>Ptr</code> 风格固定指针”——那么，<code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="../../std/boxed/struct.Box.html" title="Box">Box</a>&lt;T&gt;&gt;</code> 就是一个指向已固定 <code>T</code> 的拥有所有权的固定指针，而 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="../../std/rc/struct.Rc.html" title="rc::Rc">Rc</a>&lt;T&gt;&gt;</code> 则是一个指向已固定 <code>T</code> 的引用计数固定指针。</p>
+<p><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 还会利用 <a href="../ops/trait.Deref.html#associatedtype.Target" title="ops::Deref::Target"><code>&lt;Ptr as Deref&gt;::Target</code></a> 类型信息来调整其被允许提供的、用于与该数据交互的接口（例如，当固定指针指向实现了 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 的已固定数据时，正如<a href="index.html#unpin" title="mod wasmtime_environ::__core::pin">discussed below</a>所述）。</p>
+<p><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 要求 <code>Ptr</code> 上的 <a href="../ops/trait.Deref.html" title="ops::Deref"><code>Deref</code></a> 和 <a href="../ops/trait.DerefMut.html" title="ops::DerefMut"><code>DerefMut</code></a> 实现必须直接返回指向已固定数据的指针，并且在实现 <a href="../ops/trait.DerefMut.html#tymethod.deref_mut" title="method wasmtime_environ::__core::ops::DerefMut::deref_mut"><code>DerefMut::deref_mut</code></a> 时不得从 <code>self</code> 参数中<em>移出</em>值。对于 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 代码而言，用 <a href="../ops/trait.Deref.html" title="ops::Deref"><code>Deref</code></a> 实现如此“恶意”行为的指针类型来进行包装是不健全的；详情请参阅 <a href="struct.Pin.html#method.new_unchecked" title="associated function wasmtime_environ::__core::pin::Pin::new_unchecked"><code>Pin&lt;Ptr&gt;::new_unchecked</code></a>。</p>
+<h3 id="fixing-addrtracker"><a class="doc-anchor" href="#fixing-addrtracker">§</a>修复 <code>AddrTracker</code></h3>
+<p>地址稳定的保证是使我们的 <code>AddrTracker</code> 示例得以成立所必需的。当 <code>check_for_move</code> 接收到一个 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;&amp;mut AddrTracker&gt;</code> 时，它可以安全地假定该值在离开作用域之前将一直存在于同一地址，因此对其进行多次调用<em>不会</em> panic。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::marker::PhantomPinned;
+<span class="kw">use </span>std::pin::Pin;
+<span class="kw">use </span>std::pin::pin;
+
+<span class="attr">#[derive(Default)]
+</span><span class="kw">struct </span>AddrTracker {
+    prev_addr: <span class="prelude-ty">Option</span>&lt;usize&gt;,
+    <span class="comment">// remove auto-implemented `Unpin` bound to mark this type as having some
+    // address-sensitive state. This is essential for our expected pinning
+    // guarantees to work, and is discussed more below.
+    </span>_pin: PhantomPinned,
+}
+
+<span class="kw">impl </span>AddrTracker {
+    <span class="kw">fn </span>check_for_move(<span class="self">self</span>: Pin&lt;<span class="kw-2">&amp;mut </span><span class="self">Self</span>&gt;) {
+        <span class="kw">let </span>current_addr = <span class="kw-2">&amp;*</span><span class="self">self </span><span class="kw">as </span><span class="kw-2">*const </span><span class="self">Self </span><span class="kw">as </span>usize;
+        <span class="kw">match </span><span class="self">self</span>.prev_addr {
+            <span class="prelude-val">None </span>=&gt; {
+                <span class="comment">// SAFETY: we do not move out of self
+                </span><span class="kw">let </span>self_data_mut = <span class="kw">unsafe </span>{ <span class="self">self</span>.get_unchecked_mut() };
+                self_data_mut.prev_addr = <span class="prelude-val">Some</span>(current_addr);
+            },
+            <span class="prelude-val">Some</span>(prev_addr) =&gt; <span class="macro">assert_eq!</span>(prev_addr, current_addr),
+        }
+    }
+}
+
+<span class="comment">// 1. Create the value, not yet in an address-sensitive state
+</span><span class="kw">let </span>tracker = AddrTracker::default();
+
+<span class="comment">// 2. Pin the value by putting it behind a pinning pointer, thus putting
+// it into an address-sensitive state
+</span><span class="kw">let </span><span class="kw-2">mut </span>ptr_to_pinned_tracker: Pin&lt;<span class="kw-2">&amp;mut </span>AddrTracker&gt; = <span class="macro">pin!</span>(tracker);
+ptr_to_pinned_tracker.as_mut().check_for_move();
+
+<span class="comment">// Trying to access `tracker` or pass `ptr_to_pinned_tracker` to anything that requires
+// mutable access to a non-pinned version of it will no longer compile
+
+// 3. We can now assume that the tracker value will never be moved, thus
+// this will never panic!
+</span>ptr_to_pinned_tracker.as_mut().check_for_move();</code></pre></div>
+<p>请注意，这一不变式的强制落实其实非常简单：只需让调用任何会对已固定值执行移动的代码变为不可能即可。情况确实如此，因为访问该已固定值的唯一途径就是通过固定用的 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut</a> T&gt;</code>，而后者又会反过来限制我们的访问。</p>
+<h3 id="unpin"><a class="doc-anchor" href="#unpin">§</a><a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a></h3>
+<p>绝大多数 Rust 类型都不存在地址敏感状态。这些类型实现了 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 自动 Trait，当<em>被指对象</em>的类型 <code>T</code> 为 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 时，它会消除 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 带来的限制效果。当类型为 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>T: Unpin</code></a> 时，<code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="../../std/boxed/struct.Box.html" title="Box">Box</a>&lt;T&gt;&gt;</code> 的行为与非固定的 <a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a> 完全相同；类似地，<code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut</a> T&gt;</code> 也不会比常规 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut T</code></a> 施加任何额外限制。</p>
+<p>此 Trait 的设计初衷，是缓解某些 API 易用性下降的问题：这类 API 对某些类型而言必须使用 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 才能保证健全，但同时又希望能被其他不关心固定的类型所使用。此类 API 的典型代表就是 <a href="../future/trait.Future.html#tymethod.poll" title="method wasmtime_environ::__core::future::Future::poll"><code>Future::poll</code></a>。有许多 <a href="../future/trait.Future.html" title="future::Future"><code>Future</code></a> 类型并不关心固定。这些 future 可以实现 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>，从而绕过 API 中与固定相关的限制，同时仍允许那些<em>确实</em>需要固定的 <a href="../future/trait.Future.html" title="future::Future"><code>Future</code></a> 子集得以健全地实现。</p>
+<p>请注意，<a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 与 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 之间的交互是通过<strong>被指对象</strong>的值的类型 <a href="../ops/trait.Deref.html#associatedtype.Target" title="ops::Deref::Target"><code>&lt;Ptr as Deref&gt;::Target</code></a> 进行的。<code>Ptr</code> 类型本身是否实现 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>，并不会影响 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 的行为。例如，<a href="../../std/boxed/struct.Box.html" title="Box"><code>Box</code></a> 是否为 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 对 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="../../std/boxed/struct.Box.html" title="Box">Box</a>&lt;T&gt;&gt;</code> 的行为没有任何影响，因为被指对象的值类型是 <code>T</code>，而非 <a href="../../std/boxed/struct.Box.html" title="Box"><code>Box</code></a>。因此，真正会影响 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="../../std/boxed/struct.Box.html" title="Box">Box</a>&lt;T&gt;&gt;</code> 行为的是 <code>T</code> 是否实现了 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>。</p>
+<p>属于 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 的内置类型包括所有原始类型，例如 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html" title="primitive bool"><code>bool</code></a>、<a href="https://doc.rust-lang.org/1.101.0/std/primitive.i32.html" title="primitive i32"><code>i32</code></a> 和 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.f32.html" title="primitive f32"><code>f32</code></a>、引用（<code><a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="shared reference">&amp;</a>T</code> 和 <code><a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut</a> T</code>）等，以及许多核心库和标准库类型，如 <a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a>、<a href="../../std/string/struct.String.html" title="String"><code>String</code></a> 等等。这些类型被标记为 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>，是因为它们并不具有上文所讨论的那种地址敏感状态。如果它们确实具有此类状态，那么它们接口的这些部分在不通过固定机制表达的情况下就会是不健全的，从而将需要不实现 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>。</p>
+<p>只要构成某类型的所有字段的类型也都是 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>，编译器就可以采取保守策略，将该类型标记为 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>。这是因为，如果一个类型实现了 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>，那么它的实现若依赖与固定相关的保证来确保健全性，<em>即使</em>是通过“固定”指针来查看该值，也是不健全的！对于依赖固定来确保健全性的类型，其实现者有责任通过添加 <a href="../marker/struct.PhantomPinned.html" title="struct wasmtime_environ::__core::marker::PhantomPinned"><code>PhantomPinned</code></a> 字段来确保该类型<em>没有</em>被标记为 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>。这正是我们在上面的 <code>AddrTracker</code> 示例中所做的。如果不这样做，你<em>绝不能</em>依赖与固定相关的保证作用于你的类型！</p>
+<p>如果你确实需要固定一个实现了 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 的外部类型或内置类型的值，你需要围绕你想要固定的那个 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 类型创建自己的包装类型，然后使用 <a href="../marker/struct.PhantomPinned.html" title="struct wasmtime_environ::__core::marker::PhantomPinned"><code>PhantomPinned</code></a> 来选择退出 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>。</p>
+<p>此后，如何暴露对你希望保持固定状态的内部字段的访问，同样必须经过审慎考量！请记住，暴露一个能够访问 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut</a> InnerT&gt;</code>（其中 <code>InnerT: <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin">Unpin</a></code>）的方法，会让安全代码轻而易举地将内部值从该固定指针中移出，而这恰恰是你竭力想要防止的！通过固定指针暴露已固定值的某个字段，称为对固定进行“投影”，而更一般地决定在哪些情况下应当允许对固定进行投影，则称为“结构固定”。我们将在<a href="index.html#projections-and-structural-pinning" title="mod wasmtime_environ::__core::pin">below</a>对此作更详细的介绍。</p>
+<h2 id="examples-of-address-sensitive-types"><a class="doc-anchor" href="#examples-of-address-sensitive-types">§</a>地址敏感类型示例</h2><h3 id="a-self-referential-struct"><a class="doc-anchor" href="#a-self-referential-struct">§</a>自引用结构体</h3>
+<p>自引用结构体是最简单的一类地址敏感类型。</p>
+<p>让结构体持有一个指回其自身的指针往往很有用，这能让程序高效地跟踪结构体的各个子区域。在下面的示例中，<code>slice</code> 字段是一个指向 <code>data</code> 字段内部的指针，我们可以设想它在解析器代码中用于跟踪 <code>data</code> 的滑动窗口。</p>
+<p>如前所述，这种模式在编译器生成的 <a href="../future/trait.Future.html" title="future::Future"><code>Future</code></a> 中也被广泛使用。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::pin::Pin;
+<span class="kw">use </span>std::marker::PhantomPinned;
+<span class="kw">use </span>std::ptr::NonNull;
+
+<span class="doccomment">/// This is a self-referential struct because `self.slice` points into `self.data`.
+</span><span class="kw">struct </span>Unmovable {
+    <span class="doccomment">/// Backing buffer.
+    </span>data: [u8; <span class="number">64</span>],
+    <span class="doccomment">/// Points at `self.data` which we know is itself non-null. Raw pointer because we can't do
+    /// this with a normal reference.
+    </span>slice: NonNull&lt;[u8]&gt;,
+    <span class="doccomment">/// Suppress `Unpin` so that this cannot be moved out of a `Pin` once constructed.
+    </span>_pin: PhantomPinned,
+}
+
+<span class="kw">impl </span>Unmovable {
+    <span class="doccomment">/// Creates a new `Unmovable`.
+    ///
+    /// To ensure the data doesn't move we place it on the heap behind a pinning Box.
+    /// Note that the data is pinned, but the `Pin&lt;Box&lt;Self&gt;&gt;` which is pinning it can
+    /// itself still be moved. This is important because it means we can return the pinning
+    /// pointer from the function, which is itself a kind of move!
+    </span><span class="kw">fn </span>new() -&gt; Pin&lt;Box&lt;<span class="self">Self</span>&gt;&gt; {
+        <span class="kw">let </span>res = Unmovable {
+            data: [<span class="number">0</span>; <span class="number">64</span>],
+            <span class="comment">// We only create the pointer once the data is in place
+            // otherwise it will have already moved before we even started.
+            </span>slice: NonNull::from(<span class="kw-2">&amp;</span>[]),
+            _pin: PhantomPinned,
+        };
+        <span class="comment">// First we put the data in a box, which will be its final resting place
+        </span><span class="kw">let </span><span class="kw-2">mut </span>boxed = Box::new(res);
+
+        <span class="comment">// Then we make the slice field point to the proper part of that boxed data.
+        // From now on we need to make sure we don't move the boxed data.
+        </span>boxed.slice = NonNull::from(<span class="kw-2">&amp;</span>boxed.data);
+
+        <span class="comment">// To do that, we pin the data in place by pointing to it with a pinning
+        // (`Pin`-wrapped) pointer.
+        //
+        // `Box::into_pin` makes existing `Box` pin the data in-place without moving it,
+        // so we can safely do this now *after* inserting the slice pointer above, but we have
+        // to take care that we haven't performed any other semantic moves of `res` in between.
+        </span><span class="kw">let </span>pin = Box::into_pin(boxed);
+
+        <span class="comment">// Now we can return the pinned (through a pinning Box) data
+        </span>pin
+    }
+}
+
+<span class="kw">let </span>unmovable: Pin&lt;Box&lt;Unmovable&gt;&gt; = Unmovable::new();
+
+<span class="comment">// The inner pointee `Unmovable` struct will now never be allowed to move.
+// Meanwhile, we are free to move the pointer around.
+</span><span class="kw">let </span><span class="kw-2">mut </span>still_unmoved = unmovable;
+<span class="macro">assert_eq!</span>(still_unmoved.slice, NonNull::from(<span class="kw-2">&amp;</span>still_unmoved.data));
+
+<span class="comment">// We cannot mutably dereference a `Pin&lt;Ptr&gt;` unless the pointee is `Unpin` or we use unsafe.
+// Since our type doesn't implement `Unpin`, this will fail to compile.
+// let mut new_unmoved = Unmovable::new();
+// std::mem::swap(&amp;mut *still_unmoved, &amp;mut *new_unmoved);</span></code></pre></div><h3 id="an-intrusive-doubly-linked-list"><a class="doc-anchor" href="#an-intrusive-doubly-linked-list">§</a>侵入式双向链表</h3>
+<p>在侵入式双向链表中，集合本身并不拥有存储其各个元素的内存。相反，每个调用方都可以按自己喜欢的任意方式为加入链表的元素分配空间，包括在栈上分配！元素可以存储在生命周期短于该集合的栈帧中，只要在该栈帧离开作用域之前将其从链表中移除即可。</p>
+<p>为了让这种侵入式数据结构正常工作，每个元素都在其自身数据中存储指向其前驱和后继的指针，而不是由链表结构本身来管理这些指针。正是在这个意义上，该结构被称为“侵入式”的：元素在更大结构中的存储方式细节“侵入”了元素类型自身的实现！</p>
+<p>此类数据结构的完整实现细节超出了本文档的讨论范围，但我们将讨论 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 如何帮助实现它。</p>
+<p>使用这种侵入式模式时，只有在元素被固定的情况下才能将其加入链表。只要想一想将未固定的值加入此类链表会带来什么后果，原因就很清楚了：</p>
+<p><em>移动</em>或以其他方式使某个元素的数据失效，都会导致其前后相邻元素中存储的指回它的指针失效。因此，为了健全地对指向下一个和前一个元素的指针进行解引用，我们必须满足这样一项保证：没有任何操作使这些指针（它们指向我们并不拥有的数据）失效。</p>
+<p>此外，每个元素的 <a href="../ops/trait.Drop.html" title="trait wasmtime_environ::__core::ops::Drop"><code>Drop</code></a> 实现必须以某种方式通知其前驱和后继元素，在自身被完全销毁之前将它从链表中移除，否则指回它的指针将再次失效。</p>
+<p>至关重要的是，这意味着我们必须能够依赖 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> 在元素失效之前始终被调用。如果一个元素能够在不调用 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> 的情况下被释放或以其他方式失效，那么其相邻元素中存储的指向它的指针就会失效，从而破坏整个数据结构。</p>
+<p>因此，固定数据还伴随着 <a href="index.html#subtle-details-and-the-drop-guarantee" title="mod wasmtime_environ::__core::pin">“<code>Drop</code> 保证”</a>。</p>
+<h2 id="subtle-details-and-the-drop-guarantee"><a class="doc-anchor" href="#subtle-details-and-the-drop-guarantee">§</a>细微之处与 <code>Drop</code> 保证</h2>
+<p>固定的目的<em>不仅仅</em>是防止一个值被<em>移动</em>，更一般地说，是为了能够依赖被固定的值在内存中<em><strong>于特定位置</strong>保持有效</em>。</p>
+<p>为此，除了同类型未固定值保持有效所必须维护的不变式之外，固定一个值还增加了一项<em>额外的</em>不变式，必须加以维护才能保证对已固定数据的使用是有效的：</p>
+<p>从通过构造指向该值的 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 固定指针将其固定的那一刻起，该值就必须在内存中的同一地址保持<em><strong>有效</strong></em>，<em>直到其 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> 处理程序被调用为止。</em></p>
+<p>其中存在一些我们尚未详细讨论的细微之处。上述不变式确实意味着：</p>
+<ol>
+<li>该值不得从其内存位置被移出</li>
+</ol>
+<p>但它同时也意味着：</p>
+<ol start="2">
+<li>在已固定值的生命周期内，直到其 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> 返回或 panic 之前，存储该值的内存位置都不得失效或被另作他用</li>
+</ol>
+<p>这一点虽然微妙，但对于健全地实现侵入式数据结构而言却是必不可少的。</p>
+<h3 id="drop-guarantee"><a class="doc-anchor" href="#drop-guarantee">§</a><code>Drop</code> 保证</h3>
+<p>需要有一种方式，让已固定的值能够通知所有依赖其固定状态的代码：它即将被销毁。这样，依赖它的代码就可以从自身数据结构中移除该已固定值的地址，或者在得知不能再依赖该值继续存在于其被固定的位置后，相应地改变自身行为。</p>
+<p>因此，在任何需要覆写已固定值的场景下，都必须先调用该值的 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a>（除非该已固定值实现了 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>，在这种情况下，我们可以像往常一样忽略 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 的所有保证）。</p>
+<p>最常见的存储复用情形发生在函数返回导致栈上的值被销毁时，以及堆存储被释放时。在这两种情况下，使用标准安全代码时 Rust 都会替我们运行 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a>。然而，对于手动堆分配或以其他方式自定义分配的存储，<a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 代码必须确保在释放并复用该存储之前调用 <a href="../ptr/fn.drop_in_place.html" title="fn wasmtime_environ::__core::ptr::drop_in_place"><code>ptr::drop_in_place</code></a>。</p>
+<p>此外，即便没有进行任何存储的分配或释放，也可能发生存储“复用”或失效。例如，如果我们有一个 <a href="../option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option"><code>Option</code></a>，其中包含一个 <code>Some(v)</code>，且其中的 <code>v</code> 已被固定，那么将该 option 设为 <code>None</code> 就会导致 <code>v</code> 失效。</p>
+<p>类似地，如果使用 <a href="../../std/vec/struct.Vec.html" title="Vec"><code>Vec</code></a> 来存储已固定的值，并使用 <a href="../../std/vec/struct.Vec.html#method.set_len" title="Vec::set_len"><code>Vec::set_len</code></a> 手动“抹除”向量中的某些元素，所有被“抹除”的元素都将变得无效；如果这些元素原本已被固定，这就属于<em>未定义行为</em>。</p>
+<p>这两种情形虽然都略显刻意，但务必牢记：经 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 固定的数据在失效之前<em>必须</em>被 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a>（执行析构）；这不仅是为了防止内存泄漏，更是出于健全性的要求。由此推论，以下代码<em>永远无法</em>变得安全：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// Pin something inside a `ManuallyDrop`. This is fine on its own.
+</span><span class="kw">let </span><span class="kw-2">mut </span>pin: Pin&lt;Box&lt;ManuallyDrop&lt;Type&gt;&gt;&gt; = Box::pin(ManuallyDrop::new(Type));
+
+<span class="comment">// However, creating a pinning mutable reference to the type *inside*
+// the `ManuallyDrop` is not!
+</span><span class="kw">let </span>inner: Pin&lt;<span class="kw-2">&amp;mut </span>Type&gt; = <span class="kw">unsafe </span>{
+    Pin::map_unchecked_mut(pin.as_mut(), |x| <span class="kw-2">&amp;mut **</span>x)
+};</code></pre></div>
+<p>由于 <a href="../mem/struct.ManuallyDrop.html" title="struct wasmtime_environ::__core::mem::ManuallyDrop"><code>mem::ManuallyDrop</code></a> 抑制了 <code>Type</code> 的析构函数，当 <code><a href="../../std/boxed/struct.Box.html" title="Box">Box</a>&lt;<a href="../mem/struct.ManuallyDrop.html" title="ManuallyDrop">ManuallyDrop</a>&lt;Type&gt;&gt;</code> 被丢弃时它不会运行，从而违反了该 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut</a> Type&gt;&gt;</code> 的析构保证。</p>
+<p>当然，以底层存储永远不会失效或被复用的方式<em>泄漏</em>内存仍然是允许的：对 <a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a> 调用 <a href="../mem/fn.forget.html" title="mem::forget"><code>mem::forget</code></a> 可以防止其存储空间被复用，因此 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> 保证依然得到满足。</p>
+<h2 id="implementing-an-address-sensitive-type"><a class="doc-anchor" href="#implementing-an-address-sensitive-type">§</a>实现地址敏感类型。</h2>
+<p>本节详细探讨了实现你自己的地址敏感类型时的重要注意事项，这与仅仅以泛型方式使用 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 有所不同。</p>
+<h3 id="implementing-drop-for-types-with-address-sensitive-states"><a class="doc-anchor" href="#implementing-drop-for-types-with-address-sensitive-states">§</a>为具有地址敏感状态的类型实现 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>Drop</code></a></h3>
+<p><a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> 函数接收 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut self</code></a>，但<em>即使该 <code>self</code> 已被固定</em>，此函数依然会被调用！为具有地址敏感状态的类型实现 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>Drop</code></a> 需要格外谨慎，因为如果在调用 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> 之前 <code>self</code> 确实处于地址敏感状态，这就相当于编译器自动调用了 <a href="struct.Pin.html#method.get_unchecked_mut" title="method wasmtime_environ::__core::pin::Pin::get_unchecked_mut"><code>Pin::get_unchecked_mut</code></a>。</p>
+<p>在纯安全代码中，这绝不会引发问题，因为为具有地址敏感状态（因而未实现 <code>Unpin</code>）的类型创建固定指针需要使用 <code>unsafe</code>。但必须注意，选择利用与固定相关的保证来论证类型实现的有效性，同样会对该类型的 <a href="../ops/trait.Drop.html" title="trait wasmtime_environ::__core::ops::Drop"><code>Drop</code></a> 实现带来影响：如果你的类型的某个实例可能已被固定，你就必须将 <a href="../ops/trait.Drop.html" title="trait wasmtime_environ::__core::ops::Drop"><code>Drop</code></a> 视为隐式接收 <code>self: <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut</a> Self&gt;</code>。</p>
+<p>你应当按如下方式实现 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>Drop</code></a>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">impl </span>Drop <span class="kw">for </span>Type {
+    <span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
+        <span class="comment">// `new_unchecked` is okay because we know this value is never used
+        // again after being dropped.
+        </span>inner_drop(<span class="kw">unsafe </span>{ Pin::new_unchecked(<span class="self">self</span>)});
+        <span class="kw">fn </span>inner_drop(this: Pin&lt;<span class="kw-2">&amp;mut </span>Type&gt;) {
+            <span class="comment">// Actual drop code goes here.
+        </span>}
+    }
+}</code></pre></div>
+<p>函数 <code>inner_drop</code> 具有在这种情况下 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> <em>理应</em>拥有的签名。这可确保你不会以与固定不变式相冲突的方式误用 <code>self</code>/<code>this</code>。</p>
+<p>此外，如果你的类型带有打包的 <a href="https://doc.rust-lang.org/nomicon/other-reprs.html#reprpacked"><code>#[repr(packed)]</code></a> 标注，编译器会自动移动字段的位置以便对它们进行析构。即使某些字段恰好已经具有足够的对齐，编译器也可能会这样做。因此，你无法将固定用于打包的 <a href="https://doc.rust-lang.org/nomicon/other-reprs.html#reprpacked"><code>#[repr(packed)]</code></a> 类型。</p>
+<h4 id="implementing-drop-for-pointer-types-which-will-be-used-as-pinning-pointers"><a class="doc-anchor" href="#implementing-drop-for-pointer-types-which-will-be-used-as-pinning-pointers">§</a>为将用作 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 固定指针的指针类型实现 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>Drop</code></a></h4>
+<p>还应注意的是，创建某个 <code>Ptr</code> 类型的固定指针，<em>同样</em>会对 <code>Ptr</code> 类型必须如何实现 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>Drop</code></a>（以及 <a href="../ops/trait.Deref.html" title="ops::Deref"><code>Deref</code></a> 和 <a href="../ops/trait.DerefMut.html" title="ops::DerefMut"><code>DerefMut</code></a>）产生影响！在实现可能被用作固定指针的指针类型时，你同样必须像上文所述那样格外谨慎，避免在 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>Drop</code></a>、<a href="../ops/trait.Deref.html" title="ops::Deref"><code>Deref</code></a> 或 <a href="../ops/trait.DerefMut.html" title="ops::DerefMut"><code>DerefMut</code></a> 的实现中将被指对象<em>移出</em>或以其他方式使其失效。</p>
+<h3 id="assigning-pinned-data"><a class="doc-anchor" href="#assigning-pinned-data">§</a>对已固定数据进行“赋值”</h3>
+<p>一般而言，交换数据或通过 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 进行赋值是无效的，原因与复用已固定对象的内存无效相同；但如果针对当前正在修改的特定数据结构的需求进行专门处理，仍有可能使其有效。例如，赋值函数必须知道如何更新对已固定地址的所有使用（以及为满足该类型有效性所需的任何其他不变式）。对于 <a href="#a-self-referential-struct"><code>Unmovable</code></a>（即上文示例中的结构体），我们可以编写如下的赋值函数：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">impl </span>Unmovable {
+    <span class="comment">// Copies the contents of `src` into `self`, fixing up the self-pointer
+    // in the process.
+    </span><span class="kw">fn </span>assign(<span class="self">self</span>: Pin&lt;<span class="kw-2">&amp;mut </span><span class="self">Self</span>&gt;, src: Pin&lt;<span class="kw-2">&amp;mut </span><span class="self">Self</span>&gt;) {
+        <span class="kw">unsafe </span>{
+            <span class="kw">let </span>unpinned_self = Pin::into_inner_unchecked(<span class="self">self</span>);
+            <span class="kw">let </span>unpinned_src = Pin::into_inner_unchecked(src);
+            <span class="kw-2">*</span>unpinned_self = <span class="self">Self </span>{
+                data: unpinned_src.data,
+                slice: NonNull::from(<span class="kw-2">&amp;mut </span>[]),
+                _pin: PhantomPinned,
+            };
+
+            <span class="kw">let </span>data_ptr = unpinned_src.data.as_ptr() <span class="kw">as </span><span class="kw-2">*const </span>u8;
+            <span class="kw">let </span>slice_ptr = unpinned_src.slice.as_ptr() <span class="kw">as </span><span class="kw-2">*const </span>u8;
+            <span class="kw">let </span>offset = slice_ptr.offset_from(data_ptr) <span class="kw">as </span>usize;
+            <span class="kw">let </span>len = unpinned_src.slice.as_ptr().len();
+
+            unpinned_self.slice = NonNull::from(<span class="kw-2">&amp;mut </span>unpinned_self.data[offset..offset+len]);
+        }
+    }
+}</code></pre></div>
+<p>尽管我们无法让编译器代劳完成此类赋值，但对于可能有需要的类型，编写这类专用函数是完全可行的。</p>
+<p>请注意，借助 <a href="struct.Pin.html#method.set" title="method wasmtime_environ::__core::pin::Pin::set"><code>Pin::set()</code></a>，我们<em>确实可以</em>通过 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin&lt;Ptr&gt;</code></a> 以泛型方式进行赋值。这不会违反任何保证，因为它会在赋予新值之前对被指对象的值运行 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a>。因此，在原已固定值所在的内存位置被覆写之前，<a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> 实现仍有机会向依赖它的值发出必要的通知。</p>
+<h3 id="projections-and-structural-pinning"><a class="doc-anchor" href="#projections-and-structural-pinning">§</a>投影与结构固定</h3>
+<p>对于普通结构体，当调用者拥有对整个结构体的借用时，我们很自然地会希望添加<em>投影</em>方法，以便借用结构体内部的一个或多个字段：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">struct </span>Struct {
+    field: Field,
+    <span class="comment">// ...
+</span>}
+
+<span class="kw">impl </span>Struct {
+    <span class="kw">fn </span>field(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;mut </span>Field { <span class="kw-2">&amp;mut </span><span class="self">self</span>.field }
+}</code></pre></div>
+<p>在处理地址敏感类型时，这些函数应当采用何种签名并不显而易见。如果 <code>field</code> 接收 <code>self: <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut Struct</a>&gt;</code>，它应当返回 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut Field</code></a> 还是 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut Field</code></a>&gt;</code>？这个问题在 <code>enum</code> 以及像 <a href="../../std/vec/struct.Vec.html"><code>Vec&lt;T&gt;</code></a>、<a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a> 和 <a href="../cell/struct.RefCell.html" title="struct wasmtime_environ::__core::cell::RefCell"><code>RefCell&lt;T&gt;</code></a> 这样的包装类型上同样会出现。（这个问题对共享引用同样适用，但我们将以更常见的可变引用为例进行说明）</p>
+<p>事实证明，“投影”应当产出哪种类型，取决于 <code>Struct</code> 的作者自行决定。不过，这一选择必须保持<em>一致</em>：如果固定状态在某处被投影到了某个字段，那么在其他地方很可能就不应在不投影固定状态的情况下直接暴露该字段。</p>
+<p>作为数据结构的作者，你可以针对每个字段自行决定固定是否“传播”到该字段。会发生传播的固定也称为“结构固定”，因为它遵循类型的结构。</p>
+<p>这一选择取决于你的 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 代码正常工作需要该字段提供哪些保证。如果该字段本身就是地址敏感的，或者参与构成了父结构体的地址敏感性，那么它就需要被结构固定。</p>
+<p>一个有用的判断依据是：如果消费 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut Struct</a>&gt;</code> 的 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 代码也需要关注该字段本身的地址，这就可能是该字段被结构固定的证据。遗憾的是，对此并没有一成不变的硬性规则。</p>
+<h4 id="choosing-pinning-not-to-be-structural-for-field"><a class="doc-anchor" href="#choosing-pinning-not-to-be-structural-for-field">§</a>选择让 <code>field</code> 的固定<em>不采用</em>结构固定……</h4>
+<p>尽管这有悖直觉，但往往是更简单的选择：如果你不暴露 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut</a> Field&gt;</code>，就无需提防其他代码将该字段移出，只需确保自己绝不为该字段创建固定引用即可。当然，这同时也意味着：如果你决定某个字段不具有结构固定，就绝不能编写（非法地）假定该字段<em>是</em>被结构固定的 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 代码！</p>
+<p>不具有结构固定的字段可以拥有一个将 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut</a> Struct&gt;</code> 转换为 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut Field</code></a> 的投影方法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">impl </span>Struct {
+    <span class="kw">fn </span>field(<span class="self">self</span>: Pin&lt;<span class="kw-2">&amp;mut </span><span class="self">Self</span>&gt;) -&gt; <span class="kw-2">&amp;mut </span>Field {
+        <span class="comment">// This is okay because `field` is never considered pinned, therefore we do not
+        // need to uphold any pinning guarantees for this field in particular. Of course,
+        // we must not elsewhere assume this field *is* pinned if we choose to expose
+        // such a method!
+        </span><span class="kw">unsafe </span>{ <span class="kw-2">&amp;mut </span><span class="self">self</span>.get_unchecked_mut().field }
+    }
+}</code></pre></div>
+<p>在这种情况下，<em>即便</em> <code>field</code> 的类型不是 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>，你也可以 <code>impl <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin">Unpin</a> for Struct {}</code>。既然我们已明确选择不关心 <code>field</code> 的固定保证，那么在其用于 <code>Struct</code> 的语境下，<code>field</code> 的类型与固定机制的交互方式就不再相关了。</p>
+<h4 id="choosing-pinning-to-be-structural-for-field"><a class="doc-anchor" href="#choosing-pinning-to-be-structural-for-field">§</a>选择让 <code>field</code> 的固定<em>采用</em>结构固定……</h4>
+<p>另一种选择是决定对 <code>field</code> 而言固定是“结构性的”，也就是说，如果该结构体被固定，那么该字段也会随之被固定。</p>
+<p>这样就可以编写一个投影方法来创建 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut Field</code></a>&gt;</code>，从而证明该字段已被固定：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">impl </span>Struct {
+    <span class="kw">fn </span>field(<span class="self">self</span>: Pin&lt;<span class="kw-2">&amp;mut </span><span class="self">Self</span>&gt;) -&gt; Pin&lt;<span class="kw-2">&amp;mut </span>Field&gt; {
+        <span class="comment">// This is okay because `field` is pinned when `self` is.
+        </span><span class="kw">unsafe </span>{ <span class="self">self</span>.map_unchecked_mut(|s| <span class="kw-2">&amp;mut </span>s.field) }
+    }
+}</code></pre></div>
+<p>结构固定附带以下几项额外要求：</p>
+<ol>
+<li>
+<p><em>结构性的 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>。</em>一个结构体只有在其所有被结构固定的字段也都是 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 时，它本身才能同样如此。这是 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 的默认行为。然而，作为库的作者，你有责任不要写出像 <code>impl&lt;T&gt; <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin">Unpin</a> for Struct&lt;T&gt; {}</code> 这样的类型，却接着又提供一个方法来为可能并非 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 的 <code>T</code> 内部字段提供结构固定！（添加<em>任何</em>投影操作都需要 unsafe 代码，因此 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a> 是一个安全 Trait 这一事实，并不会破坏“只有在使用 <a href="../../std/keyword.unsafe.html" title="keyword unsafe"><code>unsafe</code></a> 时才需要操心这些”的原则）</p>
+</li>
+<li>
+<p><em>被固定对象的析构。</em>正如<a href="index.html#implementing-drop-for-types-with-address-sensitive-states" title="mod wasmtime_environ::__core::pin">above</a>所讨论的，<a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a> 接收 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut self</code></a>，但该结构体（从而也包括其字段）此前可能已经被固定。因此，析构函数必须按照其参数改为 <code>self: <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut Self</code></a>&gt;</code> 的方式来编写。</p>
+<p>因此，该结构体<em>不得</em>是打包的 <a href="https://doc.rust-lang.org/nomicon/other-reprs.html#reprpacked"><code>#[repr(packed)]</code></a>。</p>
+</li>
+<li>
+<p><em>结构性的析构通知。</em>你必须维护 <a href="index.html#subtle-details-and-the-drop-guarantee" title="mod wasmtime_environ::__core::pin"><code>Drop</code> 保证</a>：一旦你的结构体被固定，那么在不调用其被结构固定字段的析构函数的情况下，就不得复用该结构体的存储空间。</p>
+<p>这可能颇为棘手，<a href="../../std/collections/struct.VecDeque.html"><code>VecDeque&lt;T&gt;</code></a> 就印证了这一点：如果其中某个元素的析构函数发生 panic，<a href="../../std/collections/struct.VecDeque.html"><code>VecDeque&lt;T&gt;</code></a> 的析构函数可能无法对所有元素调用 <a href="../ops/trait.Drop.html#method.drop" title="method wasmtime_environ::__core::ops::Drop::drop"><code>drop</code></a>。这违反了 <a href="index.html#subtle-details-and-the-drop-guarantee" title="mod wasmtime_environ::__core::pin"><code>Drop</code> 保证</a>，因为这可能导致元素在其析构函数未被调用的情况下就被释放。</p>
+<p><a href="../../std/collections/struct.VecDeque.html"><code>VecDeque&lt;T&gt;</code></a> 没有固定投影，因此它的析构函数是健全的。如果它想要提供此类结构固定，那么只要任一析构函数发生 panic，它的析构函数就需要中止进程。</p>
+</li>
+<li>
+<p>当你的类型被固定时，你绝不能提供任何其他可能导致数据从结构字段中被<em>移出</em>的操作。例如，如果该结构体包含一个 <a href="../option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option"><code>Option&lt;T&gt;</code></a>，且存在一个类型为 <code>fn(<a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="mutable reference">&amp;mut Struct&lt;T&gt;</a>&gt;) -&gt; <a href="../option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option"><code>Option&lt;T&gt;</code></a></code> 的类似 <a href="../option/enum.Option.html#method.take" title="method wasmtime_environ::__core::option::Option::take"><code>take</code></a> 的操作，那么就可以利用该操作将一个 <code>T</code> 从已固定的 <code>Struct&lt;T&gt;</code> 中移出——这意味着固定对于持有该数据的字段不能是结构性的。</p>
+<p>关于将数据从已固定类型中移出的一个更复杂的例子：试想如果 <a href="../cell/struct.RefCell.html" title="struct wasmtime_environ::__core::cell::RefCell"><code>RefCell&lt;T&gt;</code></a> 有一个方法 <code>fn get_pin_mut(self: <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut Self</code></a>&gt;) -&gt; <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut T</code></a>&gt;</code>。那么我们就可以执行以下操作：</p>
+
+<div class="example-wrap compile_fail"><a href="#" class="tooltip" title="This example deliberately fails to compile">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>exploit_ref_cell&lt;T&gt;(<span class="kw-2">mut </span>rc: Pin&lt;<span class="kw-2">&amp;mut </span>RefCell&lt;T&gt;&gt;) {
+    <span class="comment">// Here we get pinned access to the `T`.
+    </span><span class="kw">let _</span>: Pin&lt;<span class="kw-2">&amp;mut </span>T&gt; = rc.as_mut().get_pin_mut();
+
+    <span class="comment">// And here we have `&amp;mut T` to the same data.
+    </span><span class="kw">let </span>shared: <span class="kw-2">&amp;</span>RefCell&lt;T&gt; = rc.into_ref().get_ref();
+    <span class="kw">let </span><span class="kw-2">mut </span>borrow = shared.borrow_mut();
+    <span class="kw">let </span>content = <span class="kw-2">&amp;mut *</span>borrow;
+}</code></pre></div>
+<p>这是灾难性的：这意味着我们可以先固定 <a href="../cell/struct.RefCell.html" title="struct wasmtime_environ::__core::cell::RefCell"><code>RefCell&lt;T&gt;</code></a> 的内容（使用 <code><a href="../cell/struct.RefCell.html" title="cell::RefCell">RefCell</a>::get_pin_mut</code>），然后再利用之后获得的可变引用将内容移出。</p>
+</li>
+</ol>
+<h4 id="structural-pinning-examples"><a class="doc-anchor" href="#structural-pinning-examples">§</a>结构固定示例</h4>
+<p>对于像 <a href="../../std/vec/struct.Vec.html"><code>Vec&lt;T&gt;</code></a> 这样的类型，两种选择（采用或不采用结构固定）都说得通。采用结构固定的 <a href="../../std/vec/struct.Vec.html"><code>Vec&lt;T&gt;</code></a> 可以提供 <code>get_pin</code>/<code>get_pin_mut</code> 方法来获取指向元素的固定引用。然而，它<em>不能</em>允许对已固定的 <a href="../../std/vec/struct.Vec.html"><code>Vec&lt;T&gt;</code></a> 调用 <a href="../../std/vec/struct.Vec.html#method.pop" title="Vec::pop"><code>pop</code></a>，因为那会移出（被结构固定的）内容！同样地，它也不能允许 <a href="../../std/vec/struct.Vec.html#method.push" title="Vec::push"><code>push</code></a>，因为这可能会重新分配内存，从而同样导致内容被移动。</p>
+<p>不采用结构固定的 <a href="../../std/vec/struct.Vec.html"><code>Vec&lt;T&gt;</code></a> 可以 <code>impl&lt;T&gt; <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin">Unpin</a> for <a href="../../std/vec/struct.Vec.html"><code>Vec&lt;T&gt;</code></a></code>，因为其内容从未被固定，而且 <a href="../../std/vec/struct.Vec.html"><code>Vec&lt;T&gt;</code></a> 本身被移动也完全没有问题。在这种情况下，固定对向量根本没有任何影响。</p>
+<p>在标准库中，指针类型通常不具有结构固定，因此它们也不提供固定投影。这就是为什么对于所有 <code>T</code>，<code><a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a>: <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin">Unpin</a></code> 都成立。对指针类型采取这种做法是合理的，因为移动 <a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a> 实际上并不会移动 <code>T</code>：即使 <code>T</code> 不是可移动的，<a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a> 本身仍然可以自由移动（即 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>）。事实上，即便 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a>&gt;</code> 和 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut T</code></a>&gt;</code> 本身也始终是 <a href="../marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin"><code>Unpin</code></a>，原因相同：它们的内容（即 <code>T</code>）已被固定，但指针本身可以被移动而不会移动已固定的数据。对于 <a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a> 和 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a>&gt;</code> 而言，内容是否被固定与指针是否被固定完全无关，这意味着固定<em>不是</em>结构性的。</p>
+<p>在实现 <a href="../future/trait.Future.html" title="future::Future"><code>Future</code></a> 组合子时，你通常需要对嵌套的 future 使用结构固定，因为你需要获取它们的固定（由 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 包装的）引用才能调用 <a href="../future/trait.Future.html#tymethod.poll" title="future::Future::poll"><code>poll</code></a>。但如果你的组合子包含其他不需要固定的数据，你可以让这些字段不参与结构固定，从而即使只有 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference"><code>&amp;mut Self</code></a>&gt;</code>（例如在你自己的 <a href="../future/trait.Future.html#tymethod.poll" title="future::Future::poll"><code>poll</code></a> 实现中），也可以通过可变引用自由访问它们。</p>
+<div class="footnotes"><hr><ol><li id="fn1"><p>Future 本身从不需要通知其他代码它们正在被丢弃，但诸如基于栈的侵入式链表之类的数据结构确实需要。&nbsp;<a href="#fnref1">↩</a></p></li><li id="fn2"><p>关于 <code>Pin&lt;&amp;mut T&gt;</code> 应当具备何种别名语义，这里仍有一些细微之处尚未最终确定，但就目前而言确实如此。&nbsp;<a href="#fnref2">↩</a></p></li></ol></div></div></details><h2 id="macros" class="section-header">宏<a href="#macros" class="anchor">§</a></h2><dl class="item-table"><dt><a class="macro" href="macro.pin.html" title="macro wasmtime_environ::__core::pin::pin">pin</a></dt><dd>通过在局部固定一个 <code>value: T</code> 来构造一个 <code><a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;<a href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html" title="primitive reference">&amp;mut</a> T&gt;</code>。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a></dt><dd>一种将其所指向的值就地固定的指针。</dd><dt><a class="struct" href="struct.UnsafePinned.html" title="struct wasmtime_environ::__core::pin::UnsafePinned">Unsafe<wbr>Pinned</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>此类型提供了一种完全不受常规别名规则约束的方式；具体而言，<code>&amp;mut UnsafePinned&lt;T&gt;</code> 并不保证是唯一指针。这也涵盖了 <code>UnsafeCell</code> 的效果，即 <code>&amp;UnsafePinned&lt;T&gt;</code> 可能指向正在被修改的数据。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.PinSafePointer.html" title="trait wasmtime_environ::__core::pin::PinSafePointer">PinSafe<wbr>Pointer</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>表明该指针与 <a href="struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 组合使用时不会出现异常行为的 Trait。</dd></dl></section></div></main></body></html>

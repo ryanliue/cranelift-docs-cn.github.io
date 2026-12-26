@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="与 `quote!` 相同，但会为宏调用内产生的所有词法单元应用给定的 span。"><title>quote_spanned 位于 quote - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="quote" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">quote_spanned</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../quote/index.html">quote</a><span class="version">1.0.47</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">quote_<wbr>spanned</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#syntax" title="Syntax">Syntax</a></li><li><a href="#hygiene" title="Hygiene">Hygiene</a></li><li><a href="#example" title="Example">Example</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate quote</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">quote</a></div><h1>宏 <span class="macro">quote_<wbr>spanned</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/quote/lib.rs.html#623-628">源码</a> </span></div><pre class="rust item-decl"><code>macro_rules! quote_spanned {
+    ($span:expr=&gt; $($tt:tt)*) =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>与 <code>quote!</code> 相同，但会将给定的 span 应用于宏调用内部产生的所有 token。</p>
+<br>
+<h2 id="syntax"><a class="doc-anchor" href="#syntax">§</a>语法</h2>
+<p>一个类型为 <a href="../proc_macro2/struct.Span.html" title="struct proc_macro2::Span"><code>Span</code></a> 的 span 表达式，后接 <code>=&gt;</code>，再接要引用的词法单元。该 span 表达式应尽量简短——对于超过几个字符的内容，请使用变量。<code>=&gt;</code> 词法单元之前不应有空格。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>span = <span class="comment">/* ... */</span>;
+
+<span class="comment">// On one line, use parentheses.
+</span><span class="kw">let </span>tokens = <span class="macro">quote_spanned!</span>(span=&gt; Box::into_raw(Box::new(#init)));
+
+<span class="comment">// On multiple lines, place the span at the top and use braces.
+</span><span class="kw">let </span>tokens = <span class="macro">quote_spanned!</span> {span=&gt;
+    Box::into_raw(Box::new(#init))
+};</code></pre></div>
+<p><code>=&gt;</code> 之前没有空格可能会让 Rust 程序员感到突兀，而这是有意为之的。这种格式刻意在视觉上设计得略显失衡以引导视线，因为 span 表达式是在过程宏的上下文中求值的，而其余词法单元则是在生成的代码中求值的。</p>
+<br>
+<h2 id="hygiene"><a class="doc-anchor" href="#hygiene">§</a>卫生性</h2>
+<p>任何被插值的词法单元都会保留其 <code>ToTokens</code> 实现所提供的 <code>Span</code> 信息。在 <code>quote_spanned!</code> 调用内部产生的词法单元会被赋予给定的 span 参数指定的 span。</p>
+<br>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<p>以下过程宏代码使用 <code>quote_spanned!</code> 来断言某个特定的 Rust 类型实现了 <a href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync"><code>Sync</code></a> Trait，从而使其引用可以在线程之间安全共享。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>ty_span = ty.span();
+<span class="kw">let </span>assert_sync = <span class="macro">quote_spanned!</span> {ty_span=&gt;
+    <span class="kw">struct </span>_AssertSync <span class="kw">where </span>#ty: Sync;
+};</code></pre></div>
+<p>如果断言失败，用户将会看到如下错误。其输入类型的源码跨度（span）会在错误信息中被高亮显示。</p>
+<div class="example-wrap"><pre class="language-text"><code>error[E0277]: the trait bound `*const (): std::marker::Sync` is not satisfied
+  --&gt; src/main.rs:10:21
+   |
+10 |     static ref PTR: *const () = &amp;();
+   |                     ^^^^^^^^^ `*const ()` cannot be shared between threads safely</code></pre></div>
+<p>在此示例中，重要的是让 where 子句带有用户输入类型的行列位置信息作为 span，以便编译器能够准确定位错误信息。</p>
+</div></details></section></div></main></body></html>

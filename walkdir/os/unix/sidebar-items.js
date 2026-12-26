@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"trait":["DirEntryExt","FileTypeExt","MetadataExt","OpenOptionsExt","PermissionsExt"]};

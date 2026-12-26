@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="本 crate 提供了 `regex` crate 所使用的多种正则引擎。它为每个正则引擎都提供了庞大、广泛且面向“专家”级别的 API。本 crate 提供的正则引擎高度聚焦于有限自动机实现，并明确保证所有搜索的最坏情况时间复杂度均为 `O(m * n)`（其中 `m ~ len(regex)`，`n ~ len(haystack)`）。"><title>regex_automata - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="regex_automata" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate regex_automata</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../regex_automata/index.html">regex_<wbr>automata</a><span class="version">0.4.19</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#table-of-contents" title="Table of contents">Table of contents</a></li><li><a href="#should-i-be-using-this-crate" title="Should I be using this crate?">Should I be using this crate?</a></li><li><a href="#examples" title="Examples">Examples</a><ul><li><a href="#multi-pattern-searches-with-capture-groups" title="Multi-pattern searches with capture groups">Multi-pattern searches with capture groups</a></li><li><a href="#build-a-full-dfa-and-walk-it-manually" title="Build a full DFA and walk it manually">Build a full DFA and walk it manually</a></li><li><a href="#find-all-overlapping-matches" title="Find all overlapping matches">Find all overlapping matches</a></li></ul></li><li><a href="#available-regex-engines" title="Available regex engines">Available regex engines</a></li><li><a href="#api-themes" title="API themes">API themes</a><ul><li><a href="#the-input-abstraction" title="The `Input` abstraction">The <code>Input</code> abstraction</a></li><li><a href="#error-reporting" title="Error reporting">Error reporting</a></li><li><a href="#configuration-and-builders" title="Configuration and Builders">Configuration and Builders</a></li><li><a href="#size-limits" title="Size limits">Size limits</a></li></ul></li><li><a href="#crate-features" title="Crate features">Crate features</a><ul><li><a href="#ecosystem-features" title="Ecosystem features">Ecosystem features</a></li><li><a href="#performance-features" title="Performance features">Performance features</a></li><li><a href="#unicode-features" title="Unicode features">Unicode features</a></li><li><a href="#regex-engine-features" title="Regex engine features">Regex engine features</a></li></ul></li></ul><h3><a href="#modules">Crate 条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>regex_<wbr>automata</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/regex_automata/lib.rs.html#1-651">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>本 crate 提供了 <code>regex</code> crate 所使用的多种正则引擎。它为每个正则引擎都提供了庞大、广泛且面向“专家”级别的 API。本 crate 提供的正则引擎高度聚焦于有限自动机实现，并明确保证所有搜索的最坏情况时间复杂度均为 <code>O(m * n)</code>（其中 <code>m ~ len(regex)</code>，<code>n ~ len(haystack)</code>）。</p>
+<p>本 crate 的首要目标是作为 <code>regex</code> crate 的底层实现细节，次要目标是将其内部实现开放给其他人使用。</p>
+<h2 id="table-of-contents"><a class="doc-anchor" href="#table-of-contents">§</a>目录</h2>
+<ul>
+<li><a href="#should-i-be-using-this-crate">我是否应该使用本 crate？</a> 列出了使用和不使用本 crate 的一些理由。</li>
+<li><a href="#examples">示例</a> 提供了一些可以使用本 crate 完成的小示例。</li>
+<li><a href="#available-regex-engines">可用的正则引擎</a> 提供了本 crate 中所有正则引擎的带超链接列表。</li>
+<li><a href="#api-themes">API 通用主题</a> 讨论了贯穿本 crate 的通用要素。</li>
+<li><a href="#crate-features">Crate 特性</a> 记录了可用的大量 Cargo 特性。</li>
+</ul>
+<h2 id="should-i-be-using-this-crate"><a class="doc-anchor" href="#should-i-be-using-this-crate">§</a>我是否应该使用本 crate？</h2>
+<p>如果你来到这里只是因为想使用正则表达式，那么你首先应该看看 <a href="https://docs.rs/regex"><code>regex</code> crate</a> 是否满足你的需求。它为正则表达式搜索提供了简洁且不易误用的 API。</p>
+<p>如果你来到这里是因为有一些用 <code>regex</code> crate 难以轻松实现的特定需求，那么你或许来对了地方。你很可能最想先探索的是 <a href="meta/index.html" title="mod regex_automata::meta"><code>meta</code> 正则 API</a>。这是因为 <code>regex</code> crate 只是对 <a href="meta/struct.Regex.html" title="struct regex_automata::meta::Regex"><code>meta::Regex</code></a> 的轻量封装，因此其 API 很可能是最容易迁移过去的。与 <code>regex</code> crate 相比，<code>meta::Regex</code> API 支持更多搜索参数并支持多模式搜索，不过在人体工程学（易用性）上稍逊一筹。</p>
+<p>除此之外，下面列出了使用本 crate 的一些非穷尽理由：</p>
+<ul>
+<li>你希望直接分析或使用 <a href="nfa/thompson/struct.NFA.html" title="struct regex_automata::nfa::thompson::NFA">Thompson <code>NFA</code></a>。</li>
+<li>你需要比 <code>regex</code> crate 中 <code>RegexSet</code> 所提供的更强大的多模式搜索功能。本 crate 中的所有正则引擎都支持多模式搜索。</li>
+<li>你希望直接使用 <code>regex</code> crate 的某个内部引擎，因为通过 <code>regex</code> crate 无法实现某些有趣的配置。例如，<a href="hybrid/dfa/struct.Config.html" title="struct regex_automata::hybrid::dfa::Config">惰性 DFA 的配置</a> 提供了数量惊人的选项来控制其执行过程。</li>
+<li>你希望使用更底层的搜索 API。例如，<a href="hybrid/dfa/index.html" title="mod regex_automata::hybrid::dfa">lazy
+DFA</a> 和 <a href="dfa/index.html" title="mod regex_automata::dfa">fully compiled DFAs</a> 都支持通过逐个状态遍历自动机来进行搜索。这在流式搜索或搜索内存中非连续存储的字符串等场景中可能会很有用。</li>
+<li>你希望构建一个完全编译的 DFA，然后 <a href="dfa::dense::DFA::from_bytes">use zero-copy
+deserialization</a> 将其加载到内存中并用于搜索。这种使用场景在仅含 core 的 no-std/no-alloc 环境中同样受到支持。</li>
+<li>你希望在不于正则表达式模式中使用 <code>^</code> 锚点的情况下运行 <a href="struct.Input.html#method.anchored" title="method regex_automata::Input::anchored">anchored searches</a>。</li>
+<li>你需要规避跨多线程共享正则表达式时的竞争问题。<a href="meta/struct.Regex.html#method.search_with" title="method regex_automata::meta::Regex::search_with"><code>meta::Regex::search_with</code></a> API 通过要求调用者提供搜索期间所需的可变暂存空间，从而允许完全绕过任何形式的同步。</li>
+<li>你希望基于 <code>regex</code> crate 的基础设施构建自己的正则引擎。</li>
+</ul>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>本节尝试介绍几个你可以利用本 crate 完成的有趣任务并进行演示。</p>
+<h4 id="multi-pattern-searches-with-capture-groups"><a class="doc-anchor" href="#multi-pattern-searches-with-capture-groups">§</a>带捕获组的多模式搜索</h4>
+<p><code>regex</code> crate 中的 <code>RegexSet</code>（在撰写本文时）一个较为令人困扰的局限是它无法报告匹配位置。在本 crate 中，多模式支持从一开始就被有意设计在内，这意味着它适用于所有正则引擎，甚至对捕获组也同样有效。</p>
+<p>此示例展示了如何搜索多个正则表达式的匹配结果，其中每个正则表达式使用相同的捕获组名称来解析不同的键值对格式。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{meta::Regex, PatternID};
+
+<span class="kw">let </span>re = Regex::new_many(<span class="kw-2">&amp;</span>[
+    <span class="string">r#"(?m)^(?&lt;key&gt;[[:word:]]+)=(?&lt;val&gt;[[:word:]]+)$"#</span>,
+    <span class="string">r#"(?m)^(?&lt;key&gt;[[:word:]]+)="(?&lt;val&gt;[^"]+)"$"#</span>,
+    <span class="string">r#"(?m)^(?&lt;key&gt;[[:word:]]+)='(?&lt;val&gt;[^']+)'$"#</span>,
+    <span class="string">r#"(?m)^(?&lt;key&gt;[[:word:]]+):\s*(?&lt;val&gt;[[:word:]]+)$"#</span>,
+])<span class="question-mark">?</span>;
+<span class="kw">let </span>hay = <span class="string">r#"
+best_album="Blow Your Face Out"
+best_quote='"then as it was, then again it will be"'
+best_year=1973
+best_simpsons_episode: HOMR
+"#</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>kvs = <span class="macro">vec!</span>[];
+<span class="kw">for </span>caps <span class="kw">in </span>re.captures_iter(hay) {
+    <span class="comment">// N.B. One could use capture indices '1' and '2' here
+    // as well. Capture indices are local to each pattern.
+    // (Just like names are.)
+    </span><span class="kw">let </span>key = <span class="kw-2">&amp;</span>hay[caps.get_group_by_name(<span class="string">"key"</span>).unwrap()];
+    <span class="kw">let </span>val = <span class="kw-2">&amp;</span>hay[caps.get_group_by_name(<span class="string">"val"</span>).unwrap()];
+    kvs.push((key, val));
+}
+<span class="macro">assert_eq!</span>(kvs, <span class="macro">vec!</span>[
+    (<span class="string">"best_album"</span>, <span class="string">"Blow Your Face Out"</span>),
+    (<span class="string">"best_quote"</span>, <span class="string">"\"then as it was, then again it will be\""</span>),
+    (<span class="string">"best_year"</span>, <span class="string">"1973"</span>),
+    (<span class="string">"best_simpsons_episode"</span>, <span class="string">"HOMR"</span>),
+]);
+</code></pre></div><h4 id="build-a-full-dfa-and-walk-it-manually"><a class="doc-anchor" href="#build-a-full-dfa-and-walk-it-manually">§</a>构建完整的 DFA 并手动遍历</h4>
+<p>本 crate 中的正则引擎之一是完全编译的 DFA。构建它在最坏情况下需要指数级时间，但一旦构建完成，就可以轻松地对其进行遍历并用于搜索。下面是一个简单的示例，使用其底层 API 手动实现一个简单的锚定搜索。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::{Automaton, dense}, Input};
+
+<span class="kw">let </span>dfa = dense::DFA::new(<span class="string">r"(?-u)\b[A-Z]\w+z\b"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>haystack = <span class="string">"Quartz"</span>;
+
+<span class="comment">// The start state is determined by inspecting the position and the
+// initial bytes of the haystack.
+</span><span class="kw">let </span><span class="kw-2">mut </span>state = dfa.start_state_forward(<span class="kw-2">&amp;</span>Input::new(haystack))<span class="question-mark">?</span>;
+<span class="comment">// Walk all the bytes in the haystack.
+</span><span class="kw">for </span><span class="kw-2">&amp;</span>b <span class="kw">in </span>haystack.as_bytes().iter() {
+    state = dfa.next_state(state, b);
+}
+<span class="comment">// DFAs in this crate require an explicit
+// end-of-input transition if a search reaches
+// the end of a haystack.
+</span>state = dfa.next_eoi_state(state);
+<span class="macro">assert!</span>(dfa.is_match_state(state));
+</code></pre></div>
+<p>或者使用惰性 DFA 完成同样的操作，它可以避免最坏情况下的指数级编译时间，但需要可变暂存空间以便在搜索期间惰性地构建 DFA。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{hybrid::dfa::DFA, Input};
+
+<span class="kw">let </span>dfa = DFA::new(<span class="string">r"(?-u)\b[A-Z]\w+z\b"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = dfa.create_cache();
+<span class="kw">let </span>hay = <span class="string">"Quartz"</span>;
+
+<span class="comment">// The start state is determined by inspecting the position and the
+// initial bytes of the haystack.
+</span><span class="kw">let </span><span class="kw-2">mut </span>state = dfa.start_state_forward(<span class="kw-2">&amp;mut </span>cache, <span class="kw-2">&amp;</span>Input::new(hay))<span class="question-mark">?</span>;
+<span class="comment">// Walk all the bytes in the haystack.
+</span><span class="kw">for </span><span class="kw-2">&amp;</span>b <span class="kw">in </span>hay.as_bytes().iter() {
+    state = dfa.next_state(<span class="kw-2">&amp;mut </span>cache, state, b)<span class="question-mark">?</span>;
+}
+<span class="comment">// DFAs in this crate require an explicit
+// end-of-input transition if a search reaches
+// the end of a haystack.
+</span>state = dfa.next_eoi_state(<span class="kw-2">&amp;mut </span>cache, state)<span class="question-mark">?</span>;
+<span class="macro">assert!</span>(state.is_match());
+</code></pre></div><h4 id="find-all-overlapping-matches"><a class="doc-anchor" href="#find-all-overlapping-matches">§</a>查找所有重叠匹配</h4>
+<p>此示例展示了如何构建 DFA 并使用它查找所有可能的匹配，包括重叠匹配。类似的示例对惰性 DFA 同样有效。这也适用于多模式场景，并会报告多个模式在同一位置匹配时的所有匹配结果。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{
+    dfa::{dense, Automaton, OverlappingState},
+    Input, MatchKind,
+};
+
+<span class="kw">let </span>dfa = dense::DFA::builder()
+    .configure(dense::DFA::config().match_kind(MatchKind::All))
+    .build(<span class="string">r"(?-u)\w{3,}"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>input = Input::new(<span class="string">"homer marge bart lisa maggie"</span>);
+<span class="kw">let </span><span class="kw-2">mut </span>state = OverlappingState::start();
+
+<span class="kw">let </span><span class="kw-2">mut </span>matches = <span class="macro">vec!</span>[];
+<span class="kw">while let </span><span class="prelude-val">Some</span>(hm) = {
+    dfa.try_search_overlapping_fwd(<span class="kw-2">&amp;</span>input, <span class="kw-2">&amp;mut </span>state)<span class="question-mark">?</span>;
+    state.get_match()
+} {
+    matches.push(hm.offset());
+}
+<span class="macro">assert_eq!</span>(matches, <span class="macro">vec!</span>[
+    <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>,        <span class="comment">// hom, home, homer
+    </span><span class="number">9</span>, <span class="number">10</span>, <span class="number">11</span>,      <span class="comment">// mar, marg, marge
+    </span><span class="number">15</span>, <span class="number">16</span>,         <span class="comment">// bar, bart
+    </span><span class="number">20</span>, <span class="number">21</span>,         <span class="comment">// lis, lisa
+    </span><span class="number">25</span>, <span class="number">26</span>, <span class="number">27</span>, <span class="number">28</span>, <span class="comment">// mag, magg, maggi, maggie
+</span>]);
+</code></pre></div><h2 id="available-regex-engines"><a class="doc-anchor" href="#available-regex-engines">§</a>可用的正则引擎</h2>
+<p>以下完整列出了本 crate 提供的所有正则引擎，并对每一个引擎及其适用场景作简要说明。</p>
+<ul>
+<li>[<code>dfa::regex::Regex</code>] 是一个基于 <a href="dfa::dense">dense</a> 或 <a href="dfa::sparse">sparse</a> 完全编译 DFA 的正则引擎。如果你需要本 crate 中速度最快的正则引擎，并且能够承受 DFA 通常所需的高昂内存开销，那么可以选择使用 DFA。完全编译 DFA 的底层 API 由 <a href="dfa::Automaton"><code>Automaton</code> Trait</a> 提供。完全编译的稠密 DFA 可以处理除在非 ASCII 目标文本上搜索带 Unicode 单词边界的正则表达式之外的所有正则表达式。基于完全编译 DFA 的正则表达式只能报告每次匹配的起始和结束位置。</li>
+<li><a href="hybrid/regex/struct.Regex.html" title="struct regex_automata::hybrid::regex::Regex"><code>hybrid::regex::Regex</code></a> 是一个基于惰性构建 DFA 的正则引擎。它的性能特征与完全编译的 DFA 非常相似，但在某些极端（病态）情况下可能会更慢。完全编译的 DFA 还支持更多在惰性 DFA 中不可用的优化，例如状态加速。如果你无法接受完整 DFA 最坏情况下的指数级编译时间，但仍希望在绝大多数情况下获得 DFA 的搜索性能，那么可以使用这种惰性 DFA。基于惰性 DFA 的正则表达式只能报告每次匹配的起始和结束位置。</li>
+<li><a href="dfa/onepass/struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA"><code>dfa::onepass::DFA</code></a> 是一个以 DFA 形式实现的正则引擎，除了每次匹配的起始和结束位置外，还能报告每个捕获组的匹配结果。它的局限在于仅适用于被称为“单遍（one-pass）”的一小部分正则表达式子集。当你需要捕获组匹配且正则表达式满足单遍特性时，你会希望使用它，因为它很可能比其他任何替代方案都快。单遍 DFA 可以处理所有类型的正则表达式，但在所能处理的捕获组数量上有一些合理的限制。</li>
+<li><a href="nfa/thompson/backtrack/struct.BoundedBacktracker.html" title="struct regex_automata::nfa::thompson::backtrack::BoundedBacktracker"><code>nfa::thompson::backtrack::BoundedBacktracker</code></a> 是一个使用回溯的正则引擎，但它会记录已完成的工作以避免灾难性回溯。与单遍 DFA 类似，它也提供每个捕获组的匹配结果。它保持了 <code>O(m * n)</code> 的最坏情况时间界。它通常比单遍 DFA 正则引擎慢，但比 PikeVM 快。它可以处理所有类型的正则表达式，但由于避免重复工作所需的内存开销，通常仅在小目标文本和小正则表达式上表现良好。</li>
+<li><a href="nfa/thompson/pikevm/struct.PikeVM.html" title="struct regex_automata::nfa::thompson::pikevm::PikeVM"><code>nfa::thompson::pikevm::PikeVM</code></a> 是一个能够处理任意大小的所有正则表达式并提供捕获组匹配结果的正则引擎。它通常作为最后手段使用，因为它往往也是速度最慢的正则引擎。</li>
+<li><a href="meta/struct.Regex.html" title="struct regex_automata::meta::Regex"><code>meta::Regex</code></a> 是将上述<em>全部</em>引擎合而为一的元正则引擎。之所以这样做，是因为上述每个引擎都有各自的局限，例如“仅处理部分正则表达式子集”或“通常较慢”。元正则引擎顾及了所有这些局限，并以扬长避短的方式组合各个引擎，力求减轻每个引擎的弱点并发挥其优势。例如，即使惰性 DFA 可能失败，它也会先尝试运行惰性 DFA；一旦失败，它就会改用一个通常更慢但能力更强的正则引擎重新开始搜索。元正则引擎应当作为你的默认选择，只有在有特定理由时才直接使用上述某个具体引擎。</li>
+</ul>
+<h2 id="api-themes"><a class="doc-anchor" href="#api-themes">§</a>API 通用主题</h2>
+<p>尽管每个正则引擎都有各自的 API 和配置选项，但它们都遵循一些共通的设计主题。</p>
+<h4 id="the-input-abstraction"><a class="doc-anchor" href="#the-input-abstraction">§</a><code>Input</code> 抽象</h4>
+<p>本 crate 中的大多数搜索例程都接受任何实现了 <code>Into&lt;Input&gt;</code> 的类型。<code>&amp;str</code> 和 <code>&amp;[u8]</code> 目标字节串都满足这一约束，这意味着像 <code>engine.search("foo")</code> 这样的用法都会如你预期般工作。</p>
+<p>不过，由于接受的是 <code>Into&lt;Input&gt;</code>，调用者可以提供的就不止是目标文本本身。实际上，<a href="struct.Input.html" title="struct regex_automata::Input"><code>Input</code></a> 类型包含更多细节，但简而言之，调用者可以用它来配置搜索的各个方面：</p>
+<ul>
+<li>通过 <a href="struct.Input.html#method.span" title="method regex_automata::Input::span"><code>Input::span</code></a> 或 <a href="struct.Input.html#method.range" title="method regex_automata::Input::range"><code>Input::range</code></a> 指定要搜索的目标文本范围，它可以是目标文本的一个子串。</li>
+<li>通过 <a href="struct.Input.html#method.anchored" title="method regex_automata::Input::anchored"><code>Input::anchored</code></a> 决定是否运行锚定搜索。这允许要求匹配必须从与搜索起始位置相同的偏移量处开始。</li>
+<li>通过 <a href="struct.Input.html#method.earliest" title="method regex_automata::Input::earliest"><code>Input::earliest</code></a> 决定是否要求正则引擎在刚发现匹配时就立即停止。这可用于在确认匹配存在后立即获取其偏移量，而无需等待找到完整的最左优先匹配；也可用于避免迭代时最坏情况下 <code>O(m * n^2)</code> 的时间复杂度。</li>
+</ul>
+<p>出于性能考虑，某些更底层的搜索例程接受 <code>&amp;Input</code>。在这种情况下，可以使用 <code>&amp;Input::new("haystack")</code> 执行简单搜索。</p>
+<h4 id="error-reporting"><a class="doc-anchor" href="#error-reporting">§</a>错误报告</h4>
+<p>本 crate 中大多数（但并非全部）正则引擎在执行搜索时都可能失败。当搜索失败时，调用者无法确定是否存在匹配——也就是说，结果是不确定的。</p>
+<p>在本 crate 的所有情况下，搜索失败都由 <a href="struct.MatchError.html" title="struct regex_automata::MatchError"><code>MatchError</code></a> 表示。可能失败的例程名称都带有 <code>try_</code> 前缀。例如，<a href="hybrid/regex/struct.Regex.html#method.try_search" title="method regex_automata::hybrid::regex::Regex::try_search"><code>hybrid::regex::Regex::try_search</code></a> 可能因多种原因而失败。相反，不会失败或在失败时会 panic 的例程则没有 <code>try_</code> 前缀。例如，<a href="hybrid/regex/struct.Regex.html#method.find" title="method regex_automata::hybrid::regex::Regex::find"><code>hybrid::regex::Regex::find</code></a> 在 <a href="hybrid/regex/struct.Regex.html#method.try_search" title="method regex_automata::hybrid::regex::Regex::try_search"><code>hybrid::regex::Regex::try_search</code></a> 会返回错误的情况下会发生 panic，而 <a href="meta/struct.Regex.html#method.find" title="method regex_automata::meta::Regex::find"><code>meta::Regex::find</code></a> 则永远不会 panic。因此，调用者需要密切关注文档中描述的 panic 条件。</p>
+<p>在大多数情况下，搜索失败的原因要么是可预测的，要么是可配置的，尽管可能会带来一些额外开销。</p>
+<p>可预测失败的一个例子是 <a href="nfa/thompson/backtrack/struct.BoundedBacktracker.html#method.try_search" title="method regex_automata::nfa::thompson::backtrack::BoundedBacktracker::try_search"><code>BoundedBacktracker::try_search</code></a>。也就是说，只要目标文本长度、正则表达式规模与某个常数的乘积超过 <a href="nfa/thompson/backtrack/struct.Config.html#method.visited_capacity" title="method regex_automata::nfa::thompson::backtrack::Config::visited_capacity">configured visited capacity</a>，它就会失败。调用者可以通过 <a href="nfa/thompson/backtrack/struct.BoundedBacktracker.html#method.max_haystack_len" title="method regex_automata::nfa::thompson::backtrack::BoundedBacktracker::max_haystack_len"><code>BoundedBacktracker::max_haystack_len</code></a> 方法根据目标文本长度预测是否会发生失败。虽然从技术上讲可以通过增大访问记录容量来避免这种失败，但对所有输入都这样做并不现实，因为较大的目标文本所需的内存占用会大到不切实际。因此在实践中，如果使用有界回溯器，确实必须妥善处理这种失败情况。</p>
+<p>可配置失败的一个例子出现在为 DFA 启用 Unicode 单词边界的启发式支持时。具体而言，由于本 crate 中的 DFA（单遍 DFA 除外）不支持在非 ASCII 目标字节串上处理 Unicode 单词边界，从包含 Unicode 单词边界的 NFA 构建 DFA 本身就会失败。然而，通过 <a href="hybrid/dfa/struct.Config.html#method.unicode_word_boundary" title="method regex_automata::hybrid::dfa::Config::unicode_word_boundary">配置对 Unicode 单词边界的启发式支持</a>，可以将 DFA 配置为在这种情况下依然能够构建成功。如果构建 DFA 所用的 NFA 包含 Unicode 单词边界，DFA 仍会被构建出来，但会在每个状态上添加特殊转移，使 DFA 在遇到任何非 ASCII 字节时立即失败。这种失败发生在搜索期间，且需要调用者主动选择启用该行为。</p>
+<p>本 crate 中的正则引擎还有其他失败方式，但以上两种应当能体现常见失败的一般模式。处理这些失败在一定程度上是 <a href="meta/index.html" title="mod regex_automata::meta">meta regex
+engine</a> 的职责之一。例如，请注意元正则引擎暴露的 API 既不返回错误也不会 panic。它会妥善处理各个正则引擎可能出现的各种失败方式：要么完全规避可预测的失败（例如有界回溯器），要么在遇到已配置的失败时回退到其他引擎（例如惰性 DFA 因遇到非 ASCII 字节而退出）。</p>
+<h4 id="configuration-and-builders"><a class="doc-anchor" href="#configuration-and-builders">§</a>配置与构建器</h4>
+<p>本 crate 中的大多数正则引擎都配有两种类型以方便构建正则引擎：<code>Config</code> 和 <code>Builder</code>。<code>Config</code> 通常专属于特定的正则引擎，但诸如语法解析和 NFA 编译等其他对象也拥有各自的 <code>Config</code> 类型。<code>Builder</code> 负责接收输入（模式字符串、已解析的模式，甚至直接接收 NFA），并将它们转换为可用于搜索的实际正则引擎。</p>
+<p>构建正则引擎之所以稍显复杂，主要是为了允许与解耦的组件进行组合。例如，你可能希望 <a href="nfa/thompson/struct.Builder.html" title="struct regex_automata::nfa::thompson::Builder">手动构造一个 Thompson NFA</a>，然后直接用它构建正则引擎，而完全不使用正则解析器。另一方面，你也可能希望直接从具体语法构建正则引擎。这正说明了正则引擎的构建为何如此灵活：它不仅需要支持便捷构建，还要支持使用在其他地方构建好的部件来进行构建。</p>
+<p>这也是本 crate 中存在许多不同 <code>Config</code> 结构体的原因。让我们更仔细地看一个例子：<a href="hybrid/regex/struct.Builder.html" title="struct regex_automata::hybrid::regex::Builder"><code>hybrid::regex::Builder</code></a>。它接受三种不同的 <code>Config</code> 类型来配置惰性 DFA 正则的构建：</p>
+<ul>
+<li><a href="hybrid/regex/struct.Builder.html#method.syntax" title="method regex_automata::hybrid::regex::Builder::syntax"><code>hybrid::regex::Builder::syntax</code></a> 接受一个 <a href="util/syntax/struct.Config.html" title="struct regex_automata::util::syntax::Config"><code>util::syntax::Config</code></a>，用于配置 <a href="../regex_syntax/index.html" title="mod regex_syntax"><code>regex-syntax</code></a> crate 中的选项，例如是否不区分大小写匹配。</li>
+<li><a href="hybrid/regex/struct.Builder.html#method.thompson" title="method regex_automata::hybrid::regex::Builder::thompson"><code>hybrid::regex::Builder::thompson</code></a> 接受一个 <a href="nfa/thompson/struct.Config.html" title="struct regex_automata::nfa::thompson::Config"><code>nfa::thompson::Config</code></a>，用于配置 <a href="nfa/thompson/struct.NFA.html" title="struct regex_automata::nfa::thompson::NFA">Thompson NFA</a> 的构建，例如是否构建匹配该正则表达式所描述的反向语言的 NFA。</li>
+<li><a href="hybrid/regex/struct.Builder.html#method.dfa" title="method regex_automata::hybrid::regex::Builder::dfa"><code>hybrid::regex::Builder::dfa</code></a> 接受一个 <a href="hybrid/dfa/struct.Config.html" title="struct regex_automata::hybrid::dfa::Config"><code>hybrid::dfa::Config</code></a>，用于配置构成惰性 DFA 正则引擎的底层一对惰性 DFA 的构建，例如更改用于存储转移表的缓存容量。</li>
+</ul>
+<p>惰性 DFA 正则引擎在 <a href="hybrid/regex/struct.Builder.html#method.build" title="method regex_automata::hybrid::regex::Builder::build"><code>hybrid::regex::Builder::build</code></a> 等方法中会同时使用这三个配置对象；该方法接受包含正则表达式具体语法的模式字符串。它先使用语法配置将其解析为 AST 并转换为 HIR，然后在将 HIR 编译为 NFA 时使用 NFA 配置，最后在将 NFA 惰性地确定化为 DFA 时使用 DFA 配置。</p>
+<p>不过请注意，构建器还提供了 <a href="hybrid/regex/struct.Builder.html#method.build_from_dfas" title="method regex_automata::hybrid::regex::Builder::build_from_dfas"><code>hybrid::regex::Builder::build_from_dfas</code></a> 构造函数。它允许调用者自行构建底层的那对惰性 DFA（一个用于正向搜索以找到匹配的结束位置，另一个用于反向搜索以找到匹配的起始位置），然后据此构建正则引擎。而这对惰性 DFA 本身也有各自的构建器，支持 <a href="hybrid/dfa/struct.Builder.html#method.build_from_nfa" title="method regex_automata::hybrid::dfa::Builder::build_from_nfa">直接从 Thompson NFA 构建</a>。继续层层深入，Thompson NFA 也有自己的编译器，支持 <a href="nfa/thompson/struct.Compiler.html#method.build_from_hir" title="method regex_automata::nfa::thompson::Compiler::build_from_hir">直接从 HIR 构建</a>。惰性 DFA 正则引擎的构建器允许你一路深入到底层的每一环，同时也提供了便捷例程，在无需精细控制每个组件时为你代劳。</p>
+<p><a href="meta/index.html" title="mod regex_automata::meta">meta regex engine</a> 就是充分利用这些构建器全部灵活性的一个绝佳示例。它往往不仅需要精确控制每个组件，还需要在多个正则引擎之间共享这些组件。（大多数共享都是通过内部引用计数实现的。例如，<a href="nfa/thompson/struct.NFA.html" title="struct regex_automata::nfa::thompson::NFA"><code>NFA</code></a> 在内部采用引用计数，因此克隆开销很低。）</p>
+<h4 id="size-limits"><a class="doc-anchor" href="#size-limits">§</a>大小限制</h4>
+<p>与 <code>regex</code> crate 不同，<code>regex-automata</code> crate 特意在默认情况下不启用任何大小限制。这意味着使用本 crate 的用户在处理不受信任的模式时必须格外小心。也就是说，由于叠加有界重复会导致体积呈指数级增长，仅凭一个很小的模式字符串就有可能构建出非常庞大的内部正则对象。例如，由模式 <code>a{10}{10}{10}{10}{10}{10}{10}</code> 构建出的 NFA 会超过 240MB。</p>
+<p>本 crate 提供了多种大小限制选项。如果你正在构建的对象涉及一项或多项大小限制，则可以通过相应 <code>Config</code> 类型上的方法进行配置。</p>
+<h2 id="crate-features"><a class="doc-anchor" href="#crate-features">§</a>Crate 特性</h2>
+<p>本 crate 拥有数量繁多的特性。其核心理念是让你能够根据具体使用场景控制引入多少功能，因为完整的 crate 相当庞大，可能会显著增加编译时间和二进制文件体积。</p>
+<p>最精简但实用的配置是禁用所有默认特性，仅启用 <code>dfa-search</code>。这样只会引入 DFA 的反序列化和搜索例程，而不依赖 <code>std</code> 或 <code>alloc</code>。这确实需要预先生成并序列化一个 DFA 然后将其存储在某处，但它允许在独立（freestanding）或嵌入式环境中执行正则表达式搜索。</p>
+<p>由于特性数量众多，它们被划分为了几个分组。</p>
+<p>默认特性集合为：<code>std</code>、<code>syntax</code>、<code>perf</code>、<code>unicode</code>、<code>meta</code>、<code>nfa</code>、<code>dfa</code> 和 <code>hybrid</code>。基本上，默认会启用除 <code>logging</code> 这类开发相关特性之外的所有特性。</p>
+<h4 id="ecosystem-features"><a class="doc-anchor" href="#ecosystem-features">§</a>生态系统特性</h4>
+<ul>
+<li><strong>std</strong> - 启用标准库的使用。就 API 而言，这通常仅意味着错误类型实现了 <code>std::error::Error</code> Trait。此外，<code>std</code> 有时还能让代码运行得更快，例如使用 <code>HashMap</code> 替代 <code>BTreeMap</code>。（<code>std</code> 特性对于 <code>aho-corasick</code> 和 <code>memchr</code> 等依赖项更为重要，因为启用某些类别的 SIMD 优化需要 <code>std</code>。）启用 <code>std</code> 会自动启用 <code>alloc</code>。</li>
+<li><strong>alloc</strong> - 启用 <code>alloc</code> 库的使用。本 crate 中的大多数 API 都需要此特性，主要例外是使用完全编译的 DFA 进行反序列化和搜索。</li>
+<li><strong>logging</strong> - 添加对 <code>log</code> crate 的依赖，并使本 crate 输出不同实用程度的日志消息。这些日志消息在尝试理解元正则引擎的内部行为时尤其有用。</li>
+</ul>
+<h4 id="performance-features"><a class="doc-anchor" href="#performance-features">§</a>性能特性</h4>
+<p><strong>注意</strong>：要获得 SIMD 带来的性能优势，必须启用 <code>std</code>。任何 <code>perf-*</code> 特性都不会隐式启用 <code>std</code>。</p>
+<ul>
+<li><strong>perf</strong> - 启用以下所有特性。</li>
+<li><strong>perf-inline</strong> - 启用后，会在（许多）关键位置使用 <code>inline(always)</code> 以提升性能，代价是编译时间变长和二进制体积增大。</li>
+<li><strong>perf-literal</strong> - 启用所有与字面量相关的优化。
+<ul>
+<li><strong>perf-literal-substring</strong> - 启用所有单子串字面量优化。这包括添加对 <code>memchr</code> crate 的依赖。</li>
+<li><strong>perf-literal-multisubstring</strong> - 启用所有多子串字面量优化。这包括添加对 <code>aho-corasick</code> crate 的依赖。</li>
+</ul>
+</li>
+</ul>
+<h4 id="unicode-features"><a class="doc-anchor" href="#unicode-features">§</a>Unicode 特性</h4>
+<ul>
+<li><strong>unicode</strong> - 启用所有 Unicode 特性。此 feature 默认启用，并将始终涵盖所有 Unicode 特性，即使未来新增更多特性也是如此。</li>
+<li><strong>unicode-age</strong> - 提供 <a href="https://www.unicode.org/reports/tr44/tr44-24.html#Character_Age">Unicode <code>Age</code> 属性</a> 的数据。这使得可以使用 <code>\p{Age:6.0}</code> 之类的字符类来指代 Unicode 6.0 中首次引入的所有码点</li>
+<li><strong>unicode-bool</strong> - 提供众多 Unicode 布尔属性的数据。此处未列出完整清单，但包含 <code>Alphabetic</code>、<code>Emoji</code>、<code>Lowercase</code>、<code>Math</code>、<code>Uppercase</code> 和 <code>White_Space</code> 等属性。</li>
+<li><strong>unicode-case</strong> - 提供基于 <a href="https://www.unicode.org/reports/tr18/#Simple_Loose_Matches">Unicode“简单宽松匹配（simple loose matches）”规范</a> 进行大小写不敏感匹配所需的数据。</li>
+<li><strong>unicode-gencat</strong> - 提供 <a href="https://www.unicode.org/reports/tr44/tr44-24.html#General_Category_Values">Unicode 通用类别</a> 的数据。这包括但不限于 <code>Decimal_Number</code>、<code>Letter</code>、<code>Math_Symbol</code>、<code>Number</code> 和 <code>Punctuation</code>。</li>
+<li><strong>unicode-perl</strong> - 提供支持 Unicode 感知 Perl 字符类（对应 <code>\w</code>、<code>\s</code> 和 <code>\d</code>）所需的数据。使用 Unicode 感知单词边界断言也需要此数据。请注意，如果禁用此 feature，<code>\s</code> 和 <code>\d</code> 字符类仍然可用——前提分别是启用了 <code>unicode-bool</code> 和 <code>unicode-gencat</code> feature。</li>
+<li><strong>unicode-script</strong> - 提供 <a href="https://www.unicode.org/reports/tr24/">Unicode 文字与文字扩展</a> 的数据。这包括但不限于 <code>Arabic</code>、<code>Cyrillic</code>、<code>Hebrew</code>、<code>Latin</code> 和 <code>Thai</code>。</li>
+<li><strong>unicode-segment</strong> - 提供实现 <a href="https://www.unicode.org/reports/tr29/">Unicode 文本分段算法</a> 所用属性所需的数据。这使得可以使用 <code>\p{gcb=Extend}</code>、<code>\p{wb=Katakana}</code> 和 <code>\p{sb=ATerm}</code> 之类的字符类。</li>
+<li><strong>unicode-word-boundary</strong> - 启用正则表达式中对 Unicode 单词边界（即 <code>\b</code>）的支持。当同时启用此特性和 <code>unicode-perl</code> 时，会使用 <code>regex-syntax</code> 中的数据表来实现 Unicode 单词边界。不过，即使未将 <code>regex-syntax</code> 启用为依赖项，也仍然可以启用此特性；此时会导致 <code>regex-automata</code> 打包其自带的数据表，否则该表会与 <code>regex-syntax</code> 的数据表重复。</li>
+</ul>
+<h4 id="regex-engine-features"><a class="doc-anchor" href="#regex-engine-features">§</a>正则引擎特性</h4>
+<ul>
+<li><strong>syntax</strong> - 启用对 <code>regex-syntax</code> 的依赖。这使得可以使用从模式字符串构建正则引擎的 API。如果没有 <code>regex-syntax</code> 依赖，构建正则引擎的唯一途径通常是反序列化先前构建好的 DFA，或者使用其 <a href="nfa/thompson/struct.Builder.html" title="struct regex_automata::nfa::thompson::Builder">builder API</a> 手动组装 NFA。一旦拥有了 NFA，你就可以构建本 crate 中的任意正则引擎。<code>syntax</code> 特性还会同时启用 <code>alloc</code>。</li>
+<li><strong>meta</strong> - 启用元正则引擎。这也会同时启用 <code>syntax</code> 和 <code>nfa-pikevm</code> 特性，因为这两者是所需的最低要求。元正则引擎受益于启用任何其他正则引擎，并在合适的时候自动使用它们。</li>
+<li><strong>nfa</strong> - 启用以下所有与 NFA 相关的特性。
+<ul>
+<li><strong>nfa-thompson</strong> - 启用 Thompson NFA API。这会启用 <code>alloc</code>。</li>
+<li><strong>nfa-pikevm</strong> - 启用 PikeVM 正则引擎。这会启用 <code>nfa-thompson</code>。</li>
+<li><strong>nfa-backtrack</strong> - 启用有界回溯器正则引擎。这会启用 <code>nfa-thompson</code>。</li>
+</ul>
+</li>
+<li><strong>dfa</strong> - 启用以下所有与 DFA 相关的特性。
+<ul>
+<li><strong>dfa-build</strong> - 启用从 NFA 确定化构建 DFA 的 API。这会启用 <code>nfa-thompson</code> 和 <code>dfa-search</code>。</li>
+<li><strong>dfa-search</strong> - 启用使用 DFA 进行搜索的 API。</li>
+<li><strong>dfa-onepass</strong> - 启用单遍 DFA API。这会启用 <code>nfa-thompson</code>。</li>
+</ul>
+</li>
+<li><strong>hybrid</strong> - 启用混合 NFA/DFA 或“惰性 DFA”正则引擎。这会启用 <code>alloc</code> 和 <code>nfa-thompson</code>。</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="dfa/index.html" title="mod regex_automata::dfa">dfa</a></dt><dd>用于构建确定性有限自动机（DFA）并使用其进行搜索的模块。</dd><dt><a class="mod" href="hybrid/index.html" title="mod regex_automata::hybrid">hybrid</a></dt><dd>用于构建惰性确定性有限自动机（DFA）并使用其进行搜索的模块。</dd><dt><a class="mod" href="meta/index.html" title="mod regex_automata::meta">meta</a></dt><dd>提供一个自动组合多个其他正则匹配器的正则匹配器。</dd><dt><a class="mod" href="nfa/index.html" title="mod regex_automata::nfa">nfa</a></dt><dd>提供非确定性有限自动机（NFA）以及使用它们的正则引擎。</dd><dt><a class="mod" href="util/index.html" title="mod regex_automata::util">util</a></dt><dd>一组提供在多种正则引擎中都通用的实用 API 的模块集合。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.HalfMatch.html" title="struct regex_automata::HalfMatch">Half<wbr>Match</a></dt><dd>对 DFA 报告的“半个”匹配结果的表示。</dd><dt><a class="struct" href="struct.Input.html" title="struct regex_automata::Input">Input</a></dt><dd>正则表达式搜索的参数，包括要搜索的目标文本。</dd><dt><a class="struct" href="struct.Match.html" title="struct regex_automata::Match">Match</a></dt><dd>对正则引擎所报告的匹配结果的表示。</dd><dt><a class="struct" href="struct.MatchError.html" title="struct regex_automata::MatchError">Match<wbr>Error</a></dt><dd>表示搜索在报告是否存在匹配之前就已停止的错误。</dd><dt><a class="struct" href="struct.PatternID.html" title="struct regex_automata::PatternID">PatternID</a></dt><dd>正则模式的标识符，由 <a href="util/primitives/struct.SmallIndex.html" title="struct regex_automata::util::primitives::SmallIndex"><code>SmallIndex</code></a> 表示。</dd><dt><a class="struct" href="struct.PatternSet.html" title="struct regex_automata::PatternSet">Pattern<wbr>Set</a></dt><dd>一组 <code>PatternID</code> 的集合。</dd><dt><a class="struct" href="struct.PatternSetInsertError.html" title="struct regex_automata::PatternSetInsertError">Pattern<wbr>SetInsert<wbr>Error</a></dt><dd>当 <code>PatternID</code> 未能插入到 <code>PatternSet</code> 中时发生的错误。</dd><dt><a class="struct" href="struct.PatternSetIter.html" title="struct regex_automata::PatternSetIter">Pattern<wbr>SetIter</a></dt><dd>遍历 <a href="struct.PatternSet.html" title="struct regex_automata::PatternSet"><code>PatternSet</code></a> 中所有模式标识符的迭代器。</dd><dt><a class="struct" href="struct.Span.html" title="struct regex_automata::Span">Span</a></dt><dd>对正则引擎所报告的范围（span）的表示。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.Anchored.html" title="enum regex_automata::Anchored">Anchored</a></dt><dd>要执行的锚定搜索类型。</dd><dt><a class="enum" href="enum.MatchErrorKind.html" title="enum regex_automata::MatchErrorKind">Match<wbr>Error<wbr>Kind</a></dt><dd><a href="struct.MatchError.html" title="struct regex_automata::MatchError"><code>MatchError</code></a> 的底层错误类型。</dd><dt><a class="enum" href="enum.MatchKind.html" title="enum regex_automata::MatchKind">Match<wbr>Kind</a></dt><dd>用于正则模式的匹配语义种类。</dd></dl></section></div></main></body></html>

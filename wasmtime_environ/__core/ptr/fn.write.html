@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用给定值覆写某个内存位置，而不读取或丢弃旧值。"><title>write 位于 wasmtime_environ::__core::ptr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">write</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">write</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#safety" title="Safety">Safety</a></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>ptr</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">ptr</a></div><h1>函数 <span class="fn">write</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0, const since 1.83.0">1.6.0 (const: 1.83.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/ptr/mod.rs.html#1939">源码</a> </span></div><pre class="rust item-decl"><code>pub const unsafe fn write&lt;T&gt;(dst: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*mut T</a>, src: T)</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用给定值覆写某个内存位置，而不读取或丢弃旧值。</p>
+<p><code>write</code> 不会丢弃 <code>dst</code> 处的内容。这是安全的，但可能会导致内存分配或资源泄漏，因此应小心避免覆写本应被丢弃的对象。</p>
+<p>此外，它也不会丢弃 <code>src</code>。从语义上讲，<code>src</code> 被移动到了 <code>dst</code> 所指向的位置。</p>
+<p>这适用于初始化未初始化的内存，或覆写先前已通过 <a href="fn.read.html" title="fn wasmtime_environ::__core::ptr::read"><code>read</code></a> 读取过的内存。</p>
+<h2 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h2>
+<p>若违反以下任一条件，则行为未定义：</p>
+<ul>
+<li>
+<p><code>dst</code> 在写入时必须是 <a href="index.html#safety" title="mod wasmtime_environ::__core::ptr">valid</a> 的，或者 <code>T</code> 必须是零大小类型（ZST）。</p>
+</li>
+<li>
+<p><code>dst</code> 必须正确对齐。如果不满足此条件，请使用 <a href="fn.write_unaligned.html" title="fn wasmtime_environ::__core::ptr::write_unaligned"><code>write_unaligned</code></a>。</p>
+</li>
+</ul>
+<p>请注意，即使 <code>T</code> 的大小为 <code>0</code>，该指针也必须正确对齐。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>基本用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span><span class="kw-2">mut </span>x = <span class="number">0</span>;
+<span class="kw">let </span>y = <span class="kw-2">&amp;mut </span>x <span class="kw">as </span><span class="kw-2">*mut </span>i32;
+<span class="kw">let </span>z = <span class="number">12</span>;
+
+<span class="kw">unsafe </span>{
+    std::ptr::write(y, z);
+    <span class="macro">assert_eq!</span>(std::ptr::read(y), <span class="number">12</span>);
+}</code></pre></div>
+<p>手动实现 <a href="../mem/fn.swap.html" title="fn wasmtime_environ::__core::mem::swap"><code>mem::swap</code></a>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::ptr;
+
+<span class="kw">fn </span>swap&lt;T&gt;(a: <span class="kw-2">&amp;mut </span>T, b: <span class="kw-2">&amp;mut </span>T) {
+    <span class="kw">unsafe </span>{
+        <span class="comment">// Create a bitwise copy of the value at `a` in `tmp`.
+        </span><span class="kw">let </span>tmp = ptr::read(a);
+
+        <span class="comment">// Exiting at this point (either by explicitly returning or by
+        // calling a function which panics) would cause the value in `tmp` to
+        // be dropped while the same value is still referenced by `a`. This
+        // could trigger undefined behavior if `T` is not `Copy`.
+
+        // Create a bitwise copy of the value at `b` in `a`.
+        // This is safe because mutable references cannot alias.
+        </span>ptr::copy_nonoverlapping(b, a, <span class="number">1</span>);
+
+        <span class="comment">// As above, exiting here could trigger undefined behavior because
+        // the same value is referenced by `a` and `b`.
+
+        // Move `tmp` into `b`.
+        </span>ptr::write(b, tmp);
+
+        <span class="comment">// `tmp` has been moved (`write` takes ownership of its second argument),
+        // so nothing is dropped implicitly here.
+    </span>}
+}
+
+<span class="kw">let </span><span class="kw-2">mut </span>foo = <span class="string">"foo"</span>.to_owned();
+<span class="kw">let </span><span class="kw-2">mut </span>bar = <span class="string">"bar"</span>.to_owned();
+
+swap(<span class="kw-2">&amp;mut </span>foo, <span class="kw-2">&amp;mut </span>bar);
+
+<span class="macro">assert_eq!</span>(foo, <span class="string">"bar"</span>);
+<span class="macro">assert_eq!</span>(bar, <span class="string">"foo"</span>);</code></pre></div></div></details></section></div></main></body></html>

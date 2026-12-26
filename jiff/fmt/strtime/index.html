@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="支持“printf”风格的解析与格式化。"><title>jiff::fmt::strtime - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="jiff" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module strtime</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../jiff/index.html">jiff</a><span class="version">0.2.46</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module strtime</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#example" title="Example">Example</a></li><li><a href="#usage" title="Usage">Usage</a></li><li><a href="#advice" title="Advice">Advice</a></li><li><a href="#conversion-specifications" title="Conversion specifications">Conversion specifications</a></li><li><a href="#conditionally-unsupported" title="Conditionally unsupported">Conditionally unsupported</a></li><li><a href="#unsupported" title="Unsupported">Unsupported</a></li></ul><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In jiff::<wbr>fmt</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">jiff</a>::<wbr><a href="../index.html">fmt</a></div><h1>模块 <span>strtime</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/jiff/fmt/strtime/mod.rs.html#1-3665">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>支持“printf”风格的解析与格式化。</p>
+<p>尽管本模块公开的例程与对应的 POSIX 函数 <a href="https://pubs.opengroup.org/onlinepubs/009695399/functions/strptime.html"><code>strptime</code></a> 和 <a href="https://pubs.opengroup.org/onlinepubs/009695399/functions/strftime.html"><code>strftime</code></a> 非常相似，但让格式化机制精确匹配 POSIX 语义并非其目标。</p>
+<p>如果你需要 Jiff 尚未支持的转换说明符，请<a href="https://github.com/BurntSushi/jiff/issues/new">创建新 issue</a>。</p>
+<p>本模块中的格式化和解析目前不支持任何形式的本地化。关于 Jiff 中本地化主题的相关内容，请参阅<a href="https://github.com/BurntSushi/jiff/issues/4">this issue</a>。</p>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<p>这展示了如何解析民用日期及其星期：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::civil::Date;
+
+<span class="kw">let </span>date = Date::strptime(<span class="string">"%Y-%m-%d is a %A"</span>, <span class="string">"2024-07-15 is a Monday"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(date.to_string(), <span class="string">"2024-07-15"</span>);
+<span class="comment">// Leading zeros are optional for numbers in all cases:
+</span><span class="kw">let </span>date = Date::strptime(<span class="string">"%Y-%m-%d is a %A"</span>, <span class="string">"2024-07-15 is a Monday"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(date.to_string(), <span class="string">"2024-07-15"</span>);
+<span class="comment">// Parsing does error checking! 2024-07-15 was not a Tuesday.
+</span><span class="macro">assert!</span>(Date::strptime(<span class="string">"%Y-%m-%d is a %A"</span>, <span class="string">"2024-07-15 is a Tuesday"</span>).is_err());
+</code></pre></div>
+<p>而下面展示了如何使用时区缩写格式化带时区的日期时间：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::civil::date;
+
+<span class="kw">let </span>zdt = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">15</span>).at(<span class="number">17</span>, <span class="number">30</span>, <span class="number">59</span>, <span class="number">0</span>).in_tz(<span class="string">"Australia/Hobart"</span>)<span class="question-mark">?</span>;
+<span class="comment">// %-I instead of %I means no padding.
+</span><span class="kw">let </span>string = zdt.strftime(<span class="string">"%A, %B %d, %Y at %-I:%M%P %Z"</span>).to_string();
+<span class="macro">assert_eq!</span>(string, <span class="string">"Monday, July 15, 2024 at 5:30pm AEST"</span>);
+</code></pre></div>
+<p>或者解析带有 IANA 时区标识符的带时区日期时间：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, Zoned};
+
+<span class="kw">let </span>zdt = Zoned::strptime(
+    <span class="string">"%A, %B %d, %Y at %-I:%M%P %:Q"</span>,
+    <span class="string">"Monday, July 15, 2024 at 5:30pm Australia/Hobart"</span>,
+)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(
+    zdt,
+    date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">15</span>).at(<span class="number">17</span>, <span class="number">30</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"Australia/Hobart"</span>)<span class="question-mark">?</span>,
+);
+</code></pre></div><h2 id="usage"><a class="doc-anchor" href="#usage">§</a>用法</h2>
+<p>在大多数情况下，你可以使用对应日期时间类型上的 <code>strptime</code> 和 <code>strftime</code> 方法，例如 <a href="../../struct.Zoned.html#method.strptime" title="associated function jiff::Zoned::strptime"><code>Zoned::strptime</code></a> 和 <a href="../../struct.Zoned.html#method.strftime" title="method jiff::Zoned::strftime"><code>Zoned::strftime</code></a>。不过，本模块中的 <a href="struct.BrokenDownTime.html" title="struct jiff::fmt::strtime::BrokenDownTime"><code>BrokenDownTime</code></a> 类型提供了更精细的控制能力。</p>
+<p>例如，假设 <code>t</code> 是一个 <code>civil::Time</code>，那么 <code>t.strftime("%Y").to_string()</code> 实际上会 panic，因为 <code>civil::Time</code> 没有年份。虽然底层的格式化机制实际上会返回错误，但由于经过了 <code>std::fmt::Display</code> 和 <code>std::string::ToString</code> API，该错误会被转化为 panic。</p>
+<p>相比之下，<a href="struct.BrokenDownTime.html#method.format" title="method jiff::fmt::strtime::BrokenDownTime::format"><code>BrokenDownTime::format</code></a>（或直接使用 <a href="fn.format.html" title="fn jiff::fmt::strtime::format"><code>format</code></a>）可以在不发生任何 panic 的情况下向你报告错误：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::time, fmt::strtime};
+
+<span class="kw">let </span>t = time(<span class="number">23</span>, <span class="number">59</span>, <span class="number">59</span>, <span class="number">0</span>);
+<span class="macro">assert_eq!</span>(
+    strtime::format(<span class="string">"%Y"</span>, t).unwrap_err().to_string(),
+    <span class="string">"strftime formatting failed: %Y failed: requires date to format"</span>,
+);</code></pre></div><h2 id="advice"><a class="doc-anchor" href="#advice">§</a>使用建议</h2>
+<p>本模块支持的格式化机制表达能力并不特别强。其模式语言只是由字面量和任意空白字符穿插在转换说明符之间的简单序列。这意味着你有时需要在各组件之间使用分隔符或空格。例如，这样写没有问题：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::fmt::strtime;
+
+<span class="kw">let </span>date = strtime::parse(<span class="string">"%Y%m%d"</span>, <span class="string">"20240715"</span>)<span class="question-mark">?</span>.to_date()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(date.to_string(), <span class="string">"2024-07-15"</span>);</code></pre></div>
+<p>但这样写则存在歧义（年份是 <code>999</code> 还是 <code>9990</code>？）：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::fmt::strtime;
+
+<span class="macro">assert!</span>(strtime::parse(<span class="string">"%Y%m%d"</span>, <span class="string">"9990715"</span>).is_err());</code></pre></div>
+<p>在这种情况下，由于年份默认贪婪匹配最多 4 位数字，<code>9990</code> 会被解析为年份。又由于月份默认贪婪匹配最多 2 位数字，<code>71</code> 会被解析为月份，从而导致日无效。如果你预期你的日期时间始终使用 4 位数字表示年份，那么省略分隔符或许没有问题。例如，年份 <code>999</code> 可以写成带前导零的形式：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::fmt::strtime;
+
+<span class="kw">let </span>date = strtime::parse(<span class="string">"%Y%m%d"</span>, <span class="string">"09990715"</span>)<span class="question-mark">?</span>.to_date()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(date.to_string(), <span class="string">"0999-07-15"</span>);
+<span class="comment">// Indeed, the leading zero is written by default when
+// formatting, since years are padded out to 4 digits
+// by default:
+</span><span class="macro">assert_eq!</span>(date.strftime(<span class="string">"%Y%m%d"</span>).to_string(), <span class="string">"09990715"</span>);
+</code></pre></div>
+<p>这里的核心建议是：对于那些原本处理起来很繁琐的临时性任务，这些 API 会非常趁手。例如，我曾经写过一个工具从我的短信 XML 导出文件中提取数据，其中使用的日期格式之一是 <code>Apr 1, 2022 20:46:15</code>。它并不对应任何标准，虽然用正则表达式解析它不算太难，但相当烦人，尤其是因为包含英文月份缩写。这恰恰是本模块大显身手的应用场景。</p>
+<p>如果本模块的格式化机制对你的用例而言不够灵活，且你无法控制该格式，建议自行编写专用解析器（或许可以借助正则表达式）。此格式化机制的表达能力不太可能得到大幅提升。（尽管增加新的转换说明符是有可能的。）</p>
+<h2 id="conversion-specifications"><a class="doc-anchor" href="#conversion-specifications">§</a>转换说明</h2>
+<p>下表列出了该格式所支持的全部转换说明符。尽管大多数转换说明符在解析和格式化中都按原样支持，但仍存在一些差异。存在差异之处已在下表中注明。</p>
+<p>在解析时，每当转换说明符匹配一组枚举字符串时，匹配过程不区分 ASCII 大小写。</p>
+<div class="table"><table><thead><tr><th>说明符</th><th>示例</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>%%</code></td><td><code>%%</code></td><td>字面量 <code>%</code>。</td></tr>
+<tr><td><code>%A</code>, <code>%a</code></td><td><code>Sunday</code>, <code>Sun</code></td><td>分别为完整星期名称和缩写星期名称。</td></tr>
+<tr><td><code>%B</code>, <code>%b</code>, <code>%h</code></td><td><code>June</code>, <code>Jun</code>, <code>Jun</code></td><td>分别为完整月份名称和缩写月份名称。</td></tr>
+<tr><td><code>%C</code></td><td><code>20</code></td><td>年份的世纪部分。不填充。</td></tr>
+<tr><td><code>%c</code></td><td><code>2024 M07 14, Sun 17:31:59</code></td><td>通过 <a href="trait.Custom.html" title="trait jiff::fmt::strtime::Custom"><code>Custom</code></a> 表示的日期与时钟时间。仅支持格式化。</td></tr>
+<tr><td><code>%D</code></td><td><code>7/14/24</code></td><td>等价于 <code>%m/%d/%y</code>。</td></tr>
+<tr><td><code>%d</code>, <code>%e</code></td><td><code>25</code>, <code> 5</code></td><td>月份中的第几天。<code>%d</code> 以零填充，<code>%e</code> 以空格填充。</td></tr>
+<tr><td><code>%F</code></td><td><code>2024-07-14</code></td><td>等价于 <code>%Y-%m-%d</code>。</td></tr>
+<tr><td><code>%f</code></td><td><code>000456</code></td><td>小数秒，最高精确到纳秒。</td></tr>
+<tr><td><code>%.f</code></td><td><code>.000456</code></td><td>可选的小数秒（带小数点），最高精确到纳秒。</td></tr>
+<tr><td><code>%G</code></td><td><code>2024</code></td><td><a href="https://en.wikipedia.org/wiki/ISO_week_date">ISO 8601 基于周的</a>年份。以零填充至 4 位数字。</td></tr>
+<tr><td><code>%g</code></td><td><code>24</code></td><td>两位数的 <a href="https://en.wikipedia.org/wiki/ISO_week_date">ISO 8601 基于周的</a>年份。仅表示 1969-2068。以零填充。</td></tr>
+<tr><td><code>%H</code></td><td><code>23</code></td><td>24 小时制中的小时。以零填充。</td></tr>
+<tr><td><code>%I</code></td><td><code>11</code></td><td>12 小时制中的小时。以零填充。</td></tr>
+<tr><td><code>%j</code></td><td><code>060</code></td><td>一年中的第几天。范围为 <code>1..=366</code>。以零填充至 3 位数字。</td></tr>
+<tr><td><code>%k</code></td><td><code>15</code></td><td>24 小时制中的小时。以空格填充。</td></tr>
+<tr><td><code>%l</code></td><td><code> 3</code></td><td>12 小时制中的小时。以空格填充。</td></tr>
+<tr><td><code>%M</code></td><td><code>04</code></td><td>分钟。以零填充。</td></tr>
+<tr><td><code>%m</code></td><td><code>01</code></td><td>月份。以零填充。</td></tr>
+<tr><td><code>%N</code></td><td><code>123456000</code></td><td>小数秒，最高精确到纳秒。为 <code>%9f</code> 的别名。</td></tr>
+<tr><td><code>%n</code></td><td><code>\n</code></td><td>格式化为换行符。解析时匹配任意空白字符。</td></tr>
+<tr><td><code>%P</code></td><td><code>am</code></td><td>表示时间处于上午（am）还是下午（pm），小写。</td></tr>
+<tr><td><code>%p</code></td><td><code>PM</code></td><td>表示时间处于上午（AM）还是下午（PM），大写。</td></tr>
+<tr><td><code>%Q</code></td><td><code>America/New_York</code>, <code>+0530</code></td><td>IANA 时区标识符，若不存在则为 <code>%z</code>。</td></tr>
+<tr><td><code>%:Q</code></td><td><code>America/New_York</code>, <code>+05:30</code></td><td>IANA 时区标识符，若不存在则为 <code>%:z</code>。</td></tr>
+<tr><td><code>%q</code></td><td><code>4</code></td><td>一年中的季度。仅支持格式化。</td></tr>
+<tr><td><code>%R</code></td><td><code>23:30</code></td><td>等价于 <code>%H:%M</code>。</td></tr>
+<tr><td><code>%r</code></td><td><code>8:30:00 AM</code></td><td>通过 <a href="trait.Custom.html" title="trait jiff::fmt::strtime::Custom"><code>Custom</code></a> 表示的 12 小时制时间。仅支持格式化。</td></tr>
+<tr><td><code>%S</code></td><td><code>59</code></td><td>秒。以零填充。</td></tr>
+<tr><td><code>%s</code></td><td><code>1737396540</code></td><td>Unix 时间戳，单位为秒。</td></tr>
+<tr><td><code>%T</code></td><td><code>23:30:59</code></td><td>等价于 <code>%H:%M:%S</code>。</td></tr>
+<tr><td><code>%t</code></td><td><code>\t</code></td><td>格式化为制表符。解析时匹配任意空白字符。</td></tr>
+<tr><td><code>%U</code></td><td><code>03</code></td><td>周数。第 1 周是从星期日开始的第一个周。以零填充。</td></tr>
+<tr><td><code>%u</code></td><td><code>7</code></td><td>以星期一为 <code>1</code> 开始的星期中的第几天。</td></tr>
+<tr><td><code>%V</code></td><td><code>05</code></td><td><a href="https://en.wikipedia.org/wiki/ISO_week_date">ISO 8601 基于周的</a>日历中的周数。以零填充。</td></tr>
+<tr><td><code>%W</code></td><td><code>03</code></td><td>周数。第 1 周是从星期一开始的第一个周。以零填充。</td></tr>
+<tr><td><code>%w</code></td><td><code>0</code></td><td>以星期日为 <code>0</code> 开始的星期中的第几天。</td></tr>
+<tr><td><code>%X</code></td><td><code>17:31:59</code></td><td>通过 <a href="trait.Custom.html" title="trait jiff::fmt::strtime::Custom"><code>Custom</code></a> 表示的时钟时间。仅支持格式化。</td></tr>
+<tr><td><code>%x</code></td><td><code>2024 M07 14</code></td><td>通过 <a href="trait.Custom.html" title="trait jiff::fmt::strtime::Custom"><code>Custom</code></a> 表示的日期。仅支持格式化。</td></tr>
+<tr><td><code>%Y</code></td><td><code>2024</code></td><td>完整年份，包含世纪。以零填充至 4 位数字。</td></tr>
+<tr><td><code>%y</code></td><td><code>24</code></td><td>两位数的年份。仅表示 1969-2068。以零填充。</td></tr>
+<tr><td><code>%Z</code></td><td><code>EDT</code></td><td>时区缩写。仅支持格式化。</td></tr>
+<tr><td><code>%z</code></td><td><code>+0530</code></td><td>格式为 <code>[+-]HHMM[SS]</code> 的时区偏移量。</td></tr>
+<tr><td><code>%:z</code></td><td><code>+05:30</code></td><td>格式为 <code>[+-]HH:MM[:SS]</code> 的时区偏移量。</td></tr>
+<tr><td><code>%::z</code></td><td><code>+05:30:00</code></td><td>格式为 <code>[+-]HH:MM:SS</code> 的时区偏移量。</td></tr>
+<tr><td><code>%:::z</code></td><td><code>-04</code>, <code>+05:30</code></td><td>格式为 <code>[+-]HH:[MM[:SS]]</code> 的时区偏移量。</td></tr>
+</tbody></table>
+</div>
+<p>格式化时，可以在 <code>%</code> 之后、指令之前紧接插入以下标志：</p>
+<ul>
+<li><code>_</code> - 在数值结果左侧以空格填充。</li>
+<li><code>-</code> - 不对数值结果进行填充。</li>
+<li><code>0</code> - 在数值结果左侧以零填充。</li>
+<li><code>^</code> - 对所有相关字符串使用英文字母大写形式。</li>
+<li><code>#</code> - 互换结果字符串的大小写。这通常仅对 <code>%p</code> 或 <code>%Z</code> 有用，因为它们是仅有的默认完全以大写形式输出字符串的转换说明符。</li>
+</ul>
+<p>上述标志会覆盖说明符的“默认”设置。例如，<code>%_d</code> 使用空格而非零填充，而 <code>%0e</code> 使用零而非空格填充。例外情况是区域设置说明符（<code>%c</code>、<code>%r</code>、<code>%X</code>、<code>%x</code>）和时区说明符（<code>%z</code>、<code>%:z</code>），它们不受任何标志影响。</p>
+<p>此外，只要解析出的数值小于 256，就可以在（可能省略的）标志之后、指令之前插入任意数量的十进制数字。这些数字构成的数值将对应最小（左侧）填充宽度。请注意，填充宽度会被限制在最大 <code>20</code>。</p>
+<p>上述标志和填充宽度也可用于解析。解析时会忽略除填充之外的大多数设置。例如，若要将 <code>003</code> 解析为“日”<code>3</code>，则应使用 <code>%03d</code>。否则，默认情况下 <code>%d</code> 最多只会尝试读取 2 位数字。</p>
+<p><code>%f</code> 和 <code>%.f</code> 标志还支持指定精度，最高可达纳秒级。例如，<code>%3f</code> 和 <code>%.3f</code> 都始终会输出精确到小数点后 3 位的小数秒部分。当未指定精度时，<code>%f</code> 始终至少输出一位数字，即使该数字为零；而 <code>%.f</code> 在小数部分为零时会输出空字符串，否则会包含前导 <code>.</code>。在解析时，<code>%f</code> 不包含前导小数点，而 <code>%.f</code> 包含前导小数点。请注意，对于 <code>%f</code> 和 <code>%.f</code> 仍会解析上述所有选项，但它们均为空操作（<code>%f</code> 的填充除外，它会被解释为精度设置）。使用精度设置时会采用截断方式。如果你需要不同的舍入模式，应使用更高级别的 API，例如 <a href="../../struct.Timestamp.html#method.round" title="method jiff::Timestamp::round"><code>Timestamp::round</code></a> 或 <a href="../../struct.Zoned.html#method.round" title="method jiff::Zoned::round"><code>Zoned::round</code></a>。</p>
+<h2 id="conditionally-unsupported"><a class="doc-anchor" href="#conditionally-unsupported">§</a>有条件不支持</h2>
+<p>当未启用 <code>alloc</code> crate 特性时，Jiff 不支持 <code>%Q</code> 或 <code>%:Q</code>（IANA 时区标识符）。这是因为时区标识符是可变宽度的数据。如果你对此有使用需求，请<a href="https://github.com/BurntSushi/jiff/issues/new">在新 issue 中详细说明</a>。</p>
+<h2 id="unsupported"><a class="doc-anchor" href="#unsupported">§</a>不支持的内容</h2>
+<p>以下内容目前尚不支持：</p>
+<ul>
+<li>解析或格式化时区偏移量中的小数秒。</li>
+<li>不支持 <code>%+</code> 转换说明符，因为它似乎没有一致明确的定义。</li>
+<li>仅使用 Jiff 时，面向区域设置的 <code>%c</code>、<code>%r</code>、<code>%X</code> 和 <code>%x</code> 说明符会通过 <a href="trait.Custom.html" title="trait jiff::fmt::strtime::Custom"><code>Custom</code></a> Trait 的 <a href="struct.DefaultCustom.html" title="struct jiff::fmt::strtime::DefaultCustom"><code>DefaultCustom</code></a> 实现来使用默认的“未知”区域设置。<code>%c</code> 的默认区域设置格式示例为 <code>2024 M07 14, Sun 17:31:59</code>。你既可以通过 <a href="struct.PosixCustom.html" title="struct jiff::fmt::strtime::PosixCustom"><code>PosixCustom</code></a>（例如 <code>Sun Jul 14 17:31:59 2024</code>）切换到 POSIX 区域设置，也可以基于 <a href="https://docs.rs/icu"><code>icu</code></a> 编写自己的 <a href="trait.Custom.html" title="trait jiff::fmt::strtime::Custom"><code>Custom</code></a> 实现，并通过 <a href="https://docs.rs/jiff-icu"><code>jiff-icu</code></a> 与 Jiff 衔接起来。</li>
+<li>不支持 <code>E</code> 和 <code>O</code> 区域设置修饰符。</li>
+</ul>
+</div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.BrokenDownTime.html" title="struct jiff::fmt::strtime::BrokenDownTime">Broken<wbr>Down<wbr>Time</a></dt><dd>用于解析和格式化的“分解时间”。</dd><dt><a class="struct" href="struct.Config.html" title="struct jiff::fmt::strtime::Config">Config</a></dt><dd>用于自定义格式化或解析行为的配置。</dd><dt><a class="struct" href="struct.DefaultCustom.html" title="struct jiff::fmt::strtime::DefaultCustom">Default<wbr>Custom</a></dt><dd><a href="trait.Custom.html" title="trait jiff::fmt::strtime::Custom"><code>Custom</code></a> 的默认 Trait 实现。</dd><dt><a class="struct" href="struct.Display.html" title="struct jiff::fmt::strtime::Display">Display</a></dt><dd>针对 <code>strftime</code> 的 <code>std::fmt::Display</code>“惰性”实现。</dd><dt><a class="struct" href="struct.Extension.html" title="struct jiff::fmt::strtime::Extension">Extension</a></dt><dd>这些是对标准 <code>strftime</code> 转换说明符的“扩展”。</dd><dt><a class="struct" href="struct.PosixCustom.html" title="struct jiff::fmt::strtime::PosixCustom">Posix<wbr>Custom</a></dt><dd><a href="trait.Custom.html" title="trait jiff::fmt::strtime::Custom"><code>Custom</code></a> 的 POSIX 区域设置实现。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.Meridiem.html" title="enum jiff::fmt::strtime::Meridiem">Meridiem</a></dt><dd>用于在 12 小时制时钟上对小时进行消歧的标签。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.Custom.html" title="trait jiff::fmt::strtime::Custom">Custom</a></dt><dd>用于自定义 <code>strtime</code> 风格解析和格式化的接口。</dd></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.format.html" title="fn jiff::fmt::strtime::format">format</a></dt><dd>使用给定的格式字符串格式化给定的分解时间。</dd><dt><a class="fn" href="fn.parse.html" title="fn jiff::fmt::strtime::parse">parse</a></dt><dd>根据给定的 <code>format</code> 字符串解析给定的 <code>input</code>。</dd></dl></section></div></main></body></html>

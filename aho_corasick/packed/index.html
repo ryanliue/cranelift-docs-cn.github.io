@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="提供紧凑型（packed）多子串搜索，主要用于少量模式。"><title>aho_corasick::packed - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="aho_corasick" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module packed</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../aho_corasick/index.html">aho_<wbr>corasick</a><span class="version">1.0.2</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module packed</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#overview" title="Overview">Overview</a></li><li><a href="#examples" title="Examples">Examples</a></li><li><a href="#packed-substring-searching" title="Packed substring searching">Packed substring searching</a></li></ul><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">所属 Crate aho_<wbr>corasick</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">aho_corasick</a></div><h1>模块 <span>packed</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/aho_corasick/packed/mod.rs.html#1-116">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>提供紧凑型（packed）多子串搜索，主要用于少量模式。</p>
+<p>此子模块提供了向量化例程，用于快速查找少量模式的匹配项。一般而言，此 crate 的用户不需要直接与此模块交互，因为主要的 <a href="../struct.AhoCorasick.html" title="struct aho_corasick::AhoCorasick"><code>AhoCorasick</code></a> 搜索器会在适用时自动将这些例程作为预过滤器使用。不过，在某些情况下，调用者可能希望完全绕过 Aho-Corasick 机制而直接使用此向量化搜索器。</p>
+<h2 id="overview"><a class="doc-anchor" href="#overview">§</a>概述</h2>
+<p>此子模块中的主要类型包括：</p>
+<ul>
+<li><a href="struct.Searcher.html" title="struct aho_corasick::packed::Searcher"><code>Searcher</code></a> 执行实际的搜索算法，以报告目标文本中的匹配项。</li>
+<li><a href="struct.Builder.html" title="struct aho_corasick::packed::Builder"><code>Builder</code></a> 以增量方式累积模式，并可用于构造 <code>Searcher</code>。</li>
+<li><a href="struct.Config.html" title="struct aho_corasick::packed::Config"><code>Config</code></a> 允许调整搜索器配置，其自身会生成一个 <code>Builder</code>（随后可用于构建 <code>Searcher</code>）。目前唯一可调的选项是匹配语义，未来可能会进一步扩展。</li>
+</ul>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>此示例展示了如何根据模式迭代器创建搜索器。默认使用最左优先匹配语义。（有关匹配语义的更多详情，请参阅顶层的 <a href="enum.MatchKind.html" title="enum aho_corasick::packed::MatchKind"><code>MatchKind</code></a> 类型，这些语义同样适用于打包子串搜索。）</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>aho_corasick::{packed::{MatchKind, Searcher}, PatternID};
+
+<span class="kw">let </span>searcher = Searcher::new([<span class="string">"foobar"</span>, <span class="string">"foo"</span>].iter().cloned())<span class="question-mark">?</span>;
+<span class="kw">let </span>matches: Vec&lt;PatternID&gt; = searcher
+    .find_iter(<span class="string">"foobar"</span>)
+    .map(|mat| mat.pattern())
+    .collect();
+<span class="macro">assert_eq!</span>(<span class="macro">vec!</span>[PatternID::ZERO], matches);</code></pre></div>
+<p>此示例展示了如何使用 <a href="struct.Config.html" title="struct aho_corasick::packed::Config"><code>Config</code></a> 将匹配语义更改为最左最长：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>aho_corasick::{packed::{Config, MatchKind}, PatternID};
+
+<span class="kw">let </span>searcher = Config::new()
+    .match_kind(MatchKind::LeftmostLongest)
+    .builder()
+    .add(<span class="string">"foo"</span>)
+    .add(<span class="string">"foobar"</span>)
+    .build()<span class="question-mark">?</span>;
+<span class="kw">let </span>matches: Vec&lt;PatternID&gt; = searcher
+    .find_iter(<span class="string">"foobar"</span>)
+    .map(|mat| mat.pattern())
+    .collect();
+<span class="macro">assert_eq!</span>(<span class="macro">vec!</span>[PatternID::must(<span class="number">1</span>)], matches);</code></pre></div><h2 id="packed-substring-searching"><a class="doc-anchor" href="#packed-substring-searching">§</a>打包子串搜索</h2>
+<p>打包子串搜索是指利用 SIMD（单指令多数据，Single Instruction, Multiple Data）来加速在目标文本中检测匹配。与 Aho-Corasick 等传统算法不同，用于子串搜索的 SIMD 算法在模式数量较少时往往表现更佳，而 Aho-Corasick 则通常无论传入多少模式都能保持相对稳定一致的性能。正因如此，此子模块中的向量化搜索器无法用作通用搜索器，因为即使只提供少量模式，构建搜索器也可能失败。不过作为回报，在搜索少量模式时，它的搜索速度可以比 Aho-Corasick 快得多（有时甚至快出一个数量级）。</p>
+<p>这里的关键要点是，从模式列表构造搜索器是一个可失败操作，并且并没有明确的规则说明它何时会失败。虽然构建搜索器失败的确切条件属于具体实现细节，但以下是一些常见原因：</p>
+<ul>
+<li>提供了过多的模式。通常上限在 100 个左右，但该上限可能会根据可用的 CPU 特性而有所浮动。</li>
+<li>可用的打包算法需要当前不可用的 CPU 特性。例如，目前此 crate 仅提供面向 <code>x86_64</code> 的打包算法。因此，在任何其他目标平台（例如 ARM）上构造打包搜索器都始终会失败。</li>
+<li>提供了零个模式，或者提供的某个模式为空。打包搜索器要求至少提供一个模式，且所有模式均非空。</li>
+<li>模式本身的其他某些特征（通常基于启发式判断）表明打包搜索器的性能会很差，因此不会构建搜索器。</li>
+</ul>
+</div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Builder.html" title="struct aho_corasick::packed::Builder">Builder</a></dt><dd>用于从模式集合构造打包搜索器的构建器。</dd><dt><a class="struct" href="struct.Config.html" title="struct aho_corasick::packed::Config">Config</a></dt><dd>打包多模式搜索器的配置。</dd><dt><a class="struct" href="struct.FindIter.html" title="struct aho_corasick::packed::FindIter">Find<wbr>Iter</a></dt><dd>遍历打包搜索器产出的不重叠匹配项的迭代器。</dd><dt><a class="struct" href="struct.Searcher.html" title="struct aho_corasick::packed::Searcher">Searcher</a></dt><dd>用于快速查找多个模式出现位置的打包搜索器。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.MatchKind.html" title="enum aho_corasick::packed::MatchKind">Match<wbr>Kind</a></dt><dd>用于控制打包多字符串搜索器匹配语义的选项。</dd></dl></section></div></main></body></html>

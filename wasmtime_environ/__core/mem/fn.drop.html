@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="销毁一个值。"><title>drop 位于 wasmtime_environ::__core::mem - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">drop</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">drop</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>mem</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">mem</a></div><h1>函数 <span class="fn">drop</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0, const unstable">1.6.0 (const: <a href="https://github.com/rust-lang/rust/issues/133214" title="Tracking issue for const_destruct">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/mod.rs.html#1047-1049">源码</a> </span></div><pre class="rust item-decl"><code>pub fn drop&lt;T&gt;(_x: T)</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>销毁一个值。</p>
+<p>对于实现了 <code>Copy</code> 的类型（例如整数），这实际上不会做任何事情。此类值会被复制，<em>然后</em>移动到该函数中，因此调用此函数之后该值仍然存在。</p>
+<p>此函数并不神秘；它的字面定义就是</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">pub fn </span>drop&lt;T&gt;(_x: T) {}</code></pre></div>
+<p>因为 <code>_x</code> 被移动到了该函数中，所以它会在函数返回前自动 <a href="../ops/trait.Drop.html" title="trait wasmtime_environ::__core::ops::Drop">dropped</a>。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>基本用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>v = <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>];
+
+drop(v); <span class="comment">// explicitly drop the vector</span></code></pre></div>
+<p>由于 <a href="../cell/struct.RefCell.html" title="struct wasmtime_environ::__core::cell::RefCell"><code>RefCell</code></a> 在运行时强制执行借用规则，<code>drop</code> 可以释放 <a href="../cell/struct.RefCell.html" title="struct wasmtime_environ::__core::cell::RefCell"><code>RefCell</code></a> 的借用：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::cell::RefCell;
+
+<span class="kw">let </span>x = RefCell::new(<span class="number">1</span>);
+
+<span class="kw">let </span><span class="kw-2">mut </span>mutable_borrow = x.borrow_mut();
+<span class="kw-2">*</span>mutable_borrow = <span class="number">1</span>;
+
+drop(mutable_borrow); <span class="comment">// relinquish the mutable borrow on this slot
+
+</span><span class="kw">let </span>borrow = x.borrow();
+<span class="macro">println!</span>(<span class="string">"{}"</span>, <span class="kw-2">*</span>borrow);</code></pre></div>
+<p>整数及其他实现了 <a href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy"><code>Copy</code></a> 的类型不受 <code>drop</code> 影响。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Copy, Clone)]
+</span><span class="kw">struct </span>Foo(u8);
+
+<span class="kw">let </span>x = <span class="number">1</span>;
+<span class="kw">let </span>y = Foo(<span class="number">2</span>);
+drop(x); <span class="comment">// a copy of `x` is moved and dropped
+</span>drop(y); <span class="comment">// a copy of `y` is moved and dropped
+
+</span><span class="macro">println!</span>(<span class="string">"x: {}, y: {}"</span>, x, y.<span class="number">0</span>); <span class="comment">// still available</span></code></pre></div></div></details></section></div></main></body></html>

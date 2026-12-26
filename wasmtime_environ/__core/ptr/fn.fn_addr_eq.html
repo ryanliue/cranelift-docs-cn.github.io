@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="比较两个函数指针的地址是否相等。"><title>fn_addr_eq 位于 wasmtime_environ::__core::ptr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">fn_addr_eq</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>ptr</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">ptr</a></div><h1>函数 <span class="fn">fn_<wbr>addr_<wbr>eq</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.85.0">1.85.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/ptr/mod.rs.html#2582">源码</a> </span></div><pre class="rust item-decl"><code>pub fn fn_addr_eq&lt;T, U&gt;(f: T, g: U) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a><div class="where">where
+    T: <a class="trait" href="../ops/trait.FnPtr.html" title="trait wasmtime_environ::__core::ops::FnPtr">FnPtr</a>,
+    U: <a class="trait" href="../ops/trait.FnPtr.html" title="trait wasmtime_environ::__core::ops::FnPtr">FnPtr</a>,</div></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>比较两个函数指针的<em>地址</em>是否相等。</p>
+<p>这与 <code>f == g</code> 相同，但使用此函数可以明确表明，这里涉及了函数指针比较中可能令人意外的语义。</p>
+<p>关于函数如何被编译<strong>基本上没有任何保证</strong>，因为它们没有固有的“身份”；具体而言，此比较：</p>
+<ul>
+<li>
+<p>即使函数在逻辑上并不等价，只要它们编译生成了相同的机器码，也可能意外地返回 <code>true</code>。</p>
+<p>例如，以下程序在启用优化进行编译时，很可能会（但不保证）打印 <code>(true, true)</code>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::hint::assert_unchecked;
+
+<span class="kw">let </span>f: <span class="kw">fn</span>(i32) -&gt; i32 = |x| x;
+<span class="kw">let </span>g: <span class="kw">fn</span>(u32) -&gt; u32 = |x| x + <span class="number">0</span>;  <span class="comment">// different type, different body
+</span><span class="kw">let </span>h: <span class="kw">unsafe fn</span>(i32) -&gt; i32 = |x| <span class="kw">unsafe </span>{ assert_unchecked(x != <span class="number">0</span>); x };  <span class="comment">// different unsafe preconditions
+// These three functions are allowed but not guaranteed to compare equal.
+</span><span class="macro">dbg!</span>(std::ptr::fn_addr_eq(f, g), std::ptr::fn_addr_eq(f, h));</code></pre></div>
+<p>换句话说，比较结果相等的函数可能具有不同的行为！即使 <code>fn_addr_eq(f, h)</code> 为 true，调用 <code>h(0)</code> 仍然属于未定义行为，而调用 <code>f(0)</code> 则是安全的。</p>
+<p>对此的解释是，函数指针具有 <a href="index.html#provenance" title="mod wasmtime_environ::__core::ptr">provenance</a>。如果函数具有相同的汇编代码并被合并，它们的来源（provenance）将决定调用哪个函数变体。因此，<code>f</code> 和 <code>h</code> 最终具有相同的地址但不同的来源，而 <code>fn_addr_eq</code> 仅比较地址。</p>
+</li>
+<li>
+<p>在任何情况下都可能返回 <code>false</code>。</p>
+<p>这在泛型函数中尤其常见，但也可能发生在任何函数上。（从实现角度来看，之所以会出现这种情况，是因为函数有时会被编译器处理不止一次，从而生成重复的机器码。）</p>
+</li>
+</ul>
+<p>这些限制意味着，比较函数指针（通过此函数或通过 <code>==</code>）仅在极少数小众场景下有用。例如，如果某个库维护了一组回调，并且不保证其中哪些会被实际调用（即回调可能会被无故跳过），那么基于 <code>fn_addr_eq</code> 对回调进行去重就是合理的。这绝不会引入未定义行为，因为它只是跳过执行某些已注册的回调。</p>
+</div></details></section></div></main></body></html>

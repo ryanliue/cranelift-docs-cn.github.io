@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="返回一个唯一标识 `v` 中枚举变体的值。"><title>discriminant 位于 wasmtime_environ::__core::mem - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">discriminant</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">discriminant</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#stability" title="Stability">Stability</a></li><li><a href="#examples" title="Examples">Examples</a><ul><li><a href="#accessing-the-numeric-value-of-the-discriminant" title="Accessing the numeric value of the discriminant">Accessing the numeric value of the discriminant</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>mem</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">mem</a></div><h1>函数 <span class="fn">discriminant</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.21.0, const since 1.75.0">1.21.0 (const: 1.75.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/mod.rs.html#1550">源码</a> </span></div><pre class="rust item-decl"><code>pub const fn discriminant&lt;T&gt;(v: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;T</a>) -&gt; <a class="struct" href="struct.Discriminant.html" title="struct wasmtime_environ::__core::mem::Discriminant">Discriminant</a>&lt;T&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>返回一个唯一标识 <code>v</code> 中枚举变体的值。</p>
+<p>如果 <code>T</code> 不是枚举，调用此函数不会导致未定义行为，但返回值是未指定的。</p>
+<h2 id="stability"><a class="doc-anchor" href="#stability">§</a>稳定性</h2>
+<p>如果枚举定义发生更改，枚举变体的判别值可能会改变。使用相同编译器进行多次编译时，某个变体的判别值不会改变。更多信息请参阅 <a href="../../reference/items/enumerations.html#custom-discriminant-values-for-fieldless-enumerations">参考手册</a>。</p>
+<p><a href="struct.Discriminant.html" title="struct wasmtime_environ::__core::mem::Discriminant"><code>Discriminant&lt;T&gt;</code></a> 的值独立于 <code>T</code> 中的任何<em>自由生命周期</em>。因此，将 <code>Discriminant&lt;Foo&lt;'a&gt;&gt;</code> 作为 <code>Discriminant&lt;Foo&lt;'b&gt;&gt;</code> 读取或写入（无论是通过 <a href="fn.transmute.html" title="fn wasmtime_environ::__core::mem::transmute"><code>transmute</code></a> 还是其他方式）始终是健全的。请注意，对于其他种类的泛型参数和高阶生命周期，情况<strong>并非如此</strong>；<code>Discriminant&lt;Foo&lt;A&gt;&gt;</code> 与 <code>Discriminant&lt;Foo&lt;B&gt;&gt;</code> 以及 <code>Discriminant&lt;Bar&lt;dyn for&lt;'a&gt; Trait&lt;'a&gt;&gt;&gt;</code> 与 <code>Discriminant&lt;Bar&lt;dyn Trait&lt;'static&gt;&gt;&gt;</code> 可能互不兼容。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>这可用于比较携带数据的枚举，同时忽略实际数据：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem;
+
+<span class="kw">enum </span>Foo { A(<span class="kw-2">&amp;</span><span class="lifetime">'static </span>str), B(i32), C(i32) }
+
+<span class="macro">assert_eq!</span>(mem::discriminant(<span class="kw-2">&amp;</span>Foo::A(<span class="string">"bar"</span>)), mem::discriminant(<span class="kw-2">&amp;</span>Foo::A(<span class="string">"baz"</span>)));
+<span class="macro">assert_eq!</span>(mem::discriminant(<span class="kw-2">&amp;</span>Foo::B(<span class="number">1</span>)), mem::discriminant(<span class="kw-2">&amp;</span>Foo::B(<span class="number">2</span>)));
+<span class="macro">assert_ne!</span>(mem::discriminant(<span class="kw-2">&amp;</span>Foo::B(<span class="number">3</span>)), mem::discriminant(<span class="kw-2">&amp;</span>Foo::C(<span class="number">3</span>)));</code></pre></div><h3 id="accessing-the-numeric-value-of-the-discriminant"><a class="doc-anchor" href="#accessing-the-numeric-value-of-the-discriminant">§</a>访问判别值的数值</h3>
+<p>请注意，通过 <a href="fn.transmute.html" title="fn wasmtime_environ::__core::mem::transmute"><code>transmute</code></a> 将 <a href="struct.Discriminant.html" title="struct wasmtime_environ::__core::mem::Discriminant"><code>Discriminant</code></a> 转换为原生类型是<em>未定义行为</em>！</p>
+<p>如果枚举只有单元变体，则可以通过 <a href="../../std/keyword.as.html"><code>as</code></a> 转换来访问判别值的数值：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">enum </span>Enum {
+    Foo,
+    Bar,
+    Baz,
+}
+
+<span class="macro">assert_eq!</span>(<span class="number">0</span>, Enum::Foo <span class="kw">as </span>isize);
+<span class="macro">assert_eq!</span>(<span class="number">1</span>, Enum::Bar <span class="kw">as </span>isize);
+<span class="macro">assert_eq!</span>(<span class="number">2</span>, Enum::Baz <span class="kw">as </span>isize);</code></pre></div>
+<p>如果某个枚举已选择为其判别值使用 <a href="../../reference/type-layout.html#primitive-representations">primitive representation</a>，则可以使用指针读取存储该判别值的内存位置。然而，对于使用 <a href="../../reference/type-layout.html#the-default-representation">default representation</a> 的枚举，<strong>无法</strong>这样做，因为判别值具有何种布局以及存储在哪里都是未定义的——它甚至可能根本没有被存储！</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[repr(u8)]
+</span><span class="kw">enum </span>Enum {
+    Unit,
+    Tuple(bool),
+    Struct { a: bool },
+}
+
+<span class="kw">impl </span>Enum {
+    <span class="kw">fn </span>discriminant(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; u8 {
+        <span class="comment">// SAFETY: Because `Self` is marked `repr(u8)`, its layout is a `repr(C)` `union`
+        // between `repr(C)` structs, each of which has the `u8` discriminant as its first
+        // field, so we can read the discriminant without offsetting the pointer.
+        </span><span class="kw">unsafe </span>{ <span class="kw-2">*</span>&lt;<span class="kw-2">*const </span><span class="kw">_</span>&gt;::from(<span class="self">self</span>).cast::&lt;u8&gt;() }
+    }
+}
+
+<span class="kw">let </span>unit_like = Enum::Unit;
+<span class="kw">let </span>tuple_like = Enum::Tuple(<span class="bool-val">true</span>);
+<span class="kw">let </span>struct_like = Enum::Struct { a: <span class="bool-val">false </span>};
+<span class="macro">assert_eq!</span>(<span class="number">0</span>, unit_like.discriminant());
+<span class="macro">assert_eq!</span>(<span class="number">1</span>, tuple_like.discriminant());
+<span class="macro">assert_eq!</span>(<span class="number">2</span>, struct_like.discriminant());
+
+<span class="comment">// ⚠️ This is undefined behavior. Don't do this. ⚠️
+// assert_eq!(0, unsafe { std::mem::transmute::&lt;_, u8&gt;(std::mem::discriminant(&amp;unit_like)) });</span></code></pre></div></div></details></section></div></main></body></html>

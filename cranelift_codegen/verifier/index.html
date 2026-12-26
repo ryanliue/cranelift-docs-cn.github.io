@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用于确保函数良构的验证器。它负责验证："><title>cranelift_codegen::verifier - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="cranelift_codegen" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module verifier</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../cranelift_codegen/index.html">cranelift_<wbr>codegen</a><span class="version">0.140.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module verifier</a></h2><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#functions" title="Functions">Functions</a></li><li><a href="#types" title="Type Aliases">Type Aliases</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">所属 Crate cranelift_<wbr>codegen</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">cranelift_codegen</a></div><h1>模块 <span>verifier</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/cranelift_codegen/verifier/mod.rs.html#1-2723">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用于确保函数良构的验证器。它负责验证：</p>
+<p>基本块完整性</p>
+<ul>
+<li>从 <code>block_insts</code> 迭代器访问到的所有指令都必须属于 <code>inst_block()</code> 所报告的基本块。</li>
+<li>每个基本块都必须以终结指令结尾，且其他任何指令都不能是终结指令。</li>
+<li><code>block_params</code> 迭代器中的每个值都属于 <code>value_block</code> 所报告的基本块。</li>
+</ul>
+<p>指令完整性</p>
+<ul>
+<li>指令格式必须与操作码匹配。</li>
+<li>对于多值指令，必须创建所有结果值。</li>
+<li>所有被引用的实体都必须存在。（值、基本块、栈槽……）</li>
+<li>指令不得引用（例如跳转到）入口基本块。</li>
+</ul>
+<p>SSA 形式</p>
+<ul>
+<li>值必须由一条存在且已插入到某个基本块中的指令定义，或者是某个现有基本块的参数。</li>
+<li>指令所使用的值必须支配该指令。</li>
+</ul>
+<p>控制流图与支配树完整性：</p>
+<ul>
+<li>控制流图中的所有前驱都必须是跳转到该基本块的分支。</li>
+<li>指向某个基本块的所有分支都必须存在于控制流图中。</li>
+<li>重新计算出的支配树必须与现有的支配树完全一致。</li>
+<li>入口基本块不得为冷基本块。</li>
+</ul>
+<p>类型检查</p>
+<ul>
+<li>根据操作码的类型约束检查输入值和输出值。对于多态操作码，请先确定控制类型变量。</li>
+<li>分支和跳转指令传递给目标基本块的参数必须与预期类型精确匹配，且参数数量必须一致。</li>
+<li>跳转表中的所有基本块都必须不接受任何参数。</li>
+<li>函数调用会根据其签名进行类型检查。</li>
+<li>入口基本块接受的参数必须与当前函数的签名匹配。</li>
+<li>所有返回指令的返回值操作数都必须与当前函数签名匹配。</li>
+</ul>
+<p>全局值</p>
+<ul>
+<li>检测全局值中的循环。</li>
+<li>在未定义对应参数时，检测对 ‘vmctx’ 全局值的使用。</li>
+</ul>
+<p>内存类型</p>
+<ul>
+<li>确保结构体字段按偏移量顺序排列。</li>
+<li>确保结构体字段完全位于整个结构体大小之内，且互不重叠。</li>
+</ul>
+<p>TODO：临时检查</p>
+<ul>
+<li>栈槽的加载和存储必须在边界范围内。</li>
+<li>某些操作码（如 <code>iconst.i8 1234</code>）的立即数约束。</li>
+<li><code>Insertlane</code> 和 <code>extractlane</code> 指令具有立即数通道编号，该编号必须在其多态类型的有效范围内。</li>
+<li>Swizzle 和 shuffle 指令接受可变数量的通道参数。参数数量必须与目标类型匹配，且通道索引必须在有效范围内。</li>
+</ul>
+</div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.VerifierError.html" title="struct cranelift_codegen::verifier::VerifierError">Verifier<wbr>Error</a></dt><dd>验证器错误。</dd><dt><a class="struct" href="struct.VerifierErrors.html" title="struct cranelift_codegen::verifier::VerifierErrors">Verifier<wbr>Errors</a></dt><dd>验证器错误列表。</dd></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.verify_context.html" title="fn cranelift_codegen::verifier::verify_context">verify_<wbr>context</a></dt><dd>在检查关联上下文数据结构 <code>cfg</code> 和 <code>domtree</code> 的完整性之后验证 <code>func</code>。</dd><dt><a class="fn" href="fn.verify_function.html" title="fn cranelift_codegen::verifier::verify_function">verify_<wbr>function</a></dt><dd>验证 <code>func</code>。</dd></dl><h2 id="types" class="section-header">类型别名<a href="#types" class="anchor">§</a></h2><dl class="item-table"><dt><a class="type" href="type.VerifierResult.html" title="type cranelift_codegen::verifier::VerifierResult">Verifier<wbr>Result</a></dt><dd>验证操作的结果。</dd><dt><a class="type" href="type.VerifierStepResult.html" title="type cranelift_codegen::verifier::VerifierStepResult">Verifier<wbr>Step<wbr>Result</a></dt><dd>验证过程中某一步骤的结果。</dd></dl></section></div></main></body></html>

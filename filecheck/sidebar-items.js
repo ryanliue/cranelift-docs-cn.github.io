@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["NO_VARIABLES"],"enum":["Error","Value"],"struct":["Checker","CheckerBuilder"],"trait":["VariableMap"],"type":["MatchRange","Result"]};

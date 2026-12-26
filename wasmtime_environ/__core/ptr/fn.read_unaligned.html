@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="从 `src` 读取值而不移动它。这会保持 `src` 中的内存不变。"><title>read_unaligned 位于 wasmtime_environ::__core::ptr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">read_unaligned</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">read_<wbr>unaligned</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#safety" title="Safety">Safety</a><ul><li><a href="#on-packed-structs" title="On `packed` structs">On <code>packed</code> structs</a></li></ul></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>ptr</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">ptr</a></div><h1>函数 <span class="fn">read_<wbr>unaligned</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.17.0, const since 1.71.0">1.17.0 (const: 1.71.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/ptr/mod.rs.html#1833">源码</a> </span></div><pre class="rust item-decl"><code>pub const unsafe fn read_unaligned&lt;T&gt;(src: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*const T</a>) -&gt; T</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>从 <code>src</code> 读取值而不移动它。这会保持 <code>src</code> 中的内存不变。</p>
+<p>与 <a href="fn.read.html" title="fn wasmtime_environ::__core::ptr::read"><code>read</code></a> 不同，<code>read_unaligned</code> 支持使用未对齐的指针。</p>
+<h2 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h2>
+<p>若违反以下任一条件，则行为未定义：</p>
+<ul>
+<li>
+<p><code>src</code> 对读取必须是 <a href="index.html#safety" title="mod wasmtime_environ::__core::ptr">valid</a>。</p>
+</li>
+<li>
+<p><code>src</code> 必须指向一个类型为 <code>T</code> 且已正确初始化的值。</p>
+</li>
+</ul>
+<p>与 <a href="fn.read.html" title="fn wasmtime_environ::__core::ptr::read"><code>read</code></a> 类似，<code>read_unaligned</code> 会创建 <code>T</code> 的按位副本，无论 <code>T</code> 是否实现了 <a href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy"><code>Copy</code></a>。如果 <code>T</code> 未实现 <a href="../marker/trait.Copy.html" title="trait wasmtime_environ::__core::marker::Copy"><code>Copy</code></a>，那么同时使用返回值和 <code>*src</code> 处的值可能会 <a href="fn.read.html#ownership-of-the-returned-value" title="fn wasmtime_environ::__core::ptr::read">violate memory safety</a>。</p>
+<h3 id="on-packed-structs"><a class="doc-anchor" href="#on-packed-structs">§</a>关于 <code>packed</code> 结构体</h3>
+<p>尝试使用诸如 <code>&amp;packed.unaligned as *const FieldType</code> 这样的表达式为 <code>unaligned</code> 结构体字段创建裸指针时，会在将其转换为裸指针之前先创建一个中间的未对齐引用。该引用是临时的且会被立即强制转换，这一点无关紧要，因为编译器始终要求引用是正确对齐的。因此，使用 <code>&amp;packed.unaligned as *const FieldType</code> 会立即在你的程序中引发 <em>未定义行为</em>。</p>
+<p>相反，你必须使用 <code>&amp;raw const</code> 语法来创建该指针。你可以将这样构造出的指针与本函数配合使用。</p>
+<p>一个展示不应采取的做法及其与 <code>read_unaligned</code> 之间关系的示例如下：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[repr(packed, C)]
+</span><span class="kw">struct </span>Packed {
+    _padding: u8,
+    unaligned: u32,
+}
+
+<span class="kw">let </span>packed = Packed {
+    _padding: <span class="number">0x00</span>,
+    unaligned: <span class="number">0x01020304</span>,
+};
+
+<span class="comment">// Take the address of a 32-bit integer which is not aligned.
+// In contrast to `&amp;packed.unaligned as *const _`, this has no undefined behavior.
+</span><span class="kw">let </span>unaligned = <span class="kw-2">&amp;</span><span class="kw">raw const </span>packed.unaligned;
+
+<span class="kw">let </span>v = <span class="kw">unsafe </span>{ std::ptr::read_unaligned(unaligned) };
+<span class="macro">assert_eq!</span>(v, <span class="number">0x01020304</span>);</code></pre></div>
+<p>不过，直接使用例如 <code>packed.unaligned</code> 来访问未对齐字段是安全的。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>从字节缓冲区读取一个 <code>usize</code> 值：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>read_usize(x: <span class="kw-2">&amp;</span>[u8]) -&gt; usize {
+    <span class="macro">assert!</span>(x.len() &gt;= size_of::&lt;usize&gt;());
+
+    <span class="kw">let </span>ptr = x.as_ptr() <span class="kw">as </span><span class="kw-2">*const </span>usize;
+
+    <span class="kw">unsafe </span>{ ptr.read_unaligned() }
+}</code></pre></div></div></details></section></div></main></body></html>

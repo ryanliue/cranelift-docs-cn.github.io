@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="一个恒等函数，如果调用方未使用给定值（例如返回、存入变量等），则会触发 `unused_must_use` 警告。"><title>must_use 位于 wasmtime_environ::__core::hint - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">must_use</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">must_<wbr>use</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#example" title="Example">Example</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>hint</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">hint</a></div><h1>函数 <span class="fn">must_<wbr>use</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/hint.rs.html#613">源码</a> </span></div><pre class="rust item-decl"><code>pub const fn must_use&lt;T&gt;(value: T) -&gt; T</code></pre><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>hint_must_use</code>)</span></div></span><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>一个恒等函数，如果调用方未使用给定值（例如返回、存入变量等），则会触发 <code>unused_must_use</code> 警告。</p>
+<p>这主要用于宏生成的代码，在这种场景下在类型或函数上添加 <a href="https://doc.rust-lang.org/reference/attributes/diagnostics.html#the-must_use-attribute"><code>#[must_use]</code> 属性</a>并不方便。</p>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(hint_must_use)]
+
+</span><span class="kw">use </span>core::fmt;
+
+<span class="kw">pub struct </span>Error(<span class="comment">/* ... */</span>);
+
+<span class="attr">#[macro_export]
+</span><span class="macro">macro_rules!</span> make_error {
+    ($(<span class="macro-nonterminal">$args</span>:expr),<span class="kw-2">*</span>) =&gt; {
+        core::hint::must_use({
+            <span class="kw">let </span>error = make_error(<span class="macro">core::format_args!</span>($(<span class="macro-nonterminal">$args</span>),<span class="kw-2">*</span>));
+            error
+        })
+    };
+}
+
+<span class="comment">// Implementation detail of make_error! macro.
+</span><span class="attr">#[doc(hidden)]
+</span><span class="kw">pub fn </span>make_error(args: fmt::Arguments&lt;<span class="lifetime">'_</span>&gt;) -&gt; Error {
+    Error(<span class="comment">/* ... */</span>)
+}
+
+<span class="kw">fn </span>demo() -&gt; <span class="prelude-ty">Option</span>&lt;Error&gt; {
+    <span class="kw">if </span><span class="bool-val">true </span>{
+        <span class="comment">// Oops, meant to write `return Some(make_error!("..."));`
+        </span><span class="prelude-val">Some</span>(<span class="macro">make_error!</span>(<span class="string">"..."</span>));
+    }
+    <span class="prelude-val">None
+</span>}</code></pre></div>
+<p>在上面的示例中，我们希望 <code>unused_must_use</code> 检查作用于 <code>make_error!</code> 创建的值。然而，在这里无论是给结构体加上 <code>#[must_use]</code> 还是给函数加上 <code>#[must_use]</code> 都不合适，因此该宏改为展开为 <code>core::hint::must_use</code>。</p>
+<ul>
+<li>
+<p>我们并不希望在 <code>struct Error</code> 上使用 <code>#[must_use]</code>，因为那会导致下面这段本无问题的代码触发警告：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>f(arg: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;(), Error&gt;
+
+<span class="attr">#[test]
+</span><span class="kw">fn </span>t() {
+    <span class="comment">// Assert that `f` returns error if passed an empty string.
+    // A value of type `Error` is unused here but that's not a problem.
+    </span>f(<span class="string">""</span>).unwrap_err();
+}</code></pre></div></li>
+<li>
+<p>在 <code>fn make_error</code> 上使用 <code>#[must_use]</code> 也无济于事，因为该返回值<em>确实</em>被使用了，即作为 <code>let</code> 语句的右侧。<code>let</code> 语句看似无用，但实际上对于确保 <code>format_args</code> 展开中的临时对象在 <code>Error</code> 创建之后不再存活是必不可少的，因为让它们存活超过该点可能会在异步代码中导致自动 Trait 问题：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">async fn </span>f() {
+    <span class="comment">// Using `let` inside the make_error expansion causes temporaries like
+    // `unsync()` to drop at the semicolon of that `let` statement, which
+    // is prior to the await point. They would otherwise stay around until
+    // the semicolon on *this* statement, which is after the await point,
+    // and the enclosing Future would not implement Send.
+    </span>log(<span class="macro">make_error!</span>(<span class="string">"look: {:p}"</span>, unsync())).<span class="kw">await</span>;
+}
+
+<span class="kw">async fn </span>log(error: Error) {<span class="comment">/* ... */</span>}
+
+<span class="comment">// Returns something without a Sync impl.
+</span><span class="kw">fn </span>unsync() -&gt; <span class="kw-2">*const </span>() {
+    <span class="number">0 </span><span class="kw">as </span><span class="kw-2">*const </span>()
+}</code></pre></div></li>
+</ul>
+</div></details></section></div></main></body></html>

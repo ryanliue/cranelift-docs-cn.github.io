@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["iter_entity_range"],"macro":[["entity_impl",1]],"mod":["packed_option"],"struct":["EntityList","EntitySet","IntoIter","Iter","IterEntityRange","IterMut","Keys","ListPool","PrimaryMap","SecondaryMap","SetIter","SmallEntitySet","SmallSetIter","SparseMap"],"trait":["EntityRef","SparseMapValue"],"type":["SparseSet"]};

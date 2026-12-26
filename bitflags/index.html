@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="生成具备符合人体工学 API 的 C 风格位标志类型。"><title>bitflags - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="bitflags" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate bitflags</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../bitflags/index.html">bitflags</a><span class="version">2.11.1</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#getting-started" title="Getting started">Getting started</a><ul><li><a href="#crate-features" title="Crate features">Crate features</a></li><li><a href="#generating-flags-types" title="Generating flags types">Generating flags types</a></li><li><a href="#working-with-flags-values" title="Working with flags values">Working with flags values</a></li></ul></li><li><a href="#formatting-and-parsing" title="Formatting and parsing">Formatting and parsing</a></li><li><a href="#specification" title="Specification">Specification</a><ul><li><a href="#flags-types-flags-values-flags" title="Flags types, flags values, flags">Flags types, flags values, flags</a></li><li><a href="#known-and-unknown-bits" title="Known and unknown bits">Known and unknown bits</a></li><li><a href="#zero-bit-flags" title="Zero-bit flags">Zero-bit flags</a></li><li><a href="#multi-bit-flags" title="Multi-bit flags">Multi-bit flags</a></li></ul></li></ul><h3><a href="#modules">Crate 条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#macros" title="Macros">Macros</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>bitflags</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/bitflags/lib.rs.html#11-995">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>生成具备符合人体工学 API 的 C 风格位标志类型。</p>
+<h2 id="getting-started"><a class="doc-anchor" href="#getting-started">§</a>快速开始</h2>
+<p>将 <code>bitflags</code> 添加到你的 <code>Cargo.toml</code> 中：</p>
+<div class="example-wrap"><pre class="language-toml"><code>[dependencies.bitflags]
+version = &quot;2.11.1&quot;</code></pre></div><h3 id="crate-features"><a class="doc-anchor" href="#crate-features">§</a>Crate 特性</h3>
+<p><code>bitflags</code> 库定义了若干可按需启用的 Cargo 特性：</p>
+<ul>
+<li><code>std</code>：为 <code>bitflags</code> 所使用的错误类型实现 <code>Error</code> Trait。</li>
+<li><code>serde</code>：支持在生成的位标志类型上派生 <code>serde</code> Trait。</li>
+<li><code>arbitrary</code>：支持在生成的位标志类型上派生 <code>arbitrary</code> Trait。</li>
+<li><code>bytemuck</code>：支持在生成的位标志类型上派生 <code>bytemuck</code> Trait。</li>
+</ul>
+<h3 id="generating-flags-types"><a class="doc-anchor" href="#generating-flags-types">§</a>生成位标志类型</h3>
+<p>使用 <a href="macro.bitflags.html" title="macro bitflags::bitflags"><code>bitflags</code></a> 宏生成位标志类型：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>bitflags::bitflags;
+
+<span class="macro">bitflags!</span> {
+    <span class="kw">pub struct </span>Flags: u32 {
+        <span class="kw">const </span>A = <span class="number">0b00000001</span>;
+        <span class="kw">const </span>B = <span class="number">0b00000010</span>;
+        <span class="kw">const </span>C = <span class="number">0b00000100</span>;
+    }
+}</code></pre></div>
+<p>完整语法请参阅 <code>bitflags</code> 宏的文档。</p>
+<p>另请参阅 <a href="./example_generated/index.html"><code>example_generated</code></a> 模块，以了解 <code>bitflags</code> 宏为位标志类型生成内容的示例。</p>
+<h4 id="externally-defined-flags"><a class="doc-anchor" href="#externally-defined-flags">§</a>外部定义的位标志</h4>
+<p>如果你正在为外部来源（例如 C API）生成位标志类型，可以额外定义一个未命名位标志，作为该外部来源可能置位的所有比特的掩码。通常这会涵盖全部比特（<code>!0</code>）：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bitflags!</span> {
+    <span class="kw">pub struct </span>Flags: u32 {
+        <span class="kw">const </span>A = <span class="number">0b00000001</span>;
+        <span class="kw">const </span>B = <span class="number">0b00000010</span>;
+        <span class="kw">const </span>C = <span class="number">0b00000100</span>;
+
+        <span class="comment">// The source may set any bits
+        </span><span class="kw">const _ </span>= !<span class="number">0</span>;
+    }
+}</code></pre></div>
+<p>为什么要这样做？像 <code>all</code> 这样的生成方法以及像 <code>!</code> 这样的截断运算符只会考虑已定义位标志中的比特。添加一个未命名位标志可以让这些方法将额外的比特纳入考虑，而无需为它们生成额外的常量。当外部来源随时可能开始置位额外比特时，这有助于保持兼容性。<a href="#known-and-unknown-bits">已知比特与未知比特</a>一节对该行为有更详细的说明。</p>
+<h4 id="custom-derives"><a class="doc-anchor" href="#custom-derives">§</a>自定义派生宏</h4>
+<p>如果启用相应的 Cargo 特性，你可以在生成的位标志类型上派生某些 Trait。当前支持以下库：</p>
+<ul>
+<li><code>serde</code>：支持 <code>#[derive(Serialize, Deserialize)]</code>，在人类可读格式中使用文本，在二进制格式中使用原始数值。</li>
+<li><code>arbitrary</code>：支持 <code>#[derive(Arbitrary)]</code>，仅生成只包含已知比特的位标志值。</li>
+<li><code>bytemuck</code>：支持 <code>#[derive(Pod, Zeroable)]</code>，用于在位标志值与其底层比特值之间进行转换。</li>
+</ul>
+<p>你也可以在 <a href="macro.bitflags.html" title="macro bitflags::bitflags"><code>bitflags</code></a> 宏之外定义自己的位标志类型，然后再用它来生成方法。如果你需要为 <code>bitflags</code> 尚未原生支持的库添加自定义 <code>#[derive]</code> 属性，这会很有用：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(SomeTrait)]
+</span><span class="kw">pub struct </span>Flags(u32);
+
+<span class="macro">bitflags!</span> {
+    <span class="kw">impl </span>Flags: u32 {
+        <span class="kw">const </span>A = <span class="number">0b00000001</span>;
+        <span class="kw">const </span>B = <span class="number">0b00000010</span>;
+        <span class="kw">const </span>C = <span class="number">0b00000100</span>;
+    }
+}</code></pre></div><h4 id="adding-custom-methods"><a class="doc-anchor" href="#adding-custom-methods">§</a>添加自定义方法</h4>
+<p><a href="macro.bitflags.html" title="macro bitflags::bitflags"><code>bitflags</code></a> 宏本身支持在生成的位标志类型上添加属性，而 <code>impl</code> 块则可以在宏外部添加：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bitflags!</span> {
+    <span class="comment">// Attributes can be applied to flags types
+    </span><span class="attr">#[repr(transparent)]
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    </span><span class="kw">pub struct </span>Flags: u32 {
+        <span class="kw">const </span>A = <span class="number">0b00000001</span>;
+        <span class="kw">const </span>B = <span class="number">0b00000010</span>;
+        <span class="kw">const </span>C = <span class="number">0b00000100</span>;
+    }
+}
+
+<span class="comment">// Impl blocks can be added to flags types
+</span><span class="kw">impl </span>Flags {
+    <span class="kw">pub fn </span>as_u64(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; u64 {
+        <span class="self">self</span>.bits() <span class="kw">as </span>u64
+    }
+}</code></pre></div><h3 id="working-with-flags-values"><a class="doc-anchor" href="#working-with-flags-values">§</a>使用位标志值</h3>
+<p>使用生成的常量和标准位运算符来操作位标志值：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// union
+</span><span class="kw">let </span>ab = Flags::A | Flags::B;
+
+<span class="comment">// intersection
+</span><span class="kw">let </span>a = ab &amp; Flags::A;
+
+<span class="comment">// difference
+</span><span class="kw">let </span>b = ab - Flags::A;
+
+<span class="comment">// complement
+</span><span class="kw">let </span>c = !ab;</code></pre></div>
+<p>有关运算符及其行为的更多细节，请参阅 <a href="trait.Flags.html" title="trait bitflags::Flags"><code>Flags</code></a> Trait 的文档。</p>
+<h2 id="formatting-and-parsing"><a class="doc-anchor" href="#formatting-and-parsing">§</a>格式化与解析</h2>
+<p><code>bitflags</code> 定义了一种文本格式，可用于在任意位标志值与字符串之间进行相互转换。</p>
+<p>更多详情请参阅 <a href="parser/index.html" title="mod bitflags::parser"><code>parser</code></a> 模块。</p>
+<h2 id="specification"><a class="doc-anchor" href="#specification">§</a>规范</h2>
+<p>生成的位标志类型的术语和行为已<a href="https://github.com/bitflags/bitflags/blob/main/spec.md">在源码仓库中作出规范</a>。本文档在适当之处重复了相关细节，而规范中则有详尽的列举。这里值得专门指出以下几点。</p>
+<h3 id="flags-types-flags-values-flags"><a class="doc-anchor" href="#flags-types-flags-values-flags">§</a>位标志类型、位标志值与位标志</h3>
+<p>规范和本文档使用一致的术语来指代位标志领域中的概念：</p>
+<ul>
+<li><strong>比特类型</strong>：在特定位置定义固定数量比特的类型。</li>
+<li><strong>位标志</strong>：比特类型中的一组比特，可以拥有唯一的名称。</li>
+<li><strong>位标志类型</strong>：基于特定比特类型的一组已定义位标志。</li>
+<li><strong>位标志值</strong>：位标志类型的一个实例，以其特定比特值作为存储。</li>
+</ul>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bitflags!</span> {
+    <span class="kw">struct </span>FlagsType: u8 {
+<span class="comment">//                    -- Bits type
+//         --------- Flags type
+        </span><span class="kw">const </span>A = <span class="number">1</span>;
+<span class="comment">//            ----- Flag
+    </span>}
+}
+
+<span class="kw">let </span>flag = FlagsType::A;
+<span class="comment">//  ---- Flags value</span></code></pre></div><h3 id="known-and-unknown-bits"><a class="doc-anchor" href="#known-and-unknown-bits">§</a>已知比特与未知比特</h3>
+<p>你所定义的位标志中的任何比特都称为<em>已知比特</em>，其余任何比特则为<em>未知比特</em>。在下面的位标志类型中：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bitflags!</span> {
+    <span class="kw">struct </span>Flags: u8 {
+        <span class="kw">const </span>A = <span class="number">1</span>;
+        <span class="kw">const </span>B = <span class="number">1 </span>&lt;&lt; <span class="number">1</span>;
+        <span class="kw">const </span>C = <span class="number">1 </span>&lt;&lt; <span class="number">2</span>;
+    }
+}</code></pre></div>
+<p>已知比特是 <code>0b0000_0111</code>，未知比特是 <code>0b1111_1000</code>。</p>
+<p><code>bitflags</code> 并不保证位标志值只会置位已知比特，但某些运算符会在遇到未知比特时将其清除。在 <code>bitflags</code> 的未来版本中，所有运算符都将清除未知比特。</p>
+<p>如果你将 <code>bitflags</code> 用于外部（例如来自 C）定义的位标志类型，你可能希望将所有比特都视为已知，以防该外部来源发生变化。你可以使用未命名位标志来实现这一点，详见 <a href="#externally-defined-flags">externally defined flags</a>。</p>
+<h3 id="zero-bit-flags"><a class="doc-anchor" href="#zero-bit-flags">§</a>零比特位标志</h3>
+<p>应避免使用未置位任何比特的位标志，因为它们与 <a href="trait.Flags.html#method.contains" title="method bitflags::Flags::contains"><code>Flags::contains</code></a> 和 <a href="trait.Flags.html#method.intersects" title="method bitflags::Flags::intersects"><code>Flags::intersects</code></a> 的交互行为很反常。零比特位标志总是被包含，但永远不会相交。零比特位标志的名称可以被解析，但永远不会被格式化输出。</p>
+<h3 id="multi-bit-flags"><a class="doc-anchor" href="#multi-bit-flags">§</a>多比特位标志</h3>
+<p>应避免使用置位多个比特的位标志，除非其中每个比特同时也属于某个单比特位标志。以下面的位标志类型为例：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bitflags!</span> {
+    <span class="kw">struct </span>Flags: u8 {
+        <span class="kw">const </span>A = <span class="number">1</span>;
+        <span class="kw">const </span>B = <span class="number">1 </span>| <span class="number">1 </span>&lt;&lt; <span class="number">1</span>;
+    }
+}</code></pre></div>
+<p><code>Flags::A ^ Flags::B</code> 的结果是 <code>0b0000_0010</code>，尽管它仍是已知比特，但它既不对应 <code>Flags::A</code> 也不对应 <code>Flags::B</code>。</p>
+</div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="iter/index.html" title="mod bitflags::iter">iter</a></dt><dd>将源位标志值的各个比特作为一组被包含的位标志值产出。</dd><dt><a class="mod" href="parser/index.html" title="mod bitflags::parser">parser</a></dt><dd>从文本解析位标志。</dd></dl><h2 id="macros" class="section-header">宏<a href="#macros" class="anchor">§</a></h2><dl class="item-table"><dt><a class="macro" href="macro.bitflags.html" title="macro bitflags::bitflags">bitflags</a></dt><dd>生成位标志类型。</dd><dt><a class="macro" href="macro.bitflags_match.html" title="macro bitflags::bitflags_match">bitflags_<wbr>match</a></dt><dd>用于匹配位标志值的宏，类似于 Rust 的 <code>match</code> 语句。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Flag.html" title="struct bitflags::Flag">Flag</a></dt><dd>一个已定义的位标志值，可以是具名的或未命名的。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.Bits.html" title="trait bitflags::Bits">Bits</a></dt><dd>可用作位标志类型存储的比特类型。</dd><dt><a class="trait" href="trait.Flags.html" title="trait bitflags::Flags">Flags</a></dt><dd>以某种比特类型作为存储的一组已定义位标志。</dd></dl></section></div></main></body></html>

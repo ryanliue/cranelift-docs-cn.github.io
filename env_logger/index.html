@@ -1,0 +1,154 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="一个可通过环境变量配置的简单日志记录器，用于配合 `log` crate 暴露的日志记录门面使用。"><title>env_logger - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="env_logger" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate env_logger</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../env_logger/index.html">env_<wbr>logger</a><span class="version">0.11.11</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#example" title="Example">Example</a></li><li><a href="#enabling-logging" title="Enabling logging">Enabling logging</a></li><li><a href="#filtering-results" title="Filtering results">Filtering results</a></li><li><a href="#capturing-logs-in-tests" title="Capturing logs in tests">Capturing logs in tests</a></li><li><a href="#colors" title="Colors">Colors</a></li><li><a href="#tweaking-the-default-format" title="Tweaking the default format">Tweaking the default format</a><ul><li><a href="#stability-of-the-default-format" title="Stability of the default format">Stability of the default format</a></li><li><a href="#using-a-custom-format" title="Using a custom format">Using a custom format</a></li></ul></li><li><a href="#specifying-defaults-for-environment-variables" title="Specifying defaults for environment variables">Specifying defaults for environment variables</a></li></ul><h3><a href="#reexports">Crate 条目</a></h3><ul class="block"><li><a href="#reexports" title="Re-exports">Re-exports</a></li><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#constants" title="Constants">Constants</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>env_<wbr>logger</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/env_logger/lib.rs.html#7-296">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>一个可通过环境变量配置的简单日志记录器，用于配合 <a href="https://docs.rs/log"><code>log</code> crate</a> 暴露的日志记录门面使用。</p>
+<p>尽管名称中含有“env”，<strong><code>env_logger</code></strong> 除了环境变量之外，还可以通过其他方式进行配置。更多配置方法请参阅源码仓库中的 <a href="https://github.com/rust-cli/env_logger/tree/main/examples">the examples</a>。</p>
+<p>默认情况下，<code>env_logger</code> 将日志写入 <code>stderr</code>，但也可以配置为改为写入 <code>stdout</code>。</p>
+<h3 id="example"><a class="doc-anchor" href="#example">§</a>示例</h3>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>log::{debug, error, log_enabled, info, Level};
+
+env_logger::init();
+
+<span class="macro">debug!</span>(<span class="string">"this is a debug {}"</span>, <span class="string">"message"</span>);
+<span class="macro">error!</span>(<span class="string">"this is printed by default"</span>);
+
+<span class="kw">if </span><span class="macro">log_enabled!</span>(Level::Info) {
+    <span class="kw">let </span>x = <span class="number">3 </span>* <span class="number">4</span>; <span class="comment">// expensive computation
+    </span><span class="macro">info!</span>(<span class="string">"the answer was: {}"</span>, x);
+}</code></pre></div>
+<p>假设二进制文件名为 <code>main</code>：</p>
+<div class="example-wrap"><pre class="language-console"><code>$ RUST_LOG=error ./main
+[2017-11-09T02:12:24Z ERROR main] this is printed by default</code></pre></div><div class="example-wrap"><pre class="language-console"><code>$ RUST_LOG=info ./main
+[2017-11-09T02:12:24Z ERROR main] this is printed by default
+[2017-11-09T02:12:24Z INFO main] the answer was: 12</code></pre></div><div class="example-wrap"><pre class="language-console"><code>$ RUST_LOG=debug ./main
+[2017-11-09T02:12:24Z DEBUG main] this is a debug message
+[2017-11-09T02:12:24Z ERROR main] this is printed by default
+[2017-11-09T02:12:24Z INFO main] the answer was: 12</code></pre></div>
+<p>你也可以按模块逐个设置日志级别：</p>
+<div class="example-wrap"><pre class="language-console"><code>$ RUST_LOG=main=info ./main
+[2017-11-09T02:12:24Z ERROR main] this is printed by default
+[2017-11-09T02:12:24Z INFO main] the answer was: 12</code></pre></div>
+<p>以及启用全部日志记录：</p>
+<div class="example-wrap"><pre class="language-console"><code>$ RUST_LOG=main ./main
+[2017-11-09T02:12:24Z DEBUG main] this is a debug message
+[2017-11-09T02:12:24Z ERROR main] this is printed by default
+[2017-11-09T02:12:24Z INFO main] the answer was: 12</code></pre></div>
+<p>如果二进制文件名中包含连字符，则需要将它们替换为下划线：</p>
+<div class="example-wrap"><pre class="language-console"><code>$ RUST_LOG=my_app ./my-app
+[2017-11-09T02:12:24Z DEBUG my_app] this is a debug message
+[2017-11-09T02:12:24Z ERROR my_app] this is printed by default
+[2017-11-09T02:12:24Z INFO my_app] the answer was: 12</code></pre></div>
+<p>这是因为 Rust 模块和 crate 的名称中不能包含连字符，不过 <code>cargo</code> 仍然接受连字符。</p>
+<p>有关其 API 的更多信息，请参阅 <a href="https://docs.rs/log"><code>log</code> crate</a> 的文档。</p>
+<h3 id="enabling-logging"><a class="doc-anchor" href="#enabling-logging">§</a>启用日志记录</h3>
+<p><strong>默认情况下，除 <code>error</code> 级别外，所有日志记录均被禁用</strong></p>
+<p><strong><code>RUST_LOG</code></strong> 环境变量使用如下语法控制日志记录：</p>
+<div class="example-wrap"><pre class="language-console"><code>RUST_LOG=[target][=][level][,...]</code></pre></div>
+<p>换句话说，它是一个以逗号分隔的指令列表。指令可以按 <strong>目标（target）</strong>、按 <strong>级别（level）</strong> 或同时按两者（使用 <code>=</code>）进行过滤。</p>
+<p>例如，</p>
+<div class="example-wrap"><pre class="language-console"><code>RUST_LOG=data=debug,hardware=debug</code></pre></div>
+<p><strong>目标（target）</strong> 通常是产生该消息的模块路径，不过也可以覆盖它。该路径以编译时所属的 crate 名称为根，因此如果你的程序位于例如名为 <code>hello.rs</code> 的文件中，其路径就只是 <code>hello</code>。</p>
+<p>此外，还可以基于指定的日志目标使用前缀搜索来过滤日志。</p>
+<p>例如，<code>RUST_LOG=example</code> 将匹配以下目标：</p>
+<ul>
+<li><code>example</code></li>
+<li><code>example::test</code></li>
+<li><code>example::test::module::submodule</code></li>
+<li><code>examples::and_more_examples</code></li>
+</ul>
+<p>在提供 crate 名称或模块路径时，显式指定日志级别是可选的。如果省略，则将启用该条目的全部日志记录。</p>
+<p><strong>级别（level）</strong> 是要显示的最大 <a href="https://docs.rs/log/latest/log/enum.Level.html"><code>log::Level</code></a>，包括：</p>
+<ul>
+<li><code>error</code></li>
+<li><code>warn</code></li>
+<li><code>info</code></li>
+<li><code>debug</code></li>
+<li><code>trace</code></li>
+<li><code>off</code>（用于禁用该目标全部日志记录的伪级别）</li>
+</ul>
+<p>日志级别名称不区分大小写；例如，<code>debug</code>、<code>DEBUG</code> 和 <code>dEbuG</code> 均表示相同的日志级别。为保持一致，我们的惯例是使用小写名称。文档中若使用了其他形式，均是在特定示例的上下文中使用，因此如果你在实际项目中看到类似用法，也不必感到意外。</p>
+<p><code>RUST_LOG</code> 的一些有效值示例如下：</p>
+<ul>
+<li><code>RUST_LOG=hello</code> 启用 <code>hello</code> 模块的全部日志记录</li>
+<li><code>RUST_LOG=trace</code> 启用该应用程序的全部日志记录，无论其名称为何</li>
+<li><code>RUST_LOG=TRACE</code> 启用该应用程序的全部日志记录，无论其名称为何（与上一条相同）</li>
+<li><code>RUST_LOG=info</code> 启用全部 info 级别日志记录</li>
+<li><code>RUST_LOG=INFO</code> 启用全部 info 级别日志记录（与上一条相同）</li>
+<li><code>RUST_LOG=hello=debug</code> 为 <code>hello</code> 启用 debug 级别日志记录</li>
+<li><code>RUST_LOG=hello=DEBUG</code> 为 <code>hello</code> 启用 debug 级别日志记录（与上一条相同）</li>
+<li><code>RUST_LOG=hello,std::option</code> 启用 <code>hello</code> 以及 std 的 option 日志记录</li>
+<li><code>RUST_LOG=error,hello=warn</code> 启用全局 error 级别日志记录，并同时为 <code>hello</code> 启用 warn 级别日志记录</li>
+<li><code>RUST_LOG=error,hello=off</code> 启用全局 error 级别日志记录，但关闭 <code>hello</code> 的日志记录</li>
+<li><code>RUST_LOG=off</code> 关闭该应用程序的全部日志记录</li>
+<li><code>RUST_LOG=OFF</code> 关闭该应用程序的全部日志记录（与上一条相同）</li>
+</ul>
+<h3 id="filtering-results"><a class="doc-anchor" href="#filtering-results">§</a>过滤结果</h3>
+<p><code>RUST_LOG</code> 指令可以包含正则表达式过滤器。其语法是在末尾追加 <code>/</code> 后接正则表达式。每条消息都会根据该正则表达式进行检查，仅在匹配时才会被记录。请注意，匹配是在格式化日志字符串之后、添加任何日志元数据之前执行的。所有模块共用同一个过滤器。</p>
+<p>一些示例：</p>
+<ul>
+<li><code>hello/foo</code> 为 ‘hello’ 模块启用日志记录，且仅记录包含 ‘foo’ 的日志消息。</li>
+<li><code>info/f.o</code> 启用 info 级别日志记录，且仅记录包含 ‘foo’、‘f1o’、‘fao’ 等的日志消息。</li>
+<li><code>hello=debug/foo*foo</code> 为 ‘hello’ 启用 debug 级别日志记录，且仅记录包含 ‘foofoo’、‘fofoo’ 或 ‘fooooooofoo’ 等的日志消息。</li>
+<li><code>error,hello=warn/[0-9]scopes</code> 启用全局 error 级别日志记录，并同时为 hello 启用 warn 级别日志记录。在这两种情况下，日志消息都必须包含一位数字且其后紧跟 ‘scopes’。</li>
+</ul>
+<h3 id="capturing-logs-in-tests"><a class="doc-anchor" href="#capturing-logs-in-tests">§</a>在测试中捕获日志</h3>
+<p>在 <code>cargo test</code> 期间记录的日志默认不会被测试框架捕获。可以在单元测试中使用 <a href="struct.Builder.html#method.is_test" title="method env_logger::Builder::is_test"><code>Builder::is_test</code></a> 方法来确保日志会被捕获：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[cfg(test)]
+</span><span class="kw">mod </span>tests {
+    <span class="kw">use </span>log::info;
+
+    <span class="kw">fn </span>init() {
+        <span class="kw">let _ </span>= env_logger::builder().is_test(<span class="bool-val">true</span>).try_init();
+    }
+
+    <span class="attr">#[test]
+    </span><span class="kw">fn </span>it_works() {
+        init();
+
+        <span class="macro">info!</span>(<span class="string">"This record will be captured by `cargo test`"</span>);
+
+        <span class="macro">assert_eq!</span>(<span class="number">2</span>, <span class="number">1 </span>+ <span class="number">1</span>);
+    }
+}</code></pre></div>
+<p>启用测试捕获会牺牲颜色及其他样式支持，并可能带来一定的性能影响。</p>
+<h3 id="colors"><a class="doc-anchor" href="#colors">§</a>颜色</h3>
+<p>颜色和其他样式的输出可以通过 <code>RUST_LOG_STYLE</code> 环境变量控制。它接受以下 <a href="fmt/enum.WriteStyle.html" title="enum env_logger::fmt::WriteStyle">values</a>：</p>
+<ul>
+<li><code>auto</code>（默认值）会尝试打印样式字符，但不会强制要求。例如，如果 Windows 上控制台不可用，或者 TERM=dumb，则不打印颜色。</li>
+<li><code>always</code> 始终会打印样式字符，即使终端不支持它们。这包括在 Windows 控制台 API 不可用时仍输出 ANSI 颜色。</li>
+<li><code>never</code> 从不打印样式字符。</li>
+</ul>
+<p>颜色可以应用于日志消息中，或应用于 <a href="fmt/index.html" title="mod env_logger::fmt">custom formatter</a>。</p>
+<div class="warning">
+<p>记录不受信任的输入可能会导致意外行为，因为这些输入可能包含 ANSI 转义序列，它们会作为“武器化 ANSI 转义序列（Weaponizing ANSI Escape Sequences）”的一部分被转发到用户的终端。</p>
+<p>缓解措施包括：</p>
+<ul>
+<li>设置 <code>RUST_LOG_STYLE=never</code> 以剥离所有 ANSI 转义序列</li>
+<li>在应用程序中调用 <a href="struct.Builder.html#method.write_style" title="method env_logger::Builder::write_style"><code>Builder::write_style(Never)</code></a> 以剥离所有 ANSI 转义序列</li>
+<li>在应用程序中，从用户输入中 <a href="https://docs.rs/anstream/latest/anstream/adapter/fn.strip_str.html">剥离 ANSI 转义序列</a></li>
+</ul>
+<p>注意：禁用构建时特性 <code>color</code> 并不能作为缓解措施，因为这会移除 <code>env_logger</code> 中所有剥离 ANSI 转义序列的逻辑。</p>
+</div>
+<h3 id="tweaking-the-default-format"><a class="doc-anchor" href="#tweaking-the-default-format">§</a>调整默认格式</h3>
+<p>可以使用 <a href="struct.Builder.html" title="struct env_logger::Builder"><code>Builder</code></a> 从日志输出中排除默认格式的某些部分。以下示例从日志输出中排除了时间戳：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code>env_logger::builder()
+    .format_timestamp(<span class="prelude-val">None</span>)
+    .init();</code></pre></div><h4 id="stability-of-the-default-format"><a class="doc-anchor" href="#stability-of-the-default-format">§</a>默认格式的稳定性</h4>
+<p>默认格式不会针对长期稳定性进行优化，并且在 <code>0.x</code> 期间，对于跨主版本、次版本或补丁版本升级时输出的稳定性不作出任何保证。</p>
+<p>如果你想以编程方式捕获或解析 <code>env_logger</code> 的输出，则应使用自定义格式。</p>
+<h4 id="using-a-custom-format"><a class="doc-anchor" href="#using-a-custom-format">§</a>使用自定义格式</h4>
+<p>可以将自定义格式作为闭包提供给 <a href="struct.Builder.html" title="struct env_logger::Builder"><code>Builder</code></a>。这些闭包接受一个 <a href="fmt/struct.Formatter.html" title="struct env_logger::fmt::Formatter"><code>Formatter</code></a> 和 <code>log::Record</code> 作为参数：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::io::Write;
+
+env_logger::builder()
+    .format(|buf, record| {
+        <span class="macro">writeln!</span>(buf, <span class="string">"{}: {}"</span>, record.level(), record.args())
+    })
+    .init();</code></pre></div>
+<p>有关自定义格式的更多详细信息，请参阅 <a href="fmt/index.html" title="mod env_logger::fmt"><code>fmt</code></a> 模块。</p>
+<h3 id="specifying-defaults-for-environment-variables"><a class="doc-anchor" href="#specifying-defaults-for-environment-variables">§</a>为环境变量指定默认值</h3>
+<p><code>env_logger</code> 可以从环境变量读取配置。如果这些环境变量不存在，则可以使用 <a href="struct.Env.html" title="struct env_logger::Env"><code>Env</code></a> 类型调整要使用的默认值。以下示例在未设置 <code>RUST_LOG</code> 环境变量时，默认记录 <code>warn</code> 及以上级别的日志：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>env_logger::Env;
+
+env_logger::Builder::from_env(Env::default().default_filter_or(<span class="string">"warn"</span>)).init();</code></pre></div></div></details><h2 id="reexports" class="section-header">重导出<a href="#reexports" class="anchor">§</a></h2><dl class="item-table reexports"><dt id="reexport.Target"><code>pub use self::fmt::<a class="enum" href="fmt/enum.Target.html" title="enum env_logger::fmt::Target">Target</a>;</code></dt><dt id="reexport.TimestampPrecision"><code>pub use self::fmt::<a class="enum" href="fmt/enum.TimestampPrecision.html" title="enum env_logger::fmt::TimestampPrecision">TimestampPrecision</a>;</code></dt><dt id="reexport.WriteStyle"><code>pub use self::fmt::<a class="enum" href="fmt/enum.WriteStyle.html" title="enum env_logger::fmt::WriteStyle">WriteStyle</a>;</code></dt></dl><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="fmt/index.html" title="mod env_logger::fmt">fmt</a></dt><dd>日志记录的格式化。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Builder.html" title="struct env_logger::Builder">Builder</a></dt><dd><code>Builder</code> 充当用于初始化 <code>Logger</code> 的构建器。</dd><dt><a class="struct" href="struct.Env.html" title="struct env_logger::Env">Env</a></dt><dd>用于读取配置的一组环境变量。</dd><dt><a class="struct" href="struct.Logger.html" title="struct env_logger::Logger">Logger</a></dt><dd>环境日志记录器。</dd></dl><h2 id="constants" class="section-header">常量<a href="#constants" class="anchor">§</a></h2><dl class="item-table"><dt><a class="constant" href="constant.DEFAULT_FILTER_ENV.html" title="constant env_logger::DEFAULT_FILTER_ENV">DEFAULT_<wbr>FILTER_<wbr>ENV</a></dt><dd>用于读取日志过滤器的环境变量的默认名称。</dd><dt><a class="constant" href="constant.DEFAULT_WRITE_STYLE_ENV.html" title="constant env_logger::DEFAULT_WRITE_STYLE_ENV">DEFAULT_<wbr>WRITE_<wbr>STYLE_<wbr>ENV</a></dt><dd>用于读取样式偏好的环境变量的默认名称。</dd></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.builder.html" title="fn env_logger::builder">builder</a></dt><dd>使用默认环境变量创建一个新的构建器。</dd><dt class="deprecated"><a class="fn" href="fn.from_env.html" title="fn env_logger::from_env">from_<wbr>env</a><wbr><span class="stab deprecated" title="">已弃用</span></dt><dd>根据给定的环境变量创建一个构建器。</dd><dt><a class="fn" href="fn.init.html" title="fn env_logger::init">init</a></dt><dd>使用环境日志记录器初始化全局日志记录器。</dd><dt><a class="fn" href="fn.init_from_env.html" title="fn env_logger::init_from_env">init_<wbr>from_<wbr>env</a></dt><dd>使用来自给定环境变量的环境日志记录器初始化全局日志记录器。</dd><dt><a class="fn" href="fn.try_init.html" title="fn env_logger::try_init">try_<wbr>init</a></dt><dd>尝试使用环境日志记录器初始化全局日志记录器。</dd><dt><a class="fn" href="fn.try_init_from_env.html" title="fn env_logger::try_init_from_env">try_<wbr>init_<wbr>from_<wbr>env</a></dt><dd>尝试使用来自给定环境变量的环境日志记录器初始化全局日志记录器。</dd></dl></section></div></main></body></html>

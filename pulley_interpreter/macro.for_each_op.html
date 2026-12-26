@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="使用每个操作码调用给定的宏。"><title>for_each_op 位于 pulley_interpreter - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="pulley_interpreter" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">for_each_op</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../pulley_interpreter/index.html">pulley_<wbr>interpreter</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">for_<wbr>each_<wbr>op</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#instruction-guidelines" title="Instruction Guidelines">Instruction Guidelines</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate pulley_<wbr>interpreter</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">pulley_interpreter</a></div><h1>宏 <span class="macro">for_<wbr>each_<wbr>op</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/pulley_interpreter/lib.rs.html#86-619">源码</a> </span></div><pre class="rust item-decl"><code>macro_rules! for_each_op {
+    ( $macro:ident ) =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>使用每个操作码调用给定的宏。</p>
+<h2 id="instruction-guidelines"><a class="doc-anchor" href="#instruction-guidelines">§</a>指令设计指南</h2>
+<p>我们在这里设计了一套新的指令集，这自然带来了一整套设计问题。请注意，它明确仅打算用于 Pulley，而 Pulley 的设计约束与其他指令集（例如通用 CPU 指令集架构）有所不同。Pulley 的部分约束示例如下：</p>
+<ul>
+<li>指令必须能够移植到多种架构。</li>
+<li>Pulley 指令集架构（ISA）在很大程度上与目标无关，因为目前编译目标仅根据指针宽度和字节序进行参数化。</li>
+<li>Pulley 指令应在解码耗时与代码体积之间取得平衡。例如，极其精巧的位打包技巧在软件中可能较难解码，但如果它非常常用且能大幅缩减字节码体积，可能仍然是值得的。这里没有一成不变的答案，而是需要做出权衡。</li>
+<li>为了减小编译后字节码的体积，引入了许多“宏操作”，因此操作码之间存在大量重复功能（这是符合预期的）。</li>
+</ul>
+<p>鉴于以上情况，制定一套用于命名和开发 Pulley 指令的指南也很有帮助。截至撰写本文时，Pulley 仍处于非常早期的阶段，因此其中一些指南可能会随时间发生变化。此外，并非所有指令都一定遵循这些约定，这也可能随时间而改变。考虑到这一点，以下是一套大致的指南：</p>
+<ul>
+<li>
+<p>大多数指令都以 <code>x</code>、<code>f</code> 或 <code>v</code> 作为前缀，表明它们所操作的寄存器类型。（例如，<code>xadd32</code> 操作 <code>x</code> 整数寄存器，而 <code>fadd32</code> 操作 <code>f</code> 浮点寄存器）。</p>
+</li>
+<li>
+<p>大多数指令以后缀或其他方式包含其所操作的位宽。例如，<code>xadd32</code> 是一次 32 位加法。</p>
+</li>
+<li>
+<p>如果指令操作有符号或无符号数据（例如除法和取余），则该指令以 <code>_s</code> 或 <code>_u</code> 作为后缀。</p>
+</li>
+<li>
+<p>指令操作寄存器的 32 位或 64 位部分。仅修改寄存器低 32 位的指令始终修改寄存器的“低”位部分，而保持高位部分不变。这旨在为 32 位平台提供帮助：当大多数操作都是 32 位时，就无需额外的指令来进行符号扩展或零扩展并修改寄存器的高半部分。</p>
+</li>
+<li>
+<p>二元操作使用 <code>BinaryOperands&lt;T&gt;</code> 表示目标寄存器和参数寄存器。</p>
+</li>
+<li>
+<p>操作内存的指令包含以下几项信息：</p>
+<div class="example-wrap"><pre class="language-text"><code>xload16le_u32_o32
+│└─┬┘└┤└┤ └┬┘ └┬┘
+│  │  │ │  │   ▼
+│  │  │ │  │   addressing mode
+│  │  │ │  ▼
+│  │  │ │  width of register modified + sign-extension (optional)
+│  │  │ ▼
+│  │  │ endianness of the operation (le/be)
+│  │  ▼
+│  │  bit-width of the operation
+│  ▼
+│  what&#39;s happening (load/store)
+▼
+register being operated on (x/f/z)</code></pre></div></li>
+</ul>
+<p>未来可能会在此处补充更多指南，如果你有任何问题，请随时提出，我们也可以尝试将相应内容补充到这里！</p>
+</div></details></section></div></main></body></html>

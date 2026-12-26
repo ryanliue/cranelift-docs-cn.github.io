@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="向编译器做出健全性保证，确保 `cond` 成立。"><title>assert_unchecked 位于 wasmtime_environ::__core::hint - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">assert_unchecked</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">assert_<wbr>unchecked</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#usage" title="Usage">Usage</a></li><li><a href="#safety" title="Safety">Safety</a></li><li><a href="#example" title="Example">Example</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>hint</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">hint</a></div><h1>函数 <span class="fn">assert_<wbr>unchecked</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.81.0, const since 1.81.0">1.81.0 (const: 1.81.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/hint.rs.html#202">源码</a> </span></div><pre class="rust item-decl"><code>pub const unsafe fn assert_unchecked(cond: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>)</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>向编译器做出 <em>健全性</em>保证，确保 <code>cond</code> 成立。</p>
+<p>这可能会让优化器得以简化处理，但也可能使生成的代码变慢。无论哪种情况，调用它都很可能会延长编译时间。</p>
+<p>你可能在其他场合将其称为 <a href="https://llvm.org/docs/LangRef.html#llvm-assume-intrinsic"><code>llvm.assume</code></a>，或在 C 语言中称为 <a href="https://clang.llvm.org/docs/LanguageExtensions.html#builtin-assume"><code>__builtin_assume</code></a>。</p>
+<p>这会将正确性要求提升为健全性要求。在没有充分理由的情况下，请勿这样做。</p>
+<h2 id="usage"><a class="doc-anchor" href="#usage">§</a>用法</h2>
+<p>这是一种用于微优化的按需工具，也允许什么都不做。任何使用都应附带可重复的基准测试以证明其价值，并预期在优化器变得更智能而不再需要它时将其移除。</p>
+<p>条件越复杂，此举就越不可能发挥作用。例如，<code>assert_unchecked(foo.is_sorted())</code> 是一个足够复杂的值，编译器不太可能能够利用它。</p>
+<p>也无需对事物的基本属性使用 <code>assert_unchecked</code>。例如，编译器已经知道 <code>count_ones</code> 的取值范围，因此使用 <code>let n = u32::count_ones(x); assert_unchecked(n &lt;= u32::BITS);</code> 毫无益处。</p>
+<p><code>assert_unchecked</code> 在逻辑上等同于 <code>if !cond { unreachable_unchecked(); }</code>。如果你曾想编写 <code>assert_unchecked(false)</code>，则应改用 <a href="fn.unreachable_unchecked.html" title="fn wasmtime_environ::__core::hint::unreachable_unchecked"><code>unreachable_unchecked()</code></a>。</p>
+<h2 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h2>
+<p><code>cond</code> 必须为 <code>true</code>。传入 <code>false</code> 调用此函数会立即导致未定义行为（UB）。</p>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>core::hint;
+
+<span class="doccomment">/// # Safety
+///
+/// `p` must be nonnull and valid
+</span><span class="kw">pub unsafe fn </span>next_value(p: <span class="kw-2">*const </span>i32) -&gt; i32 {
+    <span class="comment">// SAFETY: caller invariants guarantee that `p` is not null
+    </span><span class="kw">unsafe </span>{ hint::assert_unchecked(!p.is_null()) }
+
+    <span class="kw">if </span>p.is_null() {
+        <span class="kw">return </span>-<span class="number">1</span>;
+    } <span class="kw">else </span>{
+        <span class="comment">// SAFETY: caller invariants guarantee that `p` is valid
+        </span><span class="kw">unsafe </span>{ <span class="kw-2">*</span>p + <span class="number">1 </span>}
+    }
+}</code></pre></div>
+<p>如果不加 <code>assert_unchecked</code>，在启用优化时上述函数会生成如下代码：</p>
+<div class="example-wrap"><pre class="language-asm"><code>next_value:
+        test    rdi, rdi
+        je      .LBB0_1
+        mov     eax, dword ptr [rdi]
+        inc     eax
+        ret
+.LBB0_1:
+        mov     eax, -1
+        ret</code></pre></div>
+<p>添加该断言使优化器得以移除多余的检查：</p>
+<div class="example-wrap"><pre class="language-asm"><code>next_value:
+        mov     eax, dword ptr [rdi]
+        inc     eax
+        ret</code></pre></div>
+<p>此示例与现实世界中实际使用的代码相去甚远：将断言紧挨着检查相同条件的代码放置是多余的，而且解引用指针本身就已内置了其非空的前提假设。然而，它说明了即使在行为关联不那么显而易见的情况下，优化器也能做出此类改动。</p>
+</div></details></section></div></main></body></html>

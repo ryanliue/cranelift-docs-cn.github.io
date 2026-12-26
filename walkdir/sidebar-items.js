@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["metadata","symlink_metadata"],"mod":["cursor","os"],"struct":["DirEntry","Error","FileType","FilterEntry","IntoIter","Metadata","OpenOptions","Permissions","TryFilterEntry","WalkDir"]};

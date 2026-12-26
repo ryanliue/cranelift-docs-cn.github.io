@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="生成位标志类型。"><title>bitflags 位于 bitflags - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="bitflags" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">bitflags</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../bitflags/index.html">bitflags</a><span class="version">2.11.1</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">bitflags</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#struct-mode" title="`struct` mode"><code>struct</code> mode</a><ul><li><a href="#examples" title="Examples">Examples</a></li></ul></li><li><a href="#impl-mode" title="`impl` mode"><code>impl</code> mode</a><ul><li><a href="#examples-1" title="Examples">Examples</a></li></ul></li><li><a href="#named-and-unnamed-flags" title="Named and unnamed flags">Named and unnamed flags</a><ul><li><a href="#examples-2" title="Examples">Examples</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate bitflags</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">bitflags</a></div><h1>宏 <span class="macro">bitflags</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/bitflags/lib.rs.html#456-597">源码</a> </span></div><pre class="rust item-decl"><code>macro_rules! bitflags {
+    (
+        $(#[$outer:meta])*
+        $vis:vis struct $BitFlags:ident: $T:ty {
+            $(
+                $(#[$inner:ident $($args:tt)*])*
+                const $Flag:tt = $value:expr;
+            )*
+        }
+
+        $($t:tt)*
+    ) =&gt; { ... };
+    (
+        $(#[$outer:meta])*
+        impl $BitFlags:ident: $T:ty {
+            $(
+                $(#[$inner:ident $($args:tt)*])*
+                const $Flag:tt = $value:expr;
+            )*
+        }
+
+        $($t:tt)*
+    ) =&gt; { ... };
+    () =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>生成位标志类型。</p>
+<h2 id="struct-mode"><a class="doc-anchor" href="#struct-mode">§</a><code>struct</code> 模式</h2>
+<p>以 <code>$vis struct</code> 开头的声明会为位标志类型生成一个 <code>struct</code>，以及相应的方法和 Trait 实现。声明的主体将位标志定义为常量，其中每个常量都是所生成位标志类型的一个位标志值。</p>
+<h3 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h3>
+<p>使用 <code>u8</code> 作为位类型来生成位标志类型：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bitflags!</span> {
+    <span class="kw">struct </span>Flags: u8 {
+        <span class="kw">const </span>A = <span class="number">1</span>;
+        <span class="kw">const </span>B = <span class="number">1 </span>&lt;&lt; <span class="number">1</span>;
+        <span class="kw">const </span>C = <span class="number">0b0000_0100</span>;
+    }
+}</code></pre></div>
+<p>位标志类型默认为私有，且支持标准可见性修饰符。标志本身始终是公共的：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bitflags!</span> {
+    <span class="kw">pub struct </span>Flags: u8 {
+        <span class="comment">// Constants are always `pub`
+        </span><span class="kw">const </span>A = <span class="number">1</span>;
+    }
+}</code></pre></div>
+<p>标志可以通过其 <a href="trait.Flags.html#tymethod.bits" title="method bitflags::Flags::bits"><code>Flags::bits</code></a> 值引用其他标志：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bitflags!</span> {
+    <span class="kw">struct </span>Flags: u8 {
+        <span class="kw">const </span>A = <span class="number">1</span>;
+        <span class="kw">const </span>B = <span class="number">1 </span>&lt;&lt; <span class="number">1</span>;
+        <span class="kw">const </span>AB = Flags::A.bits() | Flags::B.bits();
+    }
+}</code></pre></div>
+<p>单次 <code>bitflags</code> 调用可以包含零个或多个位标志类型声明：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bitflags!</span> {}
+
+<span class="macro">bitflags!</span> {
+    <span class="kw">struct </span>Flags1: u8 {
+        <span class="kw">const </span>A = <span class="number">1</span>;
+    }
+
+    <span class="kw">struct </span>Flags2: u8 {
+        <span class="kw">const </span>A = <span class="number">1</span>;
+    }
+}</code></pre></div><h2 id="impl-mode"><a class="doc-anchor" href="#impl-mode">§</a><code>impl</code> 模式</h2>
+<p>以 <code>impl</code> 开头的声明只会为在 <code>bitflags</code> 宏之外定义的 <code>struct</code> 生成方法和 Trait 实现。</p>
+<p>该结构体本身必须是使用位类型作为其字段的新类型。</p>
+<p>除了起始词元之外，<code>impl</code> 模式的语法与 <code>struct</code> 模式完全相同。</p>
+<h3 id="examples-1"><a class="doc-anchor" href="#examples-1">§</a>示例</h3>
+<p>使用 <code>u8</code> 作为其底层位类型，为自定义位标志类型实现标志方法和 Trait：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">struct </span>Flags(u8);
+
+<span class="macro">bitflags!</span> {
+    <span class="kw">impl </span>Flags: u8 {
+        <span class="kw">const </span>A = <span class="number">1</span>;
+        <span class="kw">const </span>B = <span class="number">1 </span>&lt;&lt; <span class="number">1</span>;
+        <span class="kw">const </span>C = <span class="number">0b0000_0100</span>;
+    }
+}</code></pre></div><h2 id="named-and-unnamed-flags"><a class="doc-anchor" href="#named-and-unnamed-flags">§</a>具名标志与匿名标志</h2>
+<p>声明体中的常量即为标志。常量的标识符就是标志的名称。如果标识符为 <code>_</code>，则该标志为匿名标志。匿名标志不会出现在生成的 API 中，但会影响位的截断方式。</p>
+<h3 id="examples-2"><a class="doc-anchor" href="#examples-2">§</a>示例</h3>
+<p>添加一个使所有位均成为已知位的匿名标志：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bitflags!</span> {
+    <span class="kw">struct </span>Flags: u8 {
+        <span class="kw">const </span>A = <span class="number">1</span>;
+        <span class="kw">const </span>B = <span class="number">1 </span>&lt;&lt; <span class="number">1</span>;
+
+        <span class="kw">const _ </span>= !<span class="number">0</span>;
+    }
+}</code></pre></div>
+<p>位标志类型可以定义多个匿名标志：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bitflags!</span> {
+    <span class="kw">struct </span>Flags: u8 {
+        <span class="kw">const _ </span>= <span class="number">1</span>;
+        <span class="kw">const _ </span>= <span class="number">1 </span>&lt;&lt; <span class="number">1</span>;
+    }
+}</code></pre></div></div></details></section></div></main></body></html>

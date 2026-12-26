@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用于构建惰性确定性有限自动机（DFA）并使用其进行搜索的模块。"><title>regex_automata::hybrid - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="regex_automata" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module hybrid</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../regex_automata/index.html">regex_<wbr>automata</a><span class="version">0.4.19</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module hybrid</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#overview" title="Overview">Overview</a></li><li><a href="#example-basic-regex-searching" title="Example: basic regex searching">Example: basic regex searching</a></li><li><a href="#example-searching-with-multiple-regexes" title="Example: searching with multiple regexes">Example: searching with multiple regexes</a></li><li><a href="#when-should-i-use-this" title="When should I use this?">When should I use this?</a></li><li><a href="#differences-with-fully-compiled-dfas" title="Differences with fully compiled DFAs">Differences with fully compiled DFAs</a></li><li><a href="#syntax" title="Syntax">Syntax</a></li></ul><h3><a href="#modules">模块条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">所属 Crate regex_<wbr>automata</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">regex_automata</a></div><h1>模块 <span>hybrid</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/regex_automata/hybrid/mod.rs.html#1-144">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用于构建惰性确定性有限自动机（DFA）并使用其进行搜索的模块。</p>
+<p>与此 crate 中的其他模块一样，惰性 DFA（lazy DFA）支持带有 Unicode 特性的丰富正则表达式语法。惰性 DFA 的关键特性在于，它会在搜索期间增量构建自身，且使用的内存绝不会超过所配置的容量。因此，在使用惰性 DFA 进行搜索时，必须提供一个可变的“缓存”，用于存放实际 DFA 的转移表。</p>
+<p>如果你需要的是完全编译的 DFA，请参阅顶层的 <a href="../dfa/index.html" title="mod regex_automata::dfa"><code>dfa</code> 模块</a>。</p>
+<h2 id="overview"><a class="doc-anchor" href="#overview">§</a>概述</h2>
+<p>本节简要概述此模块中的主要类型：</p>
+<ul>
+<li><a href="regex/struct.Regex.html" title="struct regex_automata::hybrid::regex::Regex"><code>regex::Regex</code></a> 提供了一种使用惰性 DFA 搜索正则表达式匹配项的方式。其中包括遍历匹配项，同时获取每个匹配项的起始和结束位置。</li>
+<li><a href="dfa/struct.DFA.html" title="struct regex_automata::hybrid::dfa::DFA"><code>dfa::DFA</code></a> 提供了对惰性 DFA 的直接底层访问。</li>
+</ul>
+<h2 id="example-basic-regex-searching"><a class="doc-anchor" href="#example-basic-regex-searching">§</a>示例：基础正则表达式搜索</h2>
+<p>此示例展示了如何使用默认配置编译正则表达式，然后在字节串中查找匹配项：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{hybrid::regex::Regex, Match};
+
+<span class="kw">let </span>re = Regex::new(<span class="string">r"[0-9]{4}-[0-9]{2}-[0-9]{2}"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = re.create_cache();
+
+<span class="kw">let </span>haystack = <span class="string">"2018-12-24 2016-10-08"</span>;
+<span class="kw">let </span>matches: Vec&lt;Match&gt; = re.find_iter(<span class="kw-2">&amp;mut </span>cache, haystack).collect();
+<span class="macro">assert_eq!</span>(matches, <span class="macro">vec!</span>[
+    Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">10</span>),
+    Match::must(<span class="number">0</span>, <span class="number">11</span>..<span class="number">21</span>),
+]);</code></pre></div><h2 id="example-searching-with-multiple-regexes"><a class="doc-anchor" href="#example-searching-with-multiple-regexes">§</a>示例：使用多个正则表达式进行搜索</h2>
+<p>此模块中的惰性 DFA 均完全支持同时使用多个正则表达式进行搜索。你可以结合标准的最左优先风格搜索，利用这一支持来查找不重叠的匹配项：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{hybrid::regex::Regex, Match};
+
+<span class="kw">let </span>re = Regex::new_many(<span class="kw-2">&amp;</span>[<span class="string">r"\w+"</span>, <span class="string">r"\S+"</span>])<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = re.create_cache();
+
+<span class="kw">let </span>haystack = <span class="string">"@foo bar"</span>;
+<span class="kw">let </span>matches: Vec&lt;Match&gt; = re.find_iter(<span class="kw-2">&amp;mut </span>cache, haystack).collect();
+<span class="macro">assert_eq!</span>(matches, <span class="macro">vec!</span>[
+    Match::must(<span class="number">1</span>, <span class="number">0</span>..<span class="number">4</span>),
+    Match::must(<span class="number">0</span>, <span class="number">5</span>..<span class="number">8</span>),
+]);</code></pre></div><h2 id="when-should-i-use-this"><a class="doc-anchor" href="#when-should-i-use-this">§</a>何时应该使用此模块？</h2>
+<p>一般来说，如果你能接受在搜索期间使用可变状态，且不需要捕获组或非 ASCII 文本中的 Unicode 单词边界支持等功能，那么无论在搜索速度还是内存占用方面，惰性 DFA 都可能是相当稳健的选择。但请注意，如果你没有选择合适的 <a href="../util/prefilter/index.html" title="mod regex_automata::util::prefilter">prefilter</a>，它的速度可能会逊于通用正则表达式引擎。</p>
+<p>如果你预先知道，完全编译你的模式会产生一个非常庞大的 DFA，那么使用 NFA 模拟而非惰性 DFA 可能会更好。或者，也可以增大惰性 DFA 的缓存容量，使其大到足以容纳整个状态机（通常需要通过实验来确定）。这里的问题在于，如果缓存太小，最终可能会过于频繁地被重置，从而显著降低搜索速度。</p>
+<h2 id="differences-with-fully-compiled-dfas"><a class="doc-anchor" href="#differences-with-fully-compiled-dfas">§</a>与完全编译的 DFA 的区别</h2>
+<p><a href="regex/struct.Regex.html" title="struct regex_automata::hybrid::regex::Regex"><code>hybrid::regex::Regex</code></a> 和 <a href="crate::dfa::regex::Regex"><code>dfa::regex::Regex</code></a> 具有相同的能力（它们的底层 DFA 也是如此），但实现方式不同。主要区别在于，混合式或“惰性”正则表达式会在搜索期间延迟构建其 DFA，而完全编译的正则表达式则在构造时就构建好 DFA。虽然在搜索时构建 DFA 听起来可能很慢，但实际效果往往很好，因为搜索中遇到的大多数字节都会复用 DFA 中已构建的部分，因此速度可以几乎与完全编译的 DFA 一样快。主要缺点是搜索需要可变空间来存储 DFA，而且在最坏情况下，搜索可能会为每个遇到的字节创建一个新状态，从而使搜索慢上不少。</p>
+<p>完全编译的 DFA 一旦构建完成，就不必担心搜索变慢的问题。（除非例如转移表大到受到严重的 CPU 缓存效应影响。）不过，构建完整的 DFA 当然可能非常耗时且消耗大量内存，尤其是在使用大型 Unicode 字符类时，它们往往会生成非常庞大的 DFA。</p>
+<p>惰性 DFA 通过只构建所需内容，<em>在实践中</em>取得了很好的平衡，特别是在启用 Unicode 模式的情况下。它通过保证每搜索一个字节至多构建一个状态，避免了 DFA 编译最坏情况下的指数级时间复杂度。虽然这里的最坏情况可能带来很高的常数开销，但绝不会呈指数级增长。</p>
+<h2 id="syntax"><a class="doc-anchor" href="#syntax">§</a>语法</h2>
+<p>此模块支持与 <code>regex</code> crate 相同的语法，因为它们共享同一个解析器。你可以在 <a href="https://docs.rs/regex/1/regex/#syntax"><code>regex</code> crate 的文档</a> 中找到支持语法的完整列表。</p>
+<p>此模块中的惰性 DFA 不支持以下两项功能：</p>
+<ul>
+<li>捕获组。这些 DFA（以及构建在其之上的 <a href="regex/struct.Regex.html" title="struct regex_automata::hybrid::regex::Regex"><code>Regex</code></a>）只能查找整个匹配项的偏移量，而无法解析各个捕获组的偏移量。这是因为 DFA 不具备所需的表达能力。请注意，基于包含捕获组的 NFA 构建惰性 DFA 是允许的，这些捕获组只会被直接忽略。</li>
+<li>Unicode 单词边界。它们给 DFA 构造带来了尤为严峻的挑战，会导致状态数量爆炸。不过，你可以启用 <a href="dfa/struct.Config.html#method.unicode_word_boundary" title="method regex_automata::hybrid::dfa::Config::unicode_word_boundary"><code>dfa::Config::unicode_word_boundary</code></a>，它提供了仅适用于 ASCII 文本的 Unicode 单词边界启发式支持。否则，可以使用 <code>(?-u:\b)</code> 来表示 ASCII 单词边界，它适用于任意输入。</li>
+</ul>
+<p>目前没有计划解除上述任何一项限制。</p>
+<p>请注意，这些限制与完全编译的 DFA 所受的限制完全相同。</p>
+</div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="dfa/index.html" title="mod regex_automata::hybrid::dfa">dfa</a></dt><dd>专用于惰性 DFA 的类型和例程。</dd><dt><a class="mod" href="regex/index.html" title="mod regex_automata::hybrid::regex">regex</a></dt><dd>由惰性 DFA 支撑的 <code>Regex</code>。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.BuildError.html" title="struct regex_automata::hybrid::BuildError">Build<wbr>Error</a></dt><dd>惰性 DFA 初始构造失败时发生的错误。</dd><dt><a class="struct" href="struct.CacheError.html" title="struct regex_automata::hybrid::CacheError">Cache<wbr>Error</a></dt><dd>缓存使用效率变低时发生的错误。</dd><dt><a class="struct" href="struct.LazyStateID.html" title="struct regex_automata::hybrid::LazyStateID">Lazy<wbr>StateID</a></dt><dd>专为惰性 DFA 定制的状态标识符。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.StartError.html" title="enum regex_automata::hybrid::StartError">Start<wbr>Error</a></dt><dd>在为搜索计算起始状态时可能发生的错误。</dd></dl></section></div></main></body></html>

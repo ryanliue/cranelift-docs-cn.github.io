@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="这才是核心所在。"><title>quote 位于 quote - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="quote" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">quote</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../quote/index.html">quote</a><span class="version">1.0.47</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">quote</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#interpolation" title="Interpolation">Interpolation</a></li><li><a href="#hygiene" title="Hygiene">Hygiene</a></li><li><a href="#return-type" title="Return type">Return type</a></li><li><a href="#examples" title="Examples">Examples</a><ul><li><a href="#procedural-macro" title="Procedural macro">Procedural macro</a></li><li><a href="#combining-quoted-fragments" title="Combining quoted fragments">Combining quoted fragments</a></li><li><a href="#constructing-identifiers" title="Constructing identifiers">Constructing identifiers</a></li><li><a href="#making-method-calls" title="Making method calls">Making method calls</a></li><li><a href="#interpolating-text-inside-of-doc-comments" title="Interpolating text inside of doc comments">Interpolating text inside of doc comments</a></li><li><a href="#indexing-into-a-tuple-struct" title="Indexing into a tuple struct">Indexing into a tuple struct</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate quote</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">quote</a></div><h1>宏 <span class="macro">quote</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/quote/lib.rs.html#484-488">源码</a> </span></div><pre class="rust item-decl"><code>macro_rules! quote {
+    ($($tt:tt)*) =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>这才是核心所在。</p>
+<p>对输入执行变量插值，并生成 <a href="../proc_macro2/struct.TokenStream.html" title="struct proc_macro2::TokenStream"><code>proc_macro2::TokenStream</code></a>。</p>
+<p>注意：若要在过程宏中将 token 返回给编译器，请对结果使用 <code>.into()</code> 以转换为 <a href="https://doc.rust-lang.org/1.101.0/proc_macro/struct.TokenStream.html" title="struct proc_macro::TokenStream"><code>proc_macro::TokenStream</code></a>。</p>
+<br>
+<h2 id="interpolation"><a class="doc-anchor" href="#interpolation">§</a>插值</h2>
+<p>变量插值通过 <code>#var</code> 完成（类似于 <code>macro_rules!</code> 宏中的 <code>$var</code>）。它会获取当前作用域中的 <code>var</code> 变量，并将其插入到输出 token 的相应位置。任何实现了 <a href="trait.ToTokens.html" title="trait quote::ToTokens"><code>ToTokens</code></a> Trait 的类型都可以进行插值，这包括大多数 Rust 原始类型以及 <a href="https://github.com/dtolnay/syn">Syn</a> crate 中的大多数语法树类型。</p>
+<p>重复操作通过 <code>#(...)*</code> 或 <code>#(...),*</code> 完成，同样类似于 <code>macro_rules!</code>。它会遍历在重复结构内插值的任意变量的元素，并为每个元素插入一份重复体的副本。插值中的变量可以是 <code>Vec</code>、切片、<code>BTreeSet</code> 或任意 <code>Iterator</code>。</p>
+<ul>
+<li><code>#(#var)*</code> —— 无分隔符</li>
+<li><code>#(#var),*</code> —— 星号前的字符用作分隔符</li>
+<li><code>#( struct #var; )*</code> —— 重复结构可以包含其他 token</li>
+<li><code>#( #k =&gt; println!("{}", #v), )*</code> —— 甚至可以包含多次插值</li>
+</ul>
+<br>
+<h2 id="hygiene"><a class="doc-anchor" href="#hygiene">§</a>卫生性</h2>
+<p>任何被插值的 token 都会保留其 <code>ToTokens</code> 实现所提供的 <code>Span</code> 信息。源自 <code>quote!</code> 调用内部的 token 会被赋予 <a href="../proc_macro2/struct.Span.html#method.call_site" title="associated function proc_macro2::Span::call_site"><code>Span::call_site()</code></a> 指定的 span。</p>
+<p>可以通过 <a href="macro.quote_spanned.html" title="macro quote::quote_spanned"><code>quote_spanned!</code></a> 宏指定不同的 span。</p>
+<br>
+<h2 id="return-type"><a class="doc-anchor" href="#return-type">§</a>返回类型</h2>
+<p>该宏求值为类型为 <code>proc_macro2::TokenStream</code> 的表达式。与此同时，Rust 过程宏需要返回 <code>proc_macro::TokenStream</code> 类型。</p>
+<p>这两种类型的区别在于，<code>proc_macro</code> 类型完全专属于过程宏，绝不可能存在于过程宏之外的代码中；而 <code>proc_macro2</code> 类型可以存在于任何地方，包括测试以及 main.rs 和 build.rs 等非宏代码中。正因如此，即使是过程宏生态也主要围绕 <code>proc_macro2</code> 构建，因为这能确保这些库可进行单元测试，并可在非宏上下文中使用。</p>
+<p>两个方向均存在 <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From"><code>From</code></a> 转换，因此从过程宏返回 <code>quote!</code> 的输出通常形如 <code>tokens.into()</code> 或 <code>proc_macro::TokenStream::from(tokens)</code>。</p>
+<br>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2><h4 id="procedural-macro"><a class="doc-anchor" href="#procedural-macro">§</a>过程宏</h4>
+<p>基本过程宏的结构如下所示。有关在过程宏中使用 <code>quote!</code> 的更多实用指导，请参阅 <a href="https://github.com/dtolnay/syn">Syn</a> crate。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">extern crate </span>proc_macro;
+
+<span class="kw">use </span>proc_macro::TokenStream;
+<span class="kw">use </span>quote::quote;
+
+<span class="attr">#[proc_macro_derive(HeapSize)]
+</span><span class="kw">pub fn </span>derive_heap_size(input: TokenStream) -&gt; TokenStream {
+    <span class="comment">// Parse the input and figure out what implementation to generate...
+    </span><span class="kw">let </span>name = <span class="comment">/* ... */</span>;
+    <span class="kw">let </span>expr = <span class="comment">/* ... */</span>;
+
+    <span class="kw">let </span>expanded = <span class="macro">quote!</span> {
+        <span class="comment">// The generated impl.
+        </span><span class="kw">impl </span>heapsize::HeapSize <span class="kw">for </span>#name {
+            <span class="kw">fn </span>heap_size_of_children(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; usize {
+                #expr
+            }
+        }
+    };
+
+    <span class="comment">// Hand the output tokens back to the compiler.
+    </span>TokenStream::from(expanded)
+}</code></pre></div><p><br></p>
+<h4 id="combining-quoted-fragments"><a class="doc-anchor" href="#combining-quoted-fragments">§</a>组合引用的代码片段</h4>
+<p>通常你不会一次性构造出完整的最终 <code>TokenStream</code>。不同部分可能来自不同的辅助函数。<code>quote!</code> 生成的词法单元本身实现了 <code>ToTokens</code>，因此可以被插值到后续的 <code>quote!</code> 调用中，以逐步构建出最终结果。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>type_definition = <span class="macro">quote!</span> {...};
+<span class="kw">let </span>methods = <span class="macro">quote!</span> {...};
+
+<span class="kw">let </span>tokens = <span class="macro">quote!</span> {
+    #type_definition
+    #methods
+};</code></pre></div><p><br></p>
+<h4 id="constructing-identifiers"><a class="doc-anchor" href="#constructing-identifiers">§</a>构造标识符</h4>
+<p>假设我们有一个来自宏输入中某处的标识符 <code>ident</code>，并需要对它进行某种修改以用于宏输出。我们来考虑在该标识符前面加上下划线。</p>
+<p>仅仅将该标识符插值到下划线旁边并不会将二者拼接在一起。下划线和该标识符仍会是两个独立的词法单元，就如同你写成了 <code>_ x</code> 一样。</p>
+
+<div class="example-wrap edition"><a href="#" class="tooltip" title="This example runs with edition 2018">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="comment">// incorrect
+</span><span class="macro">quote!</span> {
+    <span class="kw">let </span><span class="kw-2">mut </span>_#ident = <span class="number">0</span>;
+}</code></pre></div>
+<p>解决方法是构造一个具有正确值的新标识符词法单元。由于这是一种非常常见的情形，<a href="macro.format_ident.html" title="macro quote::format_ident"><code>format_ident!</code></a> 宏提供了便捷的工具来正确完成此操作。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>varname = <span class="macro">format_ident!</span>(<span class="string">"_{}"</span>, ident);
+<span class="macro">quote!</span> {
+    <span class="kw">let </span><span class="kw-2">mut </span>#varname = <span class="number">0</span>;
+}</code></pre></div>
+<p>或者，也可以使用 Syn 和 proc-macro2 提供的 API 直接构造该标识符。这与上述方式大致等效，但不会处理 <code>ident</code> 是原始标识符的情况。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>concatenated = <span class="macro">format!</span>(<span class="string">"_{}"</span>, ident);
+<span class="kw">let </span>varname = syn::Ident::new(<span class="kw-2">&amp;</span>concatenated, ident.span());
+<span class="macro">quote!</span> {
+    <span class="kw">let </span><span class="kw-2">mut </span>#varname = <span class="number">0</span>;
+}</code></pre></div><p><br></p>
+<h4 id="making-method-calls"><a class="doc-anchor" href="#making-method-calls">§</a>进行方法调用</h4>
+<p>假设我们的宏要求在宏输入中指定的某个类型具有名为 <code>new</code> 的构造函数。我们有一个名为 <code>field_type</code>、类型为 <code>syn::Type</code> 的变量存储了该类型，并希望调用这个构造函数。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// incorrect
+</span><span class="macro">quote!</span> {
+    <span class="kw">let </span>value = #field_type::new();
+}</code></pre></div>
+<p>这种方式只在某些情况下有效。如果 <code>field_type</code> 是 <code>String</code>，展开后的代码包含 <code>String::new()</code>，这没有问题。但如果 <code>field_type</code> 是像 <code>Vec&lt;i32&gt;</code> 这样的形式，展开后的代码就会变成 <code>Vec&lt;i32&gt;::new()</code>，这是无效语法。通常在手写 Rust 代码时我们会写 <code>Vec::&lt;i32&gt;::new()</code>，但对于宏而言，下面这种写法往往更方便。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">quote!</span> {
+    <span class="kw">let </span>value = &lt;#field_type&gt;::new();
+}</code></pre></div>
+<p>这会展开为 <code>&lt;Vec&lt;i32&gt;&gt;::new()</code>，其行为是正确的。</p>
+<p>类似的模式同样适用于 Trait 方法。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">quote!</span> {
+    <span class="kw">let </span>value = &lt;#field_type <span class="kw">as </span>core::default::Default&gt;::default();
+}</code></pre></div><p><br></p>
+<h4 id="interpolating-text-inside-of-doc-comments"><a class="doc-anchor" href="#interpolating-text-inside-of-doc-comments">§</a>在文档注释内部插值文本</h4>
+<p>在 quote 中，文档注释和字符串字面量都不具备插值行为：</p>
+
+<div class="example-wrap compile_fail"><a href="#" class="tooltip" title="This example deliberately fails to compile">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="macro">quote!</span> {
+    <span class="doccomment">/// try to interpolate: #ident
+    ///
+    /// ...
+</span>}</code></pre></div>
+<div class="example-wrap compile_fail"><a href="#" class="tooltip" title="This example deliberately fails to compile">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="macro">quote!</span> {
+    <span class="attr">#[doc = <span class="string">"try to interpolate: #ident"</span>]
+</span>}</code></pre></div>
+<p>相反，构建涉及变量的文档注释的最佳方式，是在 quote 之外先格式化好文档字符串字面量。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>msg = <span class="macro">format!</span>(...);
+<span class="macro">quote!</span> {
+    <span class="attr">#[doc = #msg]
+    </span><span class="doccomment">///
+    /// ...
+</span>}</code></pre></div><p><br></p>
+<h4 id="indexing-into-a-tuple-struct"><a class="doc-anchor" href="#indexing-into-a-tuple-struct">§</a>对元组结构体进行索引</h4>
+<p>在对元组或元组结构体的索引进行插值时，为避免它们以带后缀整数字面量的形式出现，我们需要改为将其作为 <a href="https://docs.rs/syn/3/syn/struct.Index.html"><code>syn::Index</code></a> 进行插值。</p>
+
+<div class="example-wrap compile_fail"><a href="#" class="tooltip" title="This example deliberately fails to compile">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">let </span>i = <span class="number">0usize</span>..<span class="self">self</span>.fields.len();
+
+<span class="comment">// expands to 0 + self.0usize.heap_size() + self.1usize.heap_size() + ...
+// which is not valid syntax
+</span><span class="macro">quote!</span> {
+    <span class="number">0 </span>#( + <span class="self">self</span>.#i.heap_size() )*
+}</code></pre></div>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>i = (<span class="number">0</span>..<span class="self">self</span>.fields.len()).map(syn::Index::from);
+
+<span class="comment">// expands to 0 + self.0.heap_size() + self.1.heap_size() + ...
+</span><span class="macro">quote!</span> {
+    <span class="number">0 </span>#( + <span class="self">self</span>.#i.heap_size() )*
+}</code></pre></div></div></details></section></div></main></body></html>

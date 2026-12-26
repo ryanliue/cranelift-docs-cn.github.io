@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="在运行时断言某个布尔表达式为 `true`。"><title>assert 位于 wasmtime_environ::__core - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">assert</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">assert</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#uses" title="Uses">Uses</a></li><li><a href="#custom-messages" title="Custom Messages">Custom Messages</a></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">wasmtime_environ</a>::<wbr><a href="index.html">__core</a></div><h1>宏 <span class="macro">assert</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0">1.6.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/macros/mod.rs.html#1738">源码</a> </span></div><pre class="rust item-decl"><code>macro_rules! assert {
+    ($cond:expr $(,)?) =&gt; { ... };
+    ($cond:expr, $($arg:tt)+) =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>在运行时断言某个布尔表达式为 <code>true</code>。</p>
+<p>如果提供的表达式在运行时无法求值为 <code>true</code>，则会调用 <a href="macro.panic.html" title="macro wasmtime_environ::__core::panic"><code>panic!</code></a> 宏。</p>
+<h2 id="uses"><a class="doc-anchor" href="#uses">§</a>用途</h2>
+<p>断言在调试构建和发布构建中始终会被检查，且无法禁用。对于默认在发布构建中未启用的断言，请参阅 <a href="macro.debug_assert.html" title="macro wasmtime_environ::__core::debug_assert"><code>debug_assert!</code></a>。</p>
+<p>不安全代码可以依赖 <code>assert!</code> 来强制确保运行时不变式，这些不变式一旦遭到违反就可能导致不安全。</p>
+<p><code>assert!</code> 的其他用途包括在安全代码中进行测试和强制确保运行时不变式（违反这些不变式不会导致不安全）。</p>
+<h2 id="custom-messages"><a class="doc-anchor" href="#custom-messages">§</a>自定义消息</h2>
+<p>此宏还有第二种形式，可以附带或不附带格式化参数来提供自定义的 panic 消息。有关此形式的语法，请参阅 <a href="../std/fmt/index.html"><code>std::fmt</code></a>。用作格式参数的表达式仅在断言失败时才会求值。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// the panic message for these assertions is the stringified value of the
+// expression given.
+</span><span class="macro">assert!</span>(<span class="bool-val">true</span>);
+
+<span class="kw">fn </span>some_computation() -&gt; bool {
+    <span class="comment">// Some expensive computation here
+    </span><span class="bool-val">true
+</span>}
+
+<span class="macro">assert!</span>(some_computation());
+
+<span class="comment">// assert with a custom message
+</span><span class="kw">let </span>x = <span class="bool-val">true</span>;
+<span class="macro">assert!</span>(x, <span class="string">"x wasn't true!"</span>);
+
+<span class="kw">let </span>a = <span class="number">3</span>; <span class="kw">let </span>b = <span class="number">27</span>;
+<span class="macro">assert!</span>(a + b == <span class="number">30</span>, <span class="string">"a = {}, b = {}"</span>, a, b);</code></pre></div></div></details></section></div></main></body></html>

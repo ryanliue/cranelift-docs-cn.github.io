@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="并发工作窃取双端队列（deque）。"><title>crossbeam_deque - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="crossbeam_deque" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate crossbeam_deque</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../crossbeam_deque/index.html">crossbeam_<wbr>deque</a><span class="version">0.8.1</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#queues" title="Queues">Queues</a></li><li><a href="#stealing" title="Stealing">Stealing</a></li><li><a href="#examples" title="Examples">Examples</a></li></ul><h3><a href="#structs">Crate 条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>crossbeam_<wbr>deque</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/crossbeam_deque/lib.rs.html#1-110">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>并发工作窃取双端队列（deque）。</p>
+<p>这些数据结构最常用于工作窃取调度器。典型的配置包含多个线程，每个线程各自拥有一个 FIFO 或 LIFO 队列（<em>工作队列 / worker</em>）。此外还有一个全局 FIFO 队列（<em>注入队列 / injector</em>），以及一个可窃取任务的 <em>工作队列（worker）</em> 的引用列表（<em>窃取器 / stealers</em>）。</p>
+<p>我们通过将新任务压入 <em>注入队列 / injector</em> 来将其提交给调度器。每个工作线程在循环中等待，直到找到下一个要运行的任务并执行它。为了查找任务，它会先查看自己的本地 <em>工作队列 / worker</em>，然后再查看 <em>注入队列 / injector</em> 和 <em>窃取器 / stealers</em>。</p>
+<h2 id="queues"><a class="doc-anchor" href="#queues">§</a>队列</h2>
+<p><a href="struct.Injector.html" title="struct crossbeam_deque::Injector"><code>Injector</code></a> 是一个 FIFO 队列，任务从一端压入，从另一端被窃取。它在线程之间共享，通常是新任务的入口点。</p>
+<p><a href="struct.Worker.html" title="struct crossbeam_deque::Worker"><code>Worker</code></a> 有两个构造函数：</p>
+<ul>
+<li><a href="struct.Worker.html#method.new_fifo" title="associated function crossbeam_deque::Worker::new_fifo"><code>new_fifo()</code></a> - 创建一个 FIFO 队列，任务从一端压入并从另一端弹出。</li>
+<li><a href="struct.Worker.html#method.new_lifo" title="associated function crossbeam_deque::Worker::new_lifo"><code>new_lifo()</code></a> - 创建一个 LIFO 队列，任务在同一端压入和弹出。</li>
+</ul>
+<p>每个 <a href="struct.Worker.html" title="struct crossbeam_deque::Worker"><code>Worker</code></a> 由单个线程拥有，仅支持压入和弹出操作。</p>
+<p><a href="struct.Worker.html#method.stealer" title="method crossbeam_deque::Worker::stealer"><code>stealer()</code></a> 方法会创建一个 <a href="struct.Stealer.html" title="struct crossbeam_deque::Stealer"><code>Stealer</code></a>，它可以在线程之间共享，并且只能从其对应的 <a href="struct.Worker.html" title="struct crossbeam_deque::Worker"><code>Worker</code></a> 窃取任务。任务被窃取的一端与被压入的一端相反。</p>
+<h2 id="stealing"><a class="doc-anchor" href="#stealing">§</a>窃取</h2>
+<p>窃取操作有三种形式：</p>
+<ol>
+<li><a href="struct.Stealer.html#method.steal" title="method crossbeam_deque::Stealer::steal"><code>steal()</code></a> - 窃取一个任务。</li>
+<li><a href="struct.Stealer.html#method.steal_batch" title="method crossbeam_deque::Stealer::steal_batch"><code>steal_batch()</code></a> - 窃取一批任务并将其移动到另一个工作队列中。</li>
+<li><a href="struct.Stealer.html#method.steal_batch_and_pop" title="method crossbeam_deque::Stealer::steal_batch_and_pop"><code>steal_batch_and_pop()</code></a> - 窃取一批任务，将其移动到另一个队列中，并从该工作队列中弹出一个任务。</li>
+</ol>
+<p>与压入和弹出操作不同，窃取操作可能会因偶发冲突以 <a href="enum.Steal.html#variant.Retry" title="variant crossbeam_deque::Steal::Retry"><code>Steal::Retry</code></a> 失败，此时需要重试该窃取操作。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>假设工作窃取调度器中的某个线程处于空闲状态，正在寻找下一个要运行的任务。为了找到可用任务，它可能会执行以下步骤：</p>
+<ol>
+<li>尝试从本地工作队列中弹出一个任务。</li>
+<li>尝试从全局注入队列中窃取一批任务。</li>
+<li>尝试使用窃取器列表从另一个线程窃取一个任务。</li>
+</ol>
+<p>此工作窃取策略的一种实现如下：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>crossbeam_deque::{Injector, Stealer, Worker};
+<span class="kw">use </span>std::iter;
+
+<span class="kw">fn </span>find_task&lt;T&gt;(
+    local: <span class="kw-2">&amp;</span>Worker&lt;T&gt;,
+    global: <span class="kw-2">&amp;</span>Injector&lt;T&gt;,
+    stealers: <span class="kw-2">&amp;</span>[Stealer&lt;T&gt;],
+) -&gt; <span class="prelude-ty">Option</span>&lt;T&gt; {
+    <span class="comment">// Pop a task from the local queue, if not empty.
+    </span>local.pop().or_else(|| {
+        <span class="comment">// Otherwise, we need to look for a task elsewhere.
+        </span>iter::repeat_with(|| {
+            <span class="comment">// Try stealing a batch of tasks from the global queue.
+            </span>global.steal_batch_and_pop(local)
+                <span class="comment">// Or try stealing a task from one of the other threads.
+                </span>.or_else(|| stealers.iter().map(|s| s.steal()).collect())
+        })
+        <span class="comment">// Loop while no task was stolen and any steal operation needs to be retried.
+        </span>.find(|s| !s.is_retry())
+        <span class="comment">// Extract the stolen task, if there is one.
+        </span>.and_then(|s| s.success())
+    })
+}</code></pre></div></div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Injector.html" title="struct crossbeam_deque::Injector">Injector</a></dt><dd>一个注入队列。</dd><dt><a class="struct" href="struct.Stealer.html" title="struct crossbeam_deque::Stealer">Stealer</a></dt><dd>工作队列的窃取器句柄。</dd><dt><a class="struct" href="struct.Worker.html" title="struct crossbeam_deque::Worker">Worker</a></dt><dd>一个工作队列。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.Steal.html" title="enum crossbeam_deque::Steal">Steal</a></dt><dd>窃取操作的可能结果。</dd></dl></section></div></main></body></html>

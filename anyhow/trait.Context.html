@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="为 `Result` 提供 `context` 方法。"><title>Context 位于 anyhow - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="anyhow" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc trait"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Context</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../anyhow/index.html">anyhow</a><span class="version">1.0.103</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Context</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#example" title="Example">Example</a></li><li><a href="#effect-on-downcasting" title="Effect on downcasting">Effect on downcasting</a></li></ul><h3><a href="#required-methods">必需方法</a></h3><ul class="block"><li><a href="#tymethod.context" title="context">context</a></li><li><a href="#tymethod.with_context" title="with_context">with_context</a></li></ul><h3><a href="#dyn-compatibility">Dyn 兼容性</a></h3><h3><a href="#foreign-impls">外部类型上的实现</a></h3><ul class="block"><li><a href="#impl-Context%3CT,+!%3E-for-Option%3CT%3E" title="Option&#60;T&#62;">Option&#60;T&#62;</a></li><li><a href="#impl-Context%3CT,+E%3E-for-Result%3CT,+E%3E" title="Result&#60;T, E&#62;">Result&#60;T, E&#62;</a></li></ul><h3><a href="#implementors">实现者</a></h3></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate anyhow</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">anyhow</a></div><h1>Trait <span class="trait">Context</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/anyhow/lib.rs.html#616-628">源码</a> </span></div><pre class="rust item-decl"><code>pub trait Context&lt;T, E&gt;: Sealed {
+    // Required methods
+    fn <a href="#tymethod.context" class="fn">context</a>&lt;C&gt;(self, context: C) -&gt; <a class="type" href="type.Result.html" title="type anyhow::Result">Result</a>&lt;T, <a class="struct" href="struct.Error.html" title="struct anyhow::Error">Error</a>&gt;
+       <span class="where">where C: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display">Display</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> + 'static</span>;
+<span class="item-spacer"></span>    fn <a href="#tymethod.with_context" class="fn">with_context</a>&lt;C, F&gt;(self, f: F) -&gt; <a class="type" href="type.Result.html" title="type anyhow::Result">Result</a>&lt;T, <a class="struct" href="struct.Error.html" title="struct anyhow::Error">Error</a>&gt;
+       <span class="where">where C: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display">Display</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> + 'static,
+             F: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/ops/function/trait.FnOnce.html" title="trait core::ops::function::FnOnce">FnOnce</a>() -&gt; C</span>;
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>为 <code>Result</code> 提供 <code>context</code> 方法。</p>
+<p>此 Trait 是密封的，无法为 <code>anyhow</code> 之外的类型实现。</p>
+<br>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::{Context, <span class="prelude-ty">Result</span>};
+<span class="kw">use </span>std::fs;
+<span class="kw">use </span>std::path::PathBuf;
+
+<span class="kw">pub struct </span>ImportantThing {
+    path: PathBuf,
+}
+
+<span class="kw">impl </span>ImportantThing {
+    <span class="kw">pub fn </span>detach(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {...}
+}
+
+<span class="kw">pub fn </span>do_it(<span class="kw-2">mut </span>it: ImportantThing) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;u8&gt;&gt; {
+    it.detach().context(<span class="string">"Failed to detach the important thing"</span>)<span class="question-mark">?</span>;
+
+    <span class="kw">let </span>path = <span class="kw-2">&amp;</span>it.path;
+    <span class="kw">let </span>content = fs::read(path)
+        .with_context(|| <span class="macro">format!</span>(<span class="string">"Failed to read instrs from {}"</span>, path.display()))<span class="question-mark">?</span>;
+
+    <span class="prelude-val">Ok</span>(content)
+}</code></pre></div>
+<p>打印时，最外层的上下文会最先打印，更低层的底层原因会在其下方依次列出。</p>
+<div class="example-wrap"><pre class="language-console"><code>Error: Failed to read instrs from ./path/to/instrs.json
+
+Caused by:
+    No such file or directory (os error 2)</code></pre></div>
+<p>有关此上下文链的其他呈现形式，请参阅 <a href="struct.Error.html#display-representations" title="struct anyhow::Error">Display 表示形式</a> 文档。</p>
+<br>
+<h2 id="effect-on-downcasting"><a class="doc-anchor" href="#effect-on-downcasting">§</a>对向下转型的影响</h2>
+<p>将类型为 <code>C</code> 的上下文附加到类型为 <code>E</code> 的错误之后，生成的 <code>anyhow::Error</code> 可以被向下转型为 <code>C</code> <strong>或</strong> <code>E</code>。</p>
+<p>也就是说，在依赖向下转型的代码库中，Anyhow 的上下文支持以下两种用例：</p>
+<ul>
+<li>
+<p><strong>将类型无关紧要的上下文附加到其类型会被用于向下转型的错误上。</strong></p>
+<p>在其他未以这种方式设计上下文的错误库中，向现有代码引入上下文可能存在风险，因为新的上下文可能会破坏原本正常工作的向下转型。而在 Anyhow 中，在添加上下文之前能够正常工作的向下转型，在你添加上下文之后依然会继续有效，因此你可以在任何有帮助的地方自由地为错误添加人类可读的上下文。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::{Context, <span class="prelude-ty">Result</span>};
+
+<span class="kw">fn </span>do_it() -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
+    helper().context(<span class="string">"Failed to complete the work"</span>)<span class="question-mark">?</span>;
+    ...
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>err = do_it().unwrap_err();
+    <span class="kw">if let </span><span class="prelude-val">Some</span>(e) = err.downcast_ref::&lt;SuspiciousError&gt;() {
+        <span class="comment">// If helper() returned SuspiciousError, this downcast will
+        // correctly succeed even with the context in between.
+    </span>}
+}</code></pre></div></li>
+<li>
+<p><strong>将其类型会被用于向下转型的上下文附加到类型无关紧要的错误上。</strong></p>
+<p>一些代码库更倾向于使用机器可读的上下文对底层错误进行分类，以便应用程序的更高层能够据此采取相应操作。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::{Context, <span class="prelude-ty">Result</span>};
+
+<span class="kw">fn </span>do_it() -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
+    helper().context(HelperFailed)<span class="question-mark">?</span>;
+    ...
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>err = do_it().unwrap_err();
+    <span class="kw">if let </span><span class="prelude-val">Some</span>(e) = err.downcast_ref::&lt;HelperFailed&gt;() {
+        <span class="comment">// If helper failed, this downcast will succeed because
+        // HelperFailed is the context that has been attached to
+        // that error.
+    </span>}
+}</code></pre></div></li>
+</ul>
+</div></details><h2 id="required-methods" class="section-header">必需方法<a href="#required-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="tymethod.context" class="method"><a class="src rightside" href="../src/anyhow/lib.rs.html#618-620">源码</a><h4 class="code-header">fn <a href="#tymethod.context" class="fn">context</a>&lt;C&gt;(self, context: C) -&gt; <a class="type" href="type.Result.html" title="type anyhow::Result">Result</a>&lt;T, <a class="struct" href="struct.Error.html" title="struct anyhow::Error">Error</a>&gt;<div class="where">where
+    C: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display">Display</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> + 'static,</div></h4></section></summary><div class="docblock"><p>使用附加上下文包装错误值。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="tymethod.with_context" class="method"><a class="src rightside" href="../src/anyhow/lib.rs.html#624-627">源码</a><h4 class="code-header">fn <a href="#tymethod.with_context" class="fn">with_context</a>&lt;C, F&gt;(self, f: F) -&gt; <a class="type" href="type.Result.html" title="type anyhow::Result">Result</a>&lt;T, <a class="struct" href="struct.Error.html" title="struct anyhow::Error">Error</a>&gt;<div class="where">where
+    C: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display">Display</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> + 'static,
+    F: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/ops/function/trait.FnOnce.html" title="trait core::ops::function::FnOnce">FnOnce</a>() -&gt; C,</div></h4></section></summary><div class="docblock"><p>使用附加上下文包装错误值，该上下文仅在确实发生错误时才进行惰性求值。</p>
+</div></details></div><h2 id="dyn-compatibility" class="section-header">Dyn 兼容性<a href="#dyn-compatibility" class="anchor">§</a></h2><div class="dyn-compatibility-info"><p>此 Trait <b>不是</b> <a href="https://doc.rust-lang.org/1.101.0/reference/items/traits.html#dyn-compatibility">dyn 兼容的</a>。</p><p><i>在旧版本的 Rust 中，dyn 兼容性被称为“对象安全（object safety）”。</i></p></div><h2 id="foreign-impls" class="section-header">外部类型上的实现<a href="#foreign-impls" class="anchor">§</a></h2><details class="toggle implementors-toggle"><summary><section id="impl-Context%3CT,+E%3E-for-Result%3CT,+E%3E" class="impl"><a class="src rightside" href="../src/anyhow/context.rs.html#42-68">源码</a><a href="#impl-Context%3CT,+E%3E-for-Result%3CT,+E%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T, E&gt; <a class="trait" href="trait.Context.html" title="trait anyhow::Context">Context</a>&lt;T, E&gt; for <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;T, E&gt;<div class="where">where
+    E: StdError + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> + 'static,</div></h3></section></summary><div class="impl-items"><section id="method.context" class="method trait-impl"><a class="src rightside" href="../src/anyhow/context.rs.html#46-56">源码</a><a href="#method.context" class="anchor">§</a><h4 class="code-header">fn <a href="#tymethod.context" class="fn">context</a>&lt;C&gt;(self, context: C) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;T, <a class="struct" href="struct.Error.html" title="struct anyhow::Error">Error</a>&gt;<div class="where">where
+    C: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display">Display</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> + 'static,</div></h4></section><section id="method.with_context" class="method trait-impl"><a class="src rightside" href="../src/anyhow/context.rs.html#58-67">源码</a><a href="#method.with_context" class="anchor">§</a><h4 class="code-header">fn <a href="#tymethod.with_context" class="fn">with_context</a>&lt;C, F&gt;(self, context: F) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;T, <a class="struct" href="struct.Error.html" title="struct anyhow::Error">Error</a>&gt;<div class="where">where
+    C: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display">Display</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> + 'static,
+    F: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/ops/function/trait.FnOnce.html" title="trait core::ops::function::FnOnce">FnOnce</a>() -&gt; C,</div></h4></section></div></details><details class="toggle implementors-toggle"><summary><section id="impl-Context%3CT,+!%3E-for-Option%3CT%3E" class="impl"><a class="src rightside" href="../src/anyhow/context.rs.html#90-113">源码</a><a href="#impl-Context%3CT,+!%3E-for-Option%3CT%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="trait.Context.html" title="trait anyhow::Context">Context</a>&lt;T, <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a>&gt; for <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;T&gt;</h3><div class="docblock">
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::{Context, <span class="prelude-ty">Result</span>};
+
+<span class="kw">fn </span>maybe_get() -&gt; <span class="prelude-ty">Option</span>&lt;T&gt; {
+    ...
+}
+
+<span class="kw">fn </span>demo() -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
+    <span class="kw">let </span>t = maybe_get().context(<span class="string">"there is no T"</span>)<span class="question-mark">?</span>;
+    ...
+}</code></pre></div></div></section></summary><div class="impl-items"><section id="method.context-1" class="method trait-impl"><a class="src rightside" href="../src/anyhow/context.rs.html#91-101">源码</a><a href="#method.context-1" class="anchor">§</a><h4 class="code-header">fn <a href="#tymethod.context" class="fn">context</a>&lt;C&gt;(self, context: C) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;T, <a class="struct" href="struct.Error.html" title="struct anyhow::Error">Error</a>&gt;<div class="where">where
+    C: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display">Display</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> + 'static,</div></h4></section><section id="method.with_context-1" class="method trait-impl"><a class="src rightside" href="../src/anyhow/context.rs.html#103-112">源码</a><a href="#method.with_context-1" class="anchor">§</a><h4 class="code-header">fn <a href="#tymethod.with_context" class="fn">with_context</a>&lt;C, F&gt;(self, context: F) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;T, <a class="struct" href="struct.Error.html" title="struct anyhow::Error">Error</a>&gt;<div class="where">where
+    C: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display">Display</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> + 'static,
+    F: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/ops/function/trait.FnOnce.html" title="trait core::ops::function::FnOnce">FnOnce</a>() -&gt; C,</div></h4></section></div></details><h2 id="implementors" class="section-header">实现者<a href="#implementors" class="anchor">§</a></h2><div id="implementors-list"></div><script src="../trait.impl/anyhow/trait.Context.js" data-ignore-extern-crates="core" async></script></section></div></main></body></html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="一种面向 `Span` 和 `SignedDuration` 的自定义且易于阅读的格式。"><title>jiff::fmt::friendly - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="jiff" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module friendly</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../jiff/index.html">jiff</a><span class="version">0.2.46</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module friendly</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#integration-points" title="Integration points">Integration points</a></li><li><a href="#rounding" title="Rounding">Rounding</a></li><li><a href="#comparison-with-the-humantime-crate" title="Comparison with the `humantime` crate">Comparison with the <code>humantime</code> crate</a></li><li><a href="#motivation" title="Motivation">Motivation</a></li><li><a href="#internationalization" title="Internationalization">Internationalization</a></li><li><a href="#grammar" title="Grammar">Grammar</a></li></ul><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In jiff::<wbr>fmt</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">jiff</a>::<wbr><a href="../index.html">fmt</a></div><h1>模块 <span>friendly</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/jiff/fmt/friendly/mod.rs.html#1-725">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>一种面向 <a href="../../struct.Span.html" title="struct jiff::Span"><code>Span</code></a>（时间跨度）和 <a href="../../struct.SignedDuration.html" title="struct jiff::SignedDuration"><code>SignedDuration</code></a>（有符号时长）的自定义且易于阅读的格式。</p>
+<p>“友好”时长格式旨在作为 <a href="../temporal/index.html" title="mod jiff::fmt::temporal">Temporal 的 ISO 8601 时长格式</a> 的替代方案，它不仅更易于阅读，还能无损地序列化和反序列化所有 <code>Span</code> 值。</p>
+<p>下面展示了 <code>Span</code> 的多种合法友好时长示例：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{Span, ToSpan};
+
+<span class="kw">let </span>spans = [
+    (<span class="string">"40d"</span>, <span class="number">40</span>.days()),
+    (<span class="string">"40 days"</span>, <span class="number">40</span>.days()),
+    (<span class="string">"1y1d"</span>, <span class="number">1</span>.year().days(<span class="number">1</span>)),
+    (<span class="string">"1yr 1d"</span>, <span class="number">1</span>.year().days(<span class="number">1</span>)),
+    (<span class="string">"3d4h59m"</span>, <span class="number">3</span>.days().hours(<span class="number">4</span>).minutes(<span class="number">59</span>)),
+    (<span class="string">"3 days, 4 hours, 59 minutes"</span>, <span class="number">3</span>.days().hours(<span class="number">4</span>).minutes(<span class="number">59</span>)),
+    (<span class="string">"3d 4h 59m"</span>, <span class="number">3</span>.days().hours(<span class="number">4</span>).minutes(<span class="number">59</span>)),
+    (<span class="string">"2h30m"</span>, <span class="number">2</span>.hours().minutes(<span class="number">30</span>)),
+    (<span class="string">"2h 30m"</span>, <span class="number">2</span>.hours().minutes(<span class="number">30</span>)),
+    (<span class="string">"1mo"</span>, <span class="number">1</span>.month()),
+    (<span class="string">"1w"</span>, <span class="number">1</span>.week()),
+    (<span class="string">"1 week"</span>, <span class="number">1</span>.week()),
+    (<span class="string">"1w4d"</span>, <span class="number">1</span>.week().days(<span class="number">4</span>)),
+    (<span class="string">"1 wk 4 days"</span>, <span class="number">1</span>.week().days(<span class="number">4</span>)),
+    (<span class="string">"1m"</span>, <span class="number">1</span>.minute()),
+    (<span class="string">"0.0021s"</span>, <span class="number">2</span>.milliseconds().microseconds(<span class="number">100</span>)),
+    (<span class="string">"0s"</span>, <span class="number">0</span>.seconds()),
+    (<span class="string">"0d"</span>, <span class="number">0</span>.seconds()),
+    (<span class="string">"0 days"</span>, <span class="number">0</span>.seconds()),
+    (<span class="string">"3 mins 34s 123ms"</span>, <span class="number">3</span>.minutes().seconds(<span class="number">34</span>).milliseconds(<span class="number">123</span>)),
+    (<span class="string">"3 mins 34.123 secs"</span>, <span class="number">3</span>.minutes().seconds(<span class="number">34</span>).milliseconds(<span class="number">123</span>)),
+    (<span class="string">"3 mins 34,123s"</span>, <span class="number">3</span>.minutes().seconds(<span class="number">34</span>).milliseconds(<span class="number">123</span>)),
+    (
+        <span class="string">"1y1mo1d1h1m1.1s"</span>,
+        <span class="number">1</span>.year().months(<span class="number">1</span>).days(<span class="number">1</span>).hours(<span class="number">1</span>).minutes(<span class="number">1</span>).seconds(<span class="number">1</span>).milliseconds(<span class="number">100</span>),
+    ),
+    (
+        <span class="string">"1yr 1mo 1day 1hr 1min 1.1sec"</span>,
+        <span class="number">1</span>.year().months(<span class="number">1</span>).days(<span class="number">1</span>).hours(<span class="number">1</span>).minutes(<span class="number">1</span>).seconds(<span class="number">1</span>).milliseconds(<span class="number">100</span>),
+    ),
+    (
+        <span class="string">"1 year, 1 month, 1 day, 1 hour, 1 minute 1.1 seconds"</span>,
+        <span class="number">1</span>.year().months(<span class="number">1</span>).days(<span class="number">1</span>).hours(<span class="number">1</span>).minutes(<span class="number">1</span>).seconds(<span class="number">1</span>).milliseconds(<span class="number">100</span>),
+    ),
+    (
+        <span class="string">"1 year, 1 month, 1 day, 01:01:01.1"</span>,
+        <span class="number">1</span>.year().months(<span class="number">1</span>).days(<span class="number">1</span>).hours(<span class="number">1</span>).minutes(<span class="number">1</span>).seconds(<span class="number">1</span>).milliseconds(<span class="number">100</span>),
+    ),
+];
+<span class="kw">for </span>(string, span) <span class="kw">in </span>spans {
+    <span class="kw">let </span>parsed: Span = string.parse()<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(
+        span.fieldwise(),
+        parsed.fieldwise(),
+        <span class="string">"result of parsing {string:?}"</span>,
+    );
+}
+</code></pre></div>
+<p>请注意，对于 <code>SignedDuration</code>，仅支持最大到小时的单位。如果需要支持更大的单位，则需要先将其转换为 <code>Span</code> 再按友好格式打印（或先解析为 <code>Span</code>，然后再转换为 <code>SignedDuration</code>）。</p>
+<h2 id="integration-points"><a class="doc-anchor" href="#integration-points">§</a>集成点</h2>
+<p>尽管当然可以使用本模块按友好格式解析和打印时长，但在大多数情况下你无需这样做。也就是说，它已经集成到 <code>Span</code> 和 <code>SignedDuration</code> 类型中了。</p>
+<p>例如，在使用 <code>std::fmt::Display</code> Trait 实现时，可以通过启用“替代”格式来使用友好格式：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{SignedDuration, ToSpan};
+
+<span class="kw">let </span>span = <span class="number">2</span>.months().days(<span class="number">35</span>).hours(<span class="number">2</span>).minutes(<span class="number">30</span>);
+<span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{span}"</span>), <span class="string">"P2M35DT2H30M"</span>);      <span class="comment">// ISO 8601
+</span><span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{span:#}"</span>), <span class="string">"2mo 35d 2h 30m"</span>);  <span class="comment">// "friendly"
+
+</span><span class="kw">let </span>sdur = SignedDuration::new(<span class="number">2 </span>* <span class="number">60 </span>* <span class="number">60 </span>+ <span class="number">30 </span>* <span class="number">60</span>, <span class="number">123_456_789</span>);
+<span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{sdur}"</span>), <span class="string">"PT2H30M0.123456789S"</span>);         <span class="comment">// ISO 8601
+</span><span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{sdur:#}"</span>), <span class="string">"2h 30m 123ms 456µs 789ns"</span>);  <span class="comment">// "friendly"</span></code></pre></div>
+<p><code>Span</code> 和 <code>SignedDuration</code> 的 <code>std::fmt::Debug</code> Trait 实现都使用“友好”格式：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{SignedDuration, ToSpan};
+
+<span class="kw">let </span>span = <span class="number">2</span>.months().days(<span class="number">35</span>).hours(<span class="number">2</span>).minutes(<span class="number">30</span>);
+<span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{span:?}"</span>), <span class="string">"2mo 35d 2h 30m"</span>);
+
+<span class="kw">let </span>sdur = SignedDuration::new(<span class="number">2 </span>* <span class="number">60 </span>* <span class="number">60 </span>+ <span class="number">30 </span>* <span class="number">60</span>, <span class="number">123_456_789</span>);
+<span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{sdur:?}"</span>), <span class="string">"2h 30m 123ms 456µs 789ns"</span>);</code></pre></div>
+<p><code>Span</code> 和 <code>SignedDuration</code> 都通过其 <code>std::str::FromStr</code> Trait 支持解析 ISO 8601 格式<em>和</em>友好格式：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{SignedDuration, Span, ToSpan};
+
+<span class="kw">let </span>expected = <span class="number">2</span>.months().days(<span class="number">35</span>).hours(<span class="number">2</span>).minutes(<span class="number">30</span>);
+<span class="kw">let </span>span: Span = <span class="string">"2 months, 35 days, 02:30:00"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(span, expected.fieldwise());
+<span class="kw">let </span>span: Span = <span class="string">"P2M35DT2H30M"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(span, expected.fieldwise());
+
+<span class="kw">let </span>expected = SignedDuration::new(<span class="number">2 </span>* <span class="number">60 </span>* <span class="number">60 </span>+ <span class="number">30 </span>* <span class="number">60</span>, <span class="number">123_456_789</span>);
+<span class="kw">let </span>sdur: SignedDuration = <span class="string">"2h 30m 0,123456789s"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(sdur, expected);
+<span class="kw">let </span>sdur: SignedDuration = <span class="string">"PT2h30m0.123456789s"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(sdur, expected);
+</code></pre></div>
+<p>如果你需要<em>仅</em>解析友好格式，那么本模块中的 <a href="struct.SpanParser.html" title="struct jiff::fmt::friendly::SpanParser"><code>SpanParser</code></a> 正适合这一场景。</p>
+<p>最后，当启用 <code>serde</code> crate 特性时，就像上述 <code>std::str::FromStr</code> Trait 一样，<code>serde::Deserialize</code> Trait 实现会自动支持友好格式。但在 <code>serde::Serialize</code> 中，这两种类型都使用 ISO 8601。要按友好格式进行序列化，你需要编写自己的序列化函数，或者使用 Jiff 提供的 <a href="crate::fmt::serde"><code>fmt::serde</code></a> 辅助工具之一。例如：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{ToSpan, Span};
+
+<span class="attr">#[derive(Debug, serde::Deserialize, serde::Serialize)]
+</span><span class="kw">struct </span>Record {
+    <span class="attr">#[serde(
+        serialize_with = <span class="string">"jiff::fmt::serde::span::friendly::compact::required"
+    </span>)]
+    </span>span: Span,
+}
+
+<span class="kw">let </span>json = <span class="string">r#"{"span":"1 year 2 months 36 hours 1100ms"}"#</span>;
+<span class="kw">let </span>got: Record = serde_json::from_str(<span class="kw-2">&amp;</span>json)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(
+    got.span.fieldwise(),
+    <span class="number">1</span>.year().months(<span class="number">2</span>).hours(<span class="number">36</span>).milliseconds(<span class="number">1100</span>),
+);
+
+<span class="kw">let </span>expected = <span class="string">r#"{"span":"1y 2mo 36h 1100ms"}"#</span>;
+<span class="macro">assert_eq!</span>(serde_json::to_string(<span class="kw-2">&amp;</span>got).unwrap(), expected);
+</code></pre></div>
+<p>默认使用 ISO 8601 格式，因为它属于正式标准且被更广泛接受。也就是说，如果你需要可互操作的交换格式，ISO 8601 可能是正确的选择。</p>
+<h2 id="rounding"><a class="doc-anchor" href="#rounding">§</a>舍入</h2>
+<p>本模块中的打印器没有任何舍入选项。相反，它的设计意图是让用户先对 <a href="../../struct.Span.html" title="struct jiff::Span"><code>Span</code></a> 进行舍入，然后再打印它。其理念在于，打印 <code>Span</code> 是一项相对“简单直接”的操作，只需原样输出 <code>Span</code> 中所有非零的单位即可。<code>Span</code> 能够做到这一点，是因为它分别独立地表示每个单位。（而对于 <a href="https://doc.rust-lang.org/1.101.0/core/time/struct.Duration.html" title="struct core::time::Duration"><code>std::time::Duration</code></a> 或 <a href="../../struct.SignedDuration.html" title="struct jiff::SignedDuration"><code>jiff::SignedDuration</code></a>，要实现类似效果，就需要将更多功能耦合进打印逻辑中。）</p>
+<p>例如，如果你面向以英语为母语的最终用户打印某人发表评论后经过的时长，精确到半小时以下可能显得“过于细致”。你可以在打印前将 <code>Span</code> 舍入到最接近的半小时来去除这些细节：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil, RoundMode, Unit, ZonedDifference};
+
+<span class="kw">let </span>commented_at = civil::date(<span class="number">2024</span>, <span class="number">8</span>, <span class="number">1</span>)
+    .at(<span class="number">19</span>, <span class="number">29</span>, <span class="number">13</span>, <span class="number">123_456_789</span>)
+    .in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>now = civil::date(<span class="number">2024</span>, <span class="number">12</span>, <span class="number">26</span>)
+    .at(<span class="number">12</span>, <span class="number">49</span>, <span class="number">0</span>, <span class="number">0</span>)
+    .in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+
+<span class="comment">// The default, with units permitted up to years.
+</span><span class="kw">let </span>span = now.since((Unit::Year, <span class="kw-2">&amp;</span>commented_at))<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{span:#}"</span>), <span class="string">"4mo 24d 17h 19m 46s 876ms 543µs 211ns"</span>);
+
+<span class="comment">// The same subtraction, but with more options to control
+// rounding the result. We could also do this with `Span::round`
+// directly by providing `now` as our relative zoned datetime.
+</span><span class="kw">let </span>rounded = now.since(
+    ZonedDifference::new(<span class="kw-2">&amp;</span>commented_at)
+        .smallest(Unit::Minute)
+        .largest(Unit::Year)
+        .mode(RoundMode::HalfExpand)
+        .increment(<span class="number">30</span>),
+)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{rounded:#}"</span>), <span class="string">"4mo 24d 17h 30m"</span>);
+</code></pre></div><h2 id="comparison-with-the-humantime-crate"><a class="doc-anchor" href="#comparison-with-the-humantime-crate">§</a>与 <a href="https://docs.rs/humantime"><code>humantime</code></a> crate 的比较</h2>
+<p>从大致层面来看，Jiff 应当涵盖所有 <code>humantime</code> 的使用场景，包括通过 <a href="https://docs.rs/humantime-serde"><code>humantime-serde</code></a> 提供的序列化支持。</p>
+<p>进一步来看，友好格式的一个设计目标就是与 <code>humantime</code> 所支持的内容基本互操作。例如，在撰写本文时，由 <code>humantime</code> 格式化的任何时长字符串也都是合法的友好时长：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::time::Duration;
+
+<span class="kw">use </span>jiff::{Span, ToSpan};
+
+<span class="comment">// Just a duration that includes as many unit designator labels as possible.
+</span><span class="kw">let </span>dur = Duration::new(
+    <span class="number">2 </span>* <span class="number">31_557_600 </span>+ <span class="number">1 </span>* <span class="number">2_630_016 </span>+ <span class="number">15 </span>* <span class="number">86400 </span>+ <span class="number">5 </span>* <span class="number">3600 </span>+ <span class="number">59 </span>* <span class="number">60 </span>+ <span class="number">1</span>,
+    <span class="number">123_456_789</span>,
+);
+<span class="kw">let </span>formatted = humantime::format_duration(dur).to_string();
+<span class="macro">assert_eq!</span>(formatted, <span class="string">"2years 1month 15days 5h 59m 1s 123ms 456us 789ns"</span>);
+
+<span class="kw">let </span>span: Span = formatted.parse()<span class="question-mark">?</span>;
+<span class="kw">let </span>expected =
+    <span class="number">2</span>.years()
+        .months(<span class="number">1</span>)
+        .days(<span class="number">15</span>)
+        .hours(<span class="number">5</span>)
+        .minutes(<span class="number">59</span>)
+        .seconds(<span class="number">1</span>)
+        .milliseconds(<span class="number">123</span>)
+        .microseconds(<span class="number">456</span>)
+        .nanoseconds(<span class="number">789</span>);
+<span class="macro">assert_eq!</span>(span, expected.fieldwise());
+</code></pre></div>
+<p>上述情况在一定程度上依赖于 <code>humantime</code> 的实现细节。也就是说，并非所有能被 <code>humantime</code> 解析的内容都能被友好格式解析（反之亦然）。例如，<code>humantime</code> 会将 <code>M</code> 解析为月的标签，但友好格式特意避开了 <code>M</code>，因为它容易与分钟混淆：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::time::Duration;
+
+<span class="kw">let </span>dur = humantime::parse_duration(<span class="string">"1M"</span>)<span class="question-mark">?</span>;
+<span class="comment">// The +38,016 is because `humantime` assigns 30.44 24-hour days to all months.
+</span><span class="macro">assert_eq!</span>(dur, Duration::new(<span class="number">30 </span>* <span class="number">24 </span>* <span class="number">60 </span>* <span class="number">60 </span>+ <span class="number">38_016</span>, <span class="number">0</span>));
+
+<span class="comment">// In contrast, Jiff will reject `1M`:
+</span><span class="macro">assert_eq!</span>(
+    <span class="string">"1M"</span>.parse::&lt;jiff::Span&gt;().unwrap_err().to_string(),
+    <span class="string">"failed to parse input in the \"friendly\" duration format: \
+     expected to find unit designator suffix \
+     (e.g., `years` or `secs`) after parsing integer"</span>,
+);
+</code></pre></div>
+<p>反过来，Jiff 对友好时长的默认格式化输出也并非总能被 <code>humantime</code> 解析。这是因为，例如根据配置的不同，Jiff 可能会用 <code>mo</code> 和 <code>mos</code> 表示月，以及用 <code>µs</code> 表示微秒，而 <code>humantime</code> 均不支持这些标签。如有需要，为确保 <code>humantime</code> 能解析 Jiff 格式化的友好时长，Jiff 提供了一种尝试与 <code>humantime</code> 兼容的特殊模式：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::{Designator, SpanPrinter}, ToSpan};
+
+
+<span class="kw">let </span>span =
+    <span class="number">2</span>.years()
+        .months(<span class="number">1</span>)
+        .days(<span class="number">15</span>)
+        .hours(<span class="number">5</span>)
+        .minutes(<span class="number">59</span>)
+        .seconds(<span class="number">1</span>)
+        .milliseconds(<span class="number">123</span>)
+        .microseconds(<span class="number">456</span>)
+        .nanoseconds(<span class="number">789</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new().designator(Designator::HumanTime);
+<span class="macro">assert_eq!</span>(
+    printer.span_to_string(<span class="kw-2">&amp;</span>span),
+    <span class="string">"2y 1month 15d 5h 59m 1s 123ms 456us 789ns"</span>,
+);</code></pre></div>
+<p>由于 <code>humantime</code> 的行为可能会发生变化，因此很难在此给出绝对可靠的保证；但在撰写本文时，<code>humantime</code> 已经很长时间没有太大变化了（截至撰写本文时，其上次发布已是近 4 年前）。因此，当前的行为应当是相当可靠、值得信赖的。</p>
+<p>更一般地说，友好格式比 <code>humantime</code> 所支持的格式更加灵活。例如，友好格式包含了 <code>HH:MM:SS</code> 和小数时间单位。它还支持更多单位标签，并允许使用逗号分隔各单位。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::SignedDuration;
+
+<span class="comment">// 10 hours and 30 minutes
+</span><span class="kw">let </span>expected = SignedDuration::new(<span class="number">10 </span>* <span class="number">60 </span>* <span class="number">60 </span>+ <span class="number">30 </span>* <span class="number">60</span>, <span class="number">0</span>);
+<span class="macro">assert_eq!</span>(expected, <span class="string">"10h30m"</span>.parse()<span class="question-mark">?</span>);
+<span class="macro">assert_eq!</span>(expected, <span class="string">"10hrs 30mins"</span>.parse()<span class="question-mark">?</span>);
+<span class="macro">assert_eq!</span>(expected, <span class="string">"10 hours 30 minutes"</span>.parse()<span class="question-mark">?</span>);
+<span class="macro">assert_eq!</span>(expected, <span class="string">"10 hours, 30 minutes"</span>.parse()<span class="question-mark">?</span>);
+<span class="macro">assert_eq!</span>(expected, <span class="string">"10:30:00"</span>.parse()<span class="question-mark">?</span>);
+<span class="macro">assert_eq!</span>(expected, <span class="string">"10.5 hours"</span>.parse()<span class="question-mark">?</span>);
+</code></pre></div>
+<p>最后，需要特别指出的是，<code>humantime</code> 之所以能解析年、月、日等变长单位，是通过为它们赋予并不总是正确的固定静态值来实现的。相比之下，Jiff 始终能正确处理这一点，并专门防止你犯下此类错误。</p>
+<p>首先，如果你尝试将变长单位解析为 <a href="../../struct.SignedDuration.html" title="struct jiff::SignedDuration"><code>SignedDuration</code></a>，Jiff 会返回错误：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::SignedDuration;
+
+<span class="comment">// works fine
+</span><span class="macro">assert_eq!</span>(
+    <span class="string">"1 hour"</span>.parse::&lt;SignedDuration&gt;().unwrap(),
+    SignedDuration::from_hours(<span class="number">1</span>),
+);
+<span class="comment">// Jiff is saving you from doing something wrong
+</span><span class="macro">assert_eq!</span>(
+    <span class="string">"1 day"</span>.parse::&lt;SignedDuration&gt;().unwrap_err().to_string(),
+    <span class="string">"failed to parse input in the \"friendly\" duration format: \
+     parsing calendar units (days in this case) in this context \
+     is not supported (perhaps try parsing into a `jiff::Span` instead)"</span>,
+);</code></pre></div>
+<p>正如错误消息所提示的，将其解析为 <a href="../../struct.Span.html" title="struct jiff::Span"><code>Span</code></a> 则可以正常工作：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Span;
+
+<span class="macro">assert_eq!</span>(<span class="string">"1 day"</span>.parse::&lt;Span&gt;().unwrap(), Span::new().days(<span class="number">1</span>).fieldwise());</code></pre></div>
+<p>Jiff 之所以有这种行为，是因为在没有参考日期的情况下，通常无法确定“1 天”（或“1 个月”、“1 年”）究竟有多长。由于 <code>SignedDuration</code>（以及 <a href="https://doc.rust-lang.org/1.101.0/core/time/struct.Duration.html" title="struct core::time::Duration"><code>std::time::Duration</code></a>）不支持用 96 位纳秒整数以外的任何方式表示时长，因此无法表示“1 个月”这样的概念，而 <a href="../../struct.Span.html" title="struct jiff::Span"><code>Span</code></a> 则可以。</p>
+<p>为了更具体地理解这一点，请看使用 <code>humantime</code> 解析时长并将其加到日期上时产生的不同行为：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil, Span};
+
+<span class="kw">let </span>span: Span = <span class="string">"1 month"</span>.parse()<span class="question-mark">?</span>;
+<span class="kw">let </span>dur = humantime::parse_duration(<span class="string">"1 month"</span>)<span class="question-mark">?</span>;
+
+<span class="kw">let </span>datetime = civil::date(<span class="number">2024</span>, <span class="number">5</span>, <span class="number">1</span>).at(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>);
+
+<span class="comment">// Adding 1 month using a `Span` gives one possible expected result. That is,
+// 2024-06-01T00:00:00 is exactly one month later than 2024-05-01T00:00:00.
+</span><span class="macro">assert_eq!</span>(datetime + span, civil::date(<span class="number">2024</span>, <span class="number">6</span>, <span class="number">1</span>).at(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>));
+<span class="comment">// But if we add the duration representing "1 month" as interpreted by
+// humantime, we get a very odd result. This is because humantime uses
+// a duration of 30.44 days (where every day is 24 hours exactly) for
+// all months.
+</span><span class="macro">assert_eq!</span>(datetime + dur, civil::date(<span class="number">2024</span>, <span class="number">5</span>, <span class="number">31</span>).at(<span class="number">10</span>, <span class="number">33</span>, <span class="number">36</span>, <span class="number">0</span>));
+</code></pre></div>
+<p>在处理带时区的日期时间时，对于“天”也是如此：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil, Span};
+
+<span class="kw">let </span>span: Span = <span class="string">"1 day"</span>.parse()<span class="question-mark">?</span>;
+<span class="kw">let </span>dur = humantime::parse_duration(<span class="string">"1 day"</span>)<span class="question-mark">?</span>;
+
+<span class="kw">let </span>zdt = civil::date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">9</span>).at(<span class="number">17</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+
+<span class="comment">// Adding 1 day gives the generally expected result of the same clock
+// time on the following day when adding a `Span`.
+</span><span class="macro">assert_eq!</span>(
+    <span class="kw-2">&amp;</span>zdt + span,
+    civil::date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">10</span>).at(<span class="number">17</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>,
+);
+<span class="comment">// But with humantime, all days are assumed to be exactly 24 hours. So
+// you get an instant in time that is 24 hours later, even when some
+// days are shorter and some are longer.
+</span><span class="macro">assert_eq!</span>(
+    <span class="kw-2">&amp;</span>zdt + dur,
+    civil::date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">10</span>).at(<span class="number">18</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>,
+);
+
+<span class="comment">// Notice also that this inaccuracy can occur merely by a duration that
+// _crosses_ a time zone transition boundary (like DST) at any point. It
+// doesn't require your datetimes to be "close" to when DST occurred.
+</span><span class="kw">let </span>dur = humantime::parse_duration(<span class="string">"20 day"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>zdt = civil::date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">1</span>).at(<span class="number">17</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(
+    <span class="kw-2">&amp;</span>zdt + dur,
+    civil::date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">21</span>).at(<span class="number">18</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>,
+);
+</code></pre></div>
+<p>值得指出的是，在某些应用中，<code>humantime</code> 所赋予的固定值也许完全可以接受。也就是说，虽然它们会在计算中引入误差，但该误差可能小到在某些应用中不成问题。然而，这种误差<em>是可以</em>避免的，而 <code>humantime</code> 却在悄无声息地引入它。事实上，除非拒绝变长单位或为其假定固定值，否则 <code>humantime</code> 的 API 本身就无法实现。这是因为它会解析变长单位，但返回的却是以单个 96 位纳秒整数表示的时长。要做到这一点，你<em>必须</em>为这些变长单位假定一个确定的长度。而要<em>正确地</em>做到这一点，你实际上需要提供一个参考日期。</p>
+<p>例如，Jiff 也能将 <code>1 month</code> 解析为 <code>std::time::Duration</code>，但这需要先解析为 <code>Span</code>，再通过提供参考日期将其转换为 <code>Duration</code>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::time::Duration;
+
+<span class="kw">use </span>jiff::{civil, Span};
+
+<span class="kw">let </span>span: Span = <span class="string">"1 month"</span>.parse()<span class="question-mark">?</span>;
+<span class="comment">// converts to signed duration
+</span><span class="kw">let </span>sdur = span.to_duration(civil::date(<span class="number">2024</span>, <span class="number">5</span>, <span class="number">1</span>))<span class="question-mark">?</span>;
+<span class="comment">// converts to standard library unsigned duration
+</span><span class="kw">let </span>dur = Duration::try_from(sdur)<span class="question-mark">?</span>;
+<span class="comment">// exactly 31 days where each day is 24 hours long.
+</span><span class="macro">assert_eq!</span>(dur, Duration::from_secs(<span class="number">31 </span>* <span class="number">24 </span>* <span class="number">60 </span>* <span class="number">60</span>));
+
+<span class="comment">// Now change the reference date and notice that the
+// resulting duration is changed but still correct.
+</span><span class="kw">let </span>sdur = span.to_duration(civil::date(<span class="number">2024</span>, <span class="number">6</span>, <span class="number">1</span>))<span class="question-mark">?</span>;
+<span class="kw">let </span>dur = Duration::try_from(sdur)<span class="question-mark">?</span>;
+<span class="comment">// exactly 30 days where each day is 24 hours long.
+</span><span class="macro">assert_eq!</span>(dur, Duration::from_secs(<span class="number">30 </span>* <span class="number">24 </span>* <span class="number">60 </span>* <span class="number">60</span>));
+</code></pre></div><h2 id="motivation"><a class="doc-anchor" href="#motivation">§</a>设计动机</h2>
+<p>设计这种格式的部分原因在于，<a href="../temporal/index.html" title="mod jiff::fmt::temporal">Temporal 的 ISO 8601 定义</a> 所规定的标准时长交换格式在两个重要方面并不理想：</p>
+<ol>
+<li>它不支持独立的亚秒分量。</li>
+<li>它难以阅读。</li>
+</ol>
+<p>对于第一点，ISO 8601 时长确实支持亚秒分量，但只能以小数秒的形式表示。例如：</p>
+<div class="example-wrap"><pre class="language-text"><code>PT1.100S</code></pre></div>
+<p>这在某些情况下会带来问题，因为它无法区分某些不同的时间跨度。例如，<code>1.second().milliseconds(100)</code> 和 <code>1100.milliseconds()</code> 都会序列化成如上所示的同一个 ISO 8601 时长。在反序列化时，无法得知该时间跨度原本是什么样子。因此，使用 ISO 8601 格式意味着 <a href="../../struct.Span.html" title="struct jiff::Span"><code>Span</code></a> 值的序列化与反序列化是有损的。</p>
+<p>对于第二点，ISO 8601 时长读起来往往不太直观、难以快速理解。例如：</p>
+<div class="example-wrap"><pre class="language-text"><code>P1Y2M3DT4H59M1.1S
+P1y2m3dT4h59m1.1S</code></pre></div>
+<p>特别是当所有单位标识都是大写字母时（这是默认情况），所有字符都连在一起，肉眼很难分辨数字在何处结束、字母从何处开始。使用小写字母作为单位标识会有一定帮助，但这属于对 ISO 8601 的扩展，并未得到广泛支持。</p>
+<p>“友好”格式通过允许使用亚秒分量，并允许使用空白字符和更长的单位标识标签来提升可读性，从而解决了这两个问题。例如，以下所有形式都是等价的，并且都会解析为同一个 <code>Span</code>：</p>
+<div class="example-wrap"><pre class="language-text"><code>1y 2mo 3d 4h 59m 1100ms
+1 year 2 months 3 days 4h59m1100ms
+1 year, 2 months, 3 days, 4h59m1100ms
+1 year, 2 months, 3 days, 4 hours 59 minutes 1100 milliseconds</code></pre></div>
+<p>与此同时，友好格式继续支持小数时间分量，因为在某些场景下这可能正是所需要的。例如，以下所有形式都是等价的：</p>
+<div class="example-wrap"><pre class="language-text"><code>1h 1m 1.5s
+1h 1m 1,5s
+01:01:01.5
+01:01:01,5</code></pre></div>
+<p>友好格式的设计理念在于：懂得如何书写英文时长的最终用户会乐于用这种格式读写时长。而且，该格式足够灵活，最终用户通常不需要盯着语法规则去琢磨怎样写出合法的时长。大多数符合直觉、你认为行得通的写法都行得通。</p>
+<h2 id="internationalization"><a class="doc-anchor" href="#internationalization">§</a>国际化</h2>
+<p>目前仅支持美式英语的单位标识标签。总体而言，Jiff 倾向于不试图亲自解决国际化问题，而是将其交由其他 crate 处理，例如通过 <a href="https://docs.rs/jiff-icu"><code>jiff-icu</code></a> 借助 <a href="https://docs.rs/icu"><code>icu</code></a>。Jiff 固然<em>可以</em>采用其他语言的单位标识标签，但考虑到国际化的复杂性，目前尚不完全确定这是否是正确的前进方向。如果你希望就此进行讨论，请 <a href="https://github.com/BurntSushi/jiff/issues">file an issue</a>。</p>
+<h2 id="grammar"><a class="doc-anchor" href="#grammar">§</a>语法</h2>
+<p>本节以语法规则的形式对“友好”时长格式给出更精确的描述。</p>
+<div class="example-wrap"><pre class="language-text"><code>format =
+    format-signed-hms
+    | format-signed-designator
+
+format-signed-hms =
+    sign? format-hms
+
+format-hms =
+    [0-9]+ &#39;:&#39; [0-9]+ &#39;:&#39; [0-9]+ fractional?
+
+format-signed-designator =
+    sign? format-designator-units
+    | format-designator-units direction?
+format-designator-units =
+    years
+    | months
+    | weeks
+    | days
+    | hours
+    | minutes
+    | seconds
+    | milliseconds
+    | microseconds
+    | nanoseconds
+
+# This dance below is basically to ensure a few things:
+# First, that at least one unit appears. That is, that
+# we don&#39;t accept the empty string. Secondly, when a
+# fractional component appears in a time value, we don&#39;t
+# allow any subsequent units to appear. Thirdly, that
+# `HH:MM:SS[.f{1,9}]?` is allowed after years, months,
+# weeks or days.
+years =
+    unit-value unit-years comma? ws* format-hms
+    | unit-value unit-years comma? ws* months
+    | unit-value unit-years comma? ws* weeks
+    | unit-value unit-years comma? ws* days
+    | unit-value unit-years comma? ws* hours
+    | unit-value unit-years comma? ws* minutes
+    | unit-value unit-years comma? ws* seconds
+    | unit-value unit-years comma? ws* milliseconds
+    | unit-value unit-years comma? ws* microseconds
+    | unit-value unit-years comma? ws* nanoseconds
+    | unit-value unit-years
+months =
+    unit-value unit-months comma? ws* format-hms
+    | unit-value unit-months comma? ws* weeks
+    | unit-value unit-months comma? ws* days
+    | unit-value unit-months comma? ws* hours
+    | unit-value unit-months comma? ws* minutes
+    | unit-value unit-months comma? ws* seconds
+    | unit-value unit-months comma? ws* milliseconds
+    | unit-value unit-months comma? ws* microseconds
+    | unit-value unit-months comma? ws* nanoseconds
+    | unit-value unit-months
+weeks =
+    unit-value unit-weeks comma? ws* format-hms
+    | unit-value unit-weeks comma? ws* days
+    | unit-value unit-weeks comma? ws* hours
+    | unit-value unit-weeks comma? ws* minutes
+    | unit-value unit-weeks comma? ws* seconds
+    | unit-value unit-weeks comma? ws* milliseconds
+    | unit-value unit-weeks comma? ws* microseconds
+    | unit-value unit-weeks comma? ws* nanoseconds
+    | unit-value unit-weeks
+days =
+    unit-value unit-days comma? ws* format-hms
+    | unit-value unit-days comma? ws* hours
+    | unit-value unit-days comma? ws* minutes
+    | unit-value unit-days comma? ws* seconds
+    | unit-value unit-days comma? ws* milliseconds
+    | unit-value unit-days comma? ws* microseconds
+    | unit-value unit-days comma? ws* nanoseconds
+    | unit-value unit-days
+hours =
+    unit-value unit-hours comma? ws* minutes
+    | unit-value unit-hours comma? ws* seconds
+    | unit-value unit-hours comma? ws* milliseconds
+    | unit-value unit-hours comma? ws* microseconds
+    | unit-value unit-hours comma? ws* nanoseconds
+    | unit-value fractional? ws* unit-hours
+minutes =
+    unit-value unit-minutes comma? ws* seconds
+    | unit-value unit-minutes comma? ws* milliseconds
+    | unit-value unit-minutes comma? ws* microseconds
+    | unit-value unit-minutes comma? ws* nanoseconds
+    | unit-value fractional? ws* unit-minutes
+seconds =
+    unit-value unit-seconds comma? ws* milliseconds
+    | unit-value unit-seconds comma? ws* microseconds
+    | unit-value unit-seconds comma? ws* nanoseconds
+    | unit-value fractional? ws* unit-seconds
+milliseconds =
+    unit-value unit-milliseconds comma? ws* microseconds
+    | unit-value unit-milliseconds comma? ws* nanoseconds
+    | unit-value fractional? ws* unit-milliseconds
+microseconds =
+    unit-value unit-microseconds comma? ws* nanoseconds
+    | unit-value fractional? ws* unit-microseconds
+nanoseconds =
+    unit-value fractional? ws* unit-nanoseconds
+
+unit-value = [0-9]+ [ws*]
+unit-years = &#39;years&#39; | &#39;year&#39; | &#39;yrs&#39; | &#39;yr&#39; | &#39;y&#39;
+unit-months = &#39;months&#39; | &#39;month&#39; | &#39;mos&#39; | &#39;mo&#39;
+unit-weeks = &#39;weeks&#39; | &#39;week&#39; | &#39;wks&#39; | &#39;wk&#39; | &#39;w&#39;
+unit-days = &#39;days&#39; | &#39;day&#39; | &#39;d&#39;
+unit-hours = &#39;hours&#39; | &#39;hour&#39; | &#39;hrs&#39; | &#39;hr&#39; | &#39;h&#39;
+unit-minutes = &#39;minutes&#39; | &#39;minute&#39; | &#39;mins&#39; | &#39;min&#39; | &#39;m&#39;
+unit-seconds = &#39;seconds&#39; | &#39;second&#39; | &#39;secs&#39; | &#39;sec&#39; | &#39;s&#39;
+unit-milliseconds =
+    &#39;milliseconds&#39;
+    | &#39;millisecond&#39;
+    | &#39;millis&#39;
+    | &#39;milli&#39;
+    | &#39;msecs&#39;
+    | &#39;msec&#39;
+    | &#39;ms&#39;
+unit-microseconds =
+    &#39;microseconds&#39;
+    | &#39;microsecond&#39;
+    | &#39;micros&#39;
+    | &#39;micro&#39;
+    | &#39;usecs&#39;
+    | &#39;usec&#39;
+    | &#39;µ&#39; (U+00B5 MICRO SIGN) &#39;secs&#39;
+    | &#39;µ&#39; (U+00B5 MICRO SIGN) &#39;sec&#39;
+    | &#39;us&#39;
+    | &#39;µ&#39; (U+00B5 MICRO SIGN) &#39;s&#39;
+unit-nanoseconds =
+    &#39;nanoseconds&#39; | &#39;nanosecond&#39; | &#39;nanos&#39; | &#39;nano&#39; | &#39;nsecs&#39; | &#39;nsec&#39; | &#39;ns&#39;
+
+fractional = decimal-separator decimal-fraction
+decimal-separator = &#39;.&#39; | &#39;,&#39;
+decimal-fraction = [0-9]{1,9}
+
+sign = &#39;+&#39; | &#39;-&#39;
+direction = ws &#39;ago&#39;
+comma = &#39;,&#39; ws
+ws =
+    U+0020 SPACE
+    | U+0009 HORIZONTAL TAB
+    | U+000A LINE FEED
+    | U+000C FORM FEED
+    | U+000D CARRIAGE RETURN</code></pre></div>
+<p>上述语法未作规定的一点是最大值。也就是说，既没有为每个单独的单位规定特定的最大值，也没有为整个时长（例如转换为纳秒时）规定最大值。相反，期望各实现自行施加其限制。</p>
+<p>对 Jiff 而言，<code>Span</code> 比 <code>SignedDuration</code> 有更多限制。例如，<code>Span</code> 的年份分量被限制在 <code>[-19,999, 19,999]</code> 以内。相比之下，<code>SignedDuration</code> 是以 96 位有符号整数表示的纳秒数，对各个单独单位没有特定限制，只是它们组合起来不能超出 96 位有符号整数所能表示的纳秒范围。（并且直接解析为 <code>SignedDuration</code> 仅支持小时或更小的单位，因为更大的单位不具有固定不变的长度。）总体而言，各实现应支持一个“合理”的取值范围。</p>
+</div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.SpanParser.html" title="struct jiff::fmt::friendly::SpanParser">Span<wbr>Parser</a></dt><dd>Jiff“友好”时长格式的解析器。</dd><dt><a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">Span<wbr>Printer</a></dt><dd>Jiff“友好”时长格式的打印器。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.Designator.html" title="enum jiff::fmt::friendly::Designator">Designator</a></dt><dd><a href="struct.SpanPrinter.html#method.designator" title="method jiff::fmt::friendly::SpanPrinter::designator"><code>SpanPrinter::designator</code></a> 的配置。</dd><dt><a class="enum" href="enum.Direction.html" title="enum jiff::fmt::friendly::Direction">Direction</a></dt><dd><a href="struct.SpanPrinter.html#method.direction" title="method jiff::fmt::friendly::SpanPrinter::direction"><code>SpanPrinter::direction</code></a> 的配置。</dd><dt><a class="enum" href="enum.FractionalUnit.html" title="enum jiff::fmt::friendly::FractionalUnit">Fractional<wbr>Unit</a></dt><dd><a href="struct.SpanPrinter.html#method.fractional" title="method jiff::fmt::friendly::SpanPrinter::fractional"><code>SpanPrinter::fractional</code></a> 的配置。</dd><dt><a class="enum" href="enum.Spacing.html" title="enum jiff::fmt::friendly::Spacing">Spacing</a></dt><dd><a href="struct.SpanPrinter.html#method.spacing" title="method jiff::fmt::friendly::SpanPrinter::spacing"><code>SpanPrinter::spacing</code></a> 的配置。</dd></dl></section></div></main></body></html>

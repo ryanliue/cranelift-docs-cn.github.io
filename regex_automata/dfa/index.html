@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用于构建确定性有限自动机（DFA）并使用其进行搜索的模块。"><title>regex_automata::dfa - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="regex_automata" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module dfa</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../regex_automata/index.html">regex_<wbr>automata</a><span class="version">0.4.19</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module dfa</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#overview" title="Overview">Overview</a></li><li><a href="#example-basic-regex-searching" title="Example: basic regex searching">Example: basic regex searching</a></li><li><a href="#example-searching-with-regex-sets" title="Example: searching with regex sets">Example: searching with regex sets</a></li><li><a href="#example-use-sparse-dfas" title="Example: use sparse DFAs">Example: use sparse DFAs</a></li><li><a href="#example-deserialize-a-dfa" title="Example: deserialize a DFA">Example: deserialize a DFA</a></li><li><a href="#support-for-no_std-and-alloc-only" title="Support for `no_std` and `alloc`-only">Support for <code>no_std</code> and <code>alloc</code>-only</a></li><li><a href="#syntax" title="Syntax">Syntax</a></li><li><a href="#differences-with-general-purpose-regexes" title="Differences with general purpose regexes">Differences with general purpose regexes</a></li></ul><h3><a href="#modules">模块条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">所属 Crate regex_<wbr>automata</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">regex_automata</a></div><h1>模块 <span>dfa</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/regex_automata/dfa/mod.rs.html#1-360">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用于构建确定性有限自动机（DFA）并使用其进行搜索的模块。</p>
+<p>与本 crate 中的其他模块一样，DFA 支持带有 Unicode 特性的丰富正则表达式语法。DFA 还提供大量配置选项，可针对你的使用场景配置最佳的空间与时间权衡，并支持以低开销反序列化自动机，以便在 <code>no_std</code> 环境中使用。</p>
+<p>如果你需要在搜索期间增量构建自身的惰性 DFA，请参阅顶层的 <a href="../hybrid/index.html" title="mod regex_automata::hybrid"><code>hybrid</code> 模块</a>。</p>
+<h2 id="overview"><a class="doc-anchor" href="#overview">§</a>概述</h2>
+<p>本节简要概述此模块中的主要类型：</p>
+<ul>
+<li>[<code>regex::Regex</code>] 提供了使用 DFA 搜索正则表达式匹配结果的方式，包括遍历包含每次匹配起始和结束位置的匹配项。</li>
+<li>[<code>dense::DFA</code>] 提供了对采用稠密表示的 DFA 的底层访问接口（占用空间较多，但搜索速度快）。</li>
+<li>[<code>sparse::DFA</code>] 提供与 <code>dense::DFA</code> 相同的 API，但采用稀疏表示（占用空间较少，但搜索较慢）。</li>
+<li>[<code>Automaton</code>] 是一个 Trait，定义了稠密 DFA 和稀疏 DFA 共同实现的接口。（<code>regex::Regex</code> 对该 Trait 是泛型的。）</li>
+<li>稠密 DFA 和稀疏 DFA 都支持序列化为原始字节（例如 [<code>dense::DFA::to_bytes_little_endian</code>]），并支持低成本地反序列化（例如 [<code>dense::DFA::from_bytes</code>]）。</li>
+</ul>
+<p>此外还有一个 <a href="onepass/index.html" title="mod regex_automata::dfa::onepass"><code>onepass</code></a> 模块，它提供了 <a href="onepass/struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">one-pass
+DFA</a>。这种 DFA 的独特优势在于，对于能够用它构建的正则表达式类别，它支持报告匹配捕获组的跨度（span）。它是此 crate 中唯一能够做到这一点的 DFA。</p>
+<h2 id="example-basic-regex-searching"><a class="doc-anchor" href="#example-basic-regex-searching">§</a>示例：基础正则表达式搜索</h2>
+<p>此示例展示了如何使用默认配置编译正则表达式，然后在字节串中查找匹配项：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{Match, dfa::regex::Regex};
+
+<span class="kw">let </span>re = Regex::new(<span class="string">r"[0-9]{4}-[0-9]{2}-[0-9]{2}"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>text = <span class="string">b"2018-12-24 2016-10-08"</span>;
+<span class="kw">let </span>matches: Vec&lt;Match&gt; = re.find_iter(text).collect();
+<span class="macro">assert_eq!</span>(matches, <span class="macro">vec!</span>[
+    Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">10</span>),
+    Match::must(<span class="number">0</span>, <span class="number">11</span>..<span class="number">21</span>),
+]);</code></pre></div><h2 id="example-searching-with-regex-sets"><a class="doc-anchor" href="#example-searching-with-regex-sets">§</a>示例：使用正则表达式集合进行搜索</h2>
+<p>此模块中的 DFA 均完全支持同时使用多个正则表达式进行搜索。你可以结合标准的最左优先（leftmost-first）风格搜索，利用这一支持来查找不重叠的匹配项：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{Match, dfa::regex::Regex};
+
+<span class="kw">let </span>re = Regex::new_many(<span class="kw-2">&amp;</span>[<span class="string">r"\w+"</span>, <span class="string">r"\S+"</span>])<span class="question-mark">?</span>;
+<span class="kw">let </span>text = <span class="string">b"@foo bar"</span>;
+<span class="kw">let </span>matches: Vec&lt;Match&gt; = re.find_iter(text).collect();
+<span class="macro">assert_eq!</span>(matches, <span class="macro">vec!</span>[
+    Match::must(<span class="number">1</span>, <span class="number">0</span>..<span class="number">4</span>),
+    Match::must(<span class="number">0</span>, <span class="number">5</span>..<span class="number">8</span>),
+]);</code></pre></div><h2 id="example-use-sparse-dfas"><a class="doc-anchor" href="#example-use-sparse-dfas">§</a>示例：使用稀疏 DFA</h2>
+<p>默认情况下，编译正则表达式会在内部使用稠密 DFA。这会占用更多内存，但执行搜索的速度更快。如果你可以接受稍慢的搜索速度（大约慢 3 到 5 倍），那么稀疏 DFA 可能更合适，因为它们占用的空间要少得多。</p>
+<p>使用稀疏 DFA 就像使用 <code>Regex::new_sparse</code> 替代 <code>Regex::new</code> 一样简单：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{Match, dfa::regex::Regex};
+
+<span class="kw">let </span>re = Regex::new_sparse(<span class="string">r"[0-9]{4}-[0-9]{2}-[0-9]{2}"</span>).unwrap();
+<span class="kw">let </span>text = <span class="string">b"2018-12-24 2016-10-08"</span>;
+<span class="kw">let </span>matches: Vec&lt;Match&gt; = re.find_iter(text).collect();
+<span class="macro">assert_eq!</span>(matches, <span class="macro">vec!</span>[
+    Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">10</span>),
+    Match::must(<span class="number">0</span>, <span class="number">11</span>..<span class="number">21</span>),
+]);</code></pre></div>
+<p>如果由于某种原因你已经有稠密 DFA，可以将它们转换为稀疏 DFA，并用于构建新的 <code>Regex</code>。例如：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{Match, dfa::regex::Regex};
+
+<span class="kw">let </span>dense_re = Regex::new(<span class="string">r"[0-9]{4}-[0-9]{2}-[0-9]{2}"</span>).unwrap();
+<span class="kw">let </span>sparse_re = Regex::builder().build_from_dfas(
+    dense_re.forward().to_sparse()<span class="question-mark">?</span>,
+    dense_re.reverse().to_sparse()<span class="question-mark">?</span>,
+);
+<span class="kw">let </span>text = <span class="string">b"2018-12-24 2016-10-08"</span>;
+<span class="kw">let </span>matches: Vec&lt;Match&gt; = sparse_re.find_iter(text).collect();
+<span class="macro">assert_eq!</span>(matches, <span class="macro">vec!</span>[
+    Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">10</span>),
+    Match::must(<span class="number">0</span>, <span class="number">11</span>..<span class="number">21</span>),
+]);</code></pre></div><h2 id="example-deserialize-a-dfa"><a class="doc-anchor" href="#example-deserialize-a-dfa">§</a>示例：反序列化 DFA</h2>
+<p>此示例展示了如何先将 DFA 序列化为原始字节，然后再将这些原始字节反序列化回 DFA。尽管这个示例本身有些刻意为之，但同样的技术可以在你的程序中使用，以便在启动时或通过内存映射文件来反序列化 DFA。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{Match, dfa::{dense, regex::Regex}};
+
+<span class="kw">let </span>re1 = Regex::new(<span class="string">r"[0-9]{4}-[0-9]{2}-[0-9]{2}"</span>).unwrap();
+<span class="comment">// serialize both the forward and reverse DFAs, see note below
+</span><span class="kw">let </span>(fwd_bytes, fwd_pad) = re1.forward().to_bytes_native_endian();
+<span class="kw">let </span>(rev_bytes, rev_pad) = re1.reverse().to_bytes_native_endian();
+<span class="comment">// now deserialize both---we need to specify the correct type!
+</span><span class="kw">let </span>fwd: dense::DFA&lt;<span class="kw-2">&amp;</span>[u32]&gt; = dense::DFA::from_bytes(<span class="kw-2">&amp;</span>fwd_bytes[fwd_pad..])<span class="question-mark">?</span>.<span class="number">0</span>;
+<span class="kw">let </span>rev: dense::DFA&lt;<span class="kw-2">&amp;</span>[u32]&gt; = dense::DFA::from_bytes(<span class="kw-2">&amp;</span>rev_bytes[rev_pad..])<span class="question-mark">?</span>.<span class="number">0</span>;
+<span class="comment">// finally, reconstruct our regex
+</span><span class="kw">let </span>re2 = Regex::builder().build_from_dfas(fwd, rev);
+
+<span class="comment">// we can use it like normal
+</span><span class="kw">let </span>text = <span class="string">b"2018-12-24 2016-10-08"</span>;
+<span class="kw">let </span>matches: Vec&lt;Match&gt; = re2.find_iter(text).collect();
+<span class="macro">assert_eq!</span>(matches, <span class="macro">vec!</span>[
+    Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">10</span>),
+    Match::must(<span class="number">0</span>, <span class="number">11</span>..<span class="number">21</span>),
+]);</code></pre></div>
+<p>这里有几点值得注意：</p>
+<ul>
+<li>我们需要提取该正则表达式所使用的底层 DFA 并对其进行序列化。你可以使用 [<code>dense::Builder</code>] 自行手动构建 DFA，但使用来自 <code>Regex</code> 的 DFA 可以确保这些 DFA 被正确构建。（具体来说，<code>Regex</code> 会构建一个反向 DFA，用于查找匹配项的起始位置。）</li>
+<li>要将 DFA 转换为原始字节，我们使用 <code>to_bytes_native_endian</code> 方法。在实践中，你需要根据反序列化 DFA 所在的平台，选用 [<code>dense::DFA::to_bytes_little_endian</code>] 或 [<code>dense::DFA::to_bytes_big_endian</code>]。如果你打算在任一种平台上进行反序列化，则需要将两种字节序都序列化，并根据目标平台的字节序反序列化对应的那一个。</li>
+<li>安全地反序列化 DFA 需要验证原始字节，尤其是当这些字节不可信时，因为无效的 DFA 可能导致逻辑错误、panic 甚至未定义行为。这一验证步骤需要遍历 DFA 中的所有状态转移，开销可能较高。如果希望以更低成本进行验证，可以使用 [<code>dense::DFA::from_bytes_unchecked</code>]，它仅执行能够在常数时间内完成的验证。不过，只有在调用者能够保证所提供的字节编码的是有效 DFA 时，才能使用该例程。</li>
+</ul>
+<p>对于稀疏 DFA 也可以执行相同的过程：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{Match, dfa::{sparse, regex::Regex}};
+
+<span class="kw">let </span>re1 = Regex::new(<span class="string">r"[0-9]{4}-[0-9]{2}-[0-9]{2}"</span>).unwrap();
+<span class="comment">// serialize both
+</span><span class="kw">let </span>fwd_bytes = re1.forward().to_sparse()<span class="question-mark">?</span>.to_bytes_native_endian();
+<span class="kw">let </span>rev_bytes = re1.reverse().to_sparse()<span class="question-mark">?</span>.to_bytes_native_endian();
+<span class="comment">// now deserialize both---we need to specify the correct type!
+</span><span class="kw">let </span>fwd: sparse::DFA&lt;<span class="kw-2">&amp;</span>[u8]&gt; = sparse::DFA::from_bytes(<span class="kw-2">&amp;</span>fwd_bytes)<span class="question-mark">?</span>.<span class="number">0</span>;
+<span class="kw">let </span>rev: sparse::DFA&lt;<span class="kw-2">&amp;</span>[u8]&gt; = sparse::DFA::from_bytes(<span class="kw-2">&amp;</span>rev_bytes)<span class="question-mark">?</span>.<span class="number">0</span>;
+<span class="comment">// finally, reconstruct our regex
+</span><span class="kw">let </span>re2 = Regex::builder().build_from_dfas(fwd, rev);
+
+<span class="comment">// we can use it like normal
+</span><span class="kw">let </span>text = <span class="string">b"2018-12-24 2016-10-08"</span>;
+<span class="kw">let </span>matches: Vec&lt;Match&gt; = re2.find_iter(text).collect();
+<span class="macro">assert_eq!</span>(matches, <span class="macro">vec!</span>[
+    Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">10</span>),
+    Match::must(<span class="number">0</span>, <span class="number">11</span>..<span class="number">21</span>),
+]);</code></pre></div>
+<p>请注意，与稠密 DFA 不同，稀疏 DFA 没有内存对齐要求。相反，稠密 DFA 必须按与 <a href="../util/primitives/struct.StateID.html" title="struct regex_automata::util::primitives::StateID"><code>StateID</code></a> 相同的对齐方式进行对齐。</p>
+<h2 id="support-for-no_std-and-alloc-only"><a class="doc-anchor" href="#support-for-no_std-and-alloc-only">§</a>支持 <code>no_std</code> 及仅 <code>alloc</code> 模式</h2>
+<p>此 crate 自带默认启用的 <code>alloc</code> 和 <code>std</code> 特性。当启用 <code>alloc</code> 或 <code>std</code> 特性时，本模块的 API 将包含使用 DFA 进行编译、序列化、反序列化和搜索所需的设施。当仅启用 <code>alloc</code> 特性时，<code>std::error::Error</code> trait 的实现会被移除，但其余内容通常保持不变。当 <code>alloc</code> 和 <code>std</code> 特性同时被禁用时，本模块的 API 会缩减为仅包含反序列化 DFA 及使用 DFA 进行搜索所需的设施。</p>
+<p>因此，面向 <code>no_std</code> 环境的预期工作流程如下：</p>
+<ul>
+<li>编写一个启用 <code>alloc</code> 或 <code>std</code> 特性的程序，用于编译并序列化正则表达式。你可能需要为每个 DFA 分别序列化小端和大端版本。（因此每个正则表达式总共需要 4 个 DFA。）</li>
+<li>在你的 <code>no_std</code> 环境中，按照上述示例将之前序列化的 DFA 反序列化为正则表达式。然后就可以像使用普通正则表达式一样使用它们进行搜索。</li>
+</ul>
+<p>反序列化可以在任何地方进行。例如，使用嵌入到二进制文件中的字节，或使用在运行时进行内存映射的文件。</p>
+<p><code>regex-cli</code> 命令（与本 crate 位于同一仓库中）可用于将 DFA 序列化到文件，并生成用于读取它们的 Rust 代码。</p>
+<h2 id="syntax"><a class="doc-anchor" href="#syntax">§</a>语法</h2>
+<p>此模块支持与 <code>regex</code> crate 相同的语法，因为它们共享同一个解析器。你可以在 <a href="https://docs.rs/regex/1/regex/#syntax"><code>regex</code> crate 的文档</a> 中找到支持语法的完整列表。</p>
+<p>此模块中的 DFA 不支持以下两项功能：</p>
+<ul>
+<li>捕获组。这些 DFA（以及构建在其之上的 <a href="regex::Regex"><code>Regex</code></a>）只能查找整个匹配项的偏移量，而无法解析各个捕获组的偏移量。这是因为 DFA 不具备所需的表达能力。</li>
+<li>Unicode 单词边界。它们给 DFA 构造带来了尤为严峻的挑战，会导致状态数量爆炸。不过，你可以启用 [<code>dense::Config::unicode_word_boundary</code>]，它提供了仅适用于 ASCII 文本的 Unicode 单词边界启发式支持。否则，可以使用 <code>(?-u:\b)</code> 来表示 ASCII 单词边界，它适用于任意输入。</li>
+</ul>
+<p>目前没有计划解除上述任何一项限制。</p>
+<p>请注意，这些限制与惰性 DFA 所受的限制完全相同。</p>
+<h2 id="differences-with-general-purpose-regexes"><a class="doc-anchor" href="#differences-with-general-purpose-regexes">§</a>与通用正则表达式的区别</h2>
+<p><a href="https://docs.rs/regex"><code>regex</code></a> crate 的主要目标是充当通用正则表达式引擎。它旨在自动平衡较低的编译耗时、快速的搜索速度和较低的内存占用，同时为用户提供便捷的 API。相比之下，此模块提供了一个完全基于 DFA 的底层正则表达式接口，虽然便利性稍逊，但能让用户更明确地控制内存占用和搜索耗时。</p>
+<p>以下是一些具体的劣势差异：</p>
+<ul>
+<li><strong>编译所耗的时间和空间可能随正则表达式模式的大小呈指数级增长</strong>。尽管大多数模式不会表现出最坏情况下的指数级耗时，但确实存在这样的模式。例如，<code>[01]*1[01]{N}</code> 会构建一个大约包含 <code>2^(N+2)</code> 个状态的 DFA。因此，不应使用此模块编译不可信的模式。（未来，API 可能会提供一个选项，在 DFA 过大时返回错误。）</li>
+<li>此模块不支持通过捕获组提取子匹配项，而该功能可以通过 regex crate 的“captures” API 实现。</li>
+<li>尽管 regex crate 的编译速度也未必很快，但此模块中的正则表达式几乎普遍编译缓慢，尤其是在包含大型 Unicode 字符类时。例如，在我的系统上，编译 <code>\w{50}</code> 需要约 1 秒时间和将近 15MB 的内存！（编译稀疏正则表达式耗时相近，但仅占用约 1.2MB 内存。）相反，在不支持 Unicode 的情况下编译同一个正则表达式，例如 <code>(?-u)\w{50}</code>，耗时不到 1 毫秒，内存占用约 15KB。因此，你应当仅在绝对必要时才使用 Unicode 字符类！（不过它们默认是启用的。）</li>
+<li>此模块不支持 Unicode 单词边界。不过，可以通过禁用 Unicode 或在语法中选择性地禁用（例如 <code>(?-u:\b)</code>）来使用 ASCII 单词边界。此外还有一个选项可以 <a href="crate::dfa::dense::Config::unicode_word_boundary">启发式启用 Unicode 单词边界</a>，一旦遇到任何非 ASCII 字节，对应的 DFA 就会放弃搜索。</li>
+<li>作为底层 API，此模块不会自动执行字面量优化。不过，它在 API 中提供了钩子（hook），以便利用 <a href="../util/prefilter/struct.Prefilter.html" title="struct regex_automata::util::prefilter::Prefilter"><code>Prefilter</code></a> trait。缺少字面量优化意味着搜索速度可能比你习惯的要慢得多，但它的性能也因此更加可预测且稳定。</li>
+<li>此模块没有像 regex crate 中那样的 <code>&amp;str</code> API。在此模块中，所有 API 都基于 <code>&amp;[u8]</code> 进行操作。默认情况下，匹配索引保证落在 UTF-8 边界上，除非 <a href="../util/syntax/struct.Config.html#method.utf8" title="method regex_automata::util::syntax::Config::utf8"><code>syntax::Config::utf8</code></a> 或 <a href="../nfa/thompson/struct.Config.html#method.utf8" title="method regex_automata::nfa::thompson::Config::utf8"><code>thompson::Config::utf8</code></a> 其中之一被禁用。</li>
+</ul>
+<p>说完一些缺点之后，下面列出一些优势差异：</p>
+<ul>
+<li>稠密和稀疏 DFA 都可以序列化为原始字节，并以极低的开销反序列化。借助未检查（unchecked）API，反序列化可以在常数时间内完成，因为搜索可以直接在 DFA 的原始序列化字节上进行。</li>
+<li>此模块经过专门设计，使 DFA 的搜索阶段具有极低的运行时要求，因此可用于 <code>no_std</code> 环境。尽管 <code>no_std</code> 环境无法编译正则表达式，但可以反序列化预编译的正则表达式。</li>
+<li>由于此模块会提前构建 DFA，在同等任务上它的性能通常优于 <code>regex</code> crate。两者之间的性能差距可能并不大。不过，由于 regex crate 中采用了一系列复杂的优化（如字面量优化），要做出准确的性能比较可能并不容易。</li>
+<li>稀疏 DFA 提供了一种提前构建 DFA 的方式，它在搜索性能上稍有牺牲，但占用的存储空间要少得多，甚至可能少于 regex crate 的占用。</li>
+<li>此模块直接暴露了 DFA，例如 [<code>dense::DFA</code>] 和 [<code>sparse::DFA</code>]，这使得在某些情况下可以减少不必要的工作。例如，如果你只需要匹配项的结束位置而不需要起始位置，就可以直接使用 DFA，而无需构建 <code>Regex</code>——后者总是需要第二个 DFA 来查找匹配项的起始位置。</li>
+<li>此模块对内存占用提供了更强的控制能力。除了在稠密和稀疏 DFA 之间做出选择外，还可以选用更小的状态标识符表示以节省空间。此外，还可以通过 [<code>dense::Config::minimize</code>] 启用 DFA 最小化，但这可能会大幅增加编译时间。</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="onepass/index.html" title="mod regex_automata::dfa::onepass">onepass</a></dt><dd>一种能够返回匹配捕获组跨度的 DFA。</dd></dl></section></div></main></body></html>

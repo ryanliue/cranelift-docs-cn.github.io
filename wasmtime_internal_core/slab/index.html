@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="一个非常简单、统一类型的 slab 竞技场（arena），支持释放条目并复用已释放条目的空间。"><title>wasmtime_internal_core::slab - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="wasmtime_internal_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module slab</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../wasmtime_internal_core/index.html">wasmtime_<wbr>internal_<wbr>core</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module slab</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#example" title="Example">Example</a></li><li><a href="#using-ids-with-the-wrong-slab" title="Using `Id`s with the Wrong `Slab`">Using <code>Id</code>s with the Wrong <code>Slab</code></a></li><li><a href="#the-aba-problem" title="The ABA Problem">The ABA Problem</a></li></ul><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">所属 Crate wasmtime_<wbr>internal_<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">wasmtime_internal_core</a></div><h1>模块 <span>slab</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/wasmtime_internal_core/slab.rs.html#1-517">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>一个非常简单、统一类型的 slab 竞技场（arena），支持释放条目并复用已释放条目的空间。</p>
+<blockquote>
+<p><strong>⚠️ 警告 ⚠️</strong>：此 crate 是 Wasmtime 项目的内部专用 crate，不适用于一般用途。其 API 未经严格的安全性审查，在 Wasmtime 之外使用可能存在缺陷。如果你有兴趣使用它，欢迎在 Wasmtime 仓库提交 issue 发起相关讨论；但除此之外请注意，不支持在外部使用此 crate。</p>
+</blockquote>
+<p>slab 中空闲条目的空闲链表直接内联存储在 slab 现有的存储空间内。</p>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>wasmtime_internal_core::slab::Slab;
+
+<span class="kw">let </span><span class="kw-2">mut </span>slab = Slab::new();
+
+<span class="comment">// Insert some values into the slab.
+</span><span class="kw">let </span>rza = slab.alloc(<span class="string">"Robert Fitzgerald Diggs"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>gza = slab.alloc(<span class="string">"Gary Grice"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>bill = slab.alloc(<span class="string">"Bill Gates"</span>)<span class="question-mark">?</span>;
+
+<span class="comment">// Allocated elements can be accessed infallibly via indexing (and missing and
+// deallocated entries will panic).
+</span><span class="macro">assert_eq!</span>(slab[rza], <span class="string">"Robert Fitzgerald Diggs"</span>);
+
+<span class="comment">// Alternatively, the `get` and `get_mut` methods provide fallible lookup.
+</span><span class="kw">if let </span><span class="prelude-val">Some</span>(genius) = slab.get(gza) {
+    <span class="macro">println!</span>(<span class="string">"The gza gza genius: {}"</span>, genius);
+}
+<span class="kw">if let </span><span class="prelude-val">Some</span>(val) = slab.get_mut(bill) {
+    <span class="kw-2">*</span>val = <span class="string">"Bill Gates doesn't belong in this set..."</span>;
+}
+
+<span class="comment">// We can remove values from the slab.
+</span>slab.dealloc(bill);
+
+<span class="comment">// Allocate a new entry.
+</span><span class="kw">let </span>bill = slab.alloc(<span class="string">"Bill Murray"</span>)<span class="question-mark">?</span>;</code></pre></div><h2 id="using-ids-with-the-wrong-slab"><a class="doc-anchor" href="#using-ids-with-the-wrong-slab">§</a>搭配错误的 <code>Slab</code> 使用 <code>Id</code></h2>
+<p><code>Slab</code> 不会检查用于访问先前分配值的 <code>Id</code> 是否来自当前 <code>Slab</code> 实例（而非其他 <code>Slab</code> 实例）。使用来自其他 <code>Slab</code> 的 <code>Id</code> 是内存安全的，但会返回一个无关的值（如果存在的话）。</p>
+<p>如果你希望检查 <code>Id</code> 是否来自正确的 <code>Slab</code> 实例，可以在此 crate 之上轻松叠加该功能：将 <code>Slab</code> 和 <code>Id</code> 包装在额外维护 slab 实例标识符的类型中。</p>
+<h2 id="the-aba-problem"><a class="doc-anchor" href="#the-aba-problem">§</a>ABA 问题</h2>
+<p>此 <code>Slab</code> 类型不会防范 ABA 缺陷，例如以下操作序列：</p>
+<ul>
+<li>
+<p>将值 <code>A</code> 分配到 slab 中，得到 ID <code>i</code>。</p>
+</li>
+<li>
+<p>释放 <code>A</code>，因此 <code>i</code> 关联的条目被加入 slab 的空闲链表中。</p>
+</li>
+<li>
+<p>将值 <code>B</code> 分配到 slab 中，复用了 <code>i</code> 关联的条目，得到 ID <code>i</code>。</p>
+</li>
+<li>
+<p>使用“原始”的 ID <code>i</code> 访问竞技场，原本期望得到已释放的值 <code>A</code>，却取到了新值 <code>B</code>。</p>
+</li>
+</ul>
+<p>也就是说，它无法检测并防范内存安全版本的释放后使用（use-after-free）缺陷。</p>
+<p>如果你需要防范 ABA 缺陷，可以通过将 <code>Slab</code> 包装为类似以下结构的类型，在此 crate 之上轻松叠加该功能：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>wasmtime_internal_core::error::OutOfMemory;
+
+<span class="kw">pub struct </span>GenerationalId {
+    id: wasmtime_internal_core::slab::Id,
+    generation: u32,
+}
+
+<span class="kw">struct </span>GenerationalEntry&lt;T&gt; {
+    value: T,
+    generation: u32,
+}
+
+<span class="kw">pub struct </span>GenerationalSlab&lt;T&gt; {
+    slab: wasmtime_internal_core::slab::Slab&lt;GenerationalEntry&lt;T&gt;&gt;,
+    generation: u32,
+}
+
+<span class="kw">impl</span>&lt;T&gt; GenerationalSlab&lt;T&gt; {
+    <span class="kw">pub fn </span>alloc(<span class="kw-2">&amp;mut </span><span class="self">self</span>, value: T) -&gt; <span class="prelude-ty">Result</span>&lt;GenerationalId, OutOfMemory&gt; {
+        <span class="kw">let </span>generation = <span class="self">self</span>.generation;
+        <span class="kw">let </span>id = <span class="self">self</span>.slab.alloc(GenerationalEntry { value, generation })<span class="question-mark">?</span>;
+        <span class="prelude-val">Ok</span>(GenerationalId { id, generation })
+    }
+
+    <span class="kw">pub fn </span>get(<span class="kw-2">&amp;</span><span class="self">self</span>, id: GenerationalId) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>T&gt; {
+        <span class="kw">let </span>entry = <span class="self">self</span>.slab.get(id.id)<span class="question-mark">?</span>;
+
+        <span class="comment">// Check that the entry's generation matches the id's generation,
+        // else we have an ABA bug. (Alternatively, return `None` instead
+        // of panicking.)
+        </span><span class="macro">assert_eq!</span>(id.generation, entry.generation);
+
+        <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>entry.value)
+    }
+
+    <span class="kw">pub fn </span>dealloc(<span class="kw-2">&amp;mut </span><span class="self">self</span>, id: GenerationalId) {
+        <span class="comment">// Check that the entry's generation matches the id's generation,
+        // else we have an ABA bug. (Alternatively, silently return on
+        // double-free instead of panicking.)
+        </span><span class="macro">assert_eq!</span>(id.generation, <span class="self">self</span>.slab[id.id].generation);
+
+        <span class="self">self</span>.slab.dealloc(id.id);
+
+        <span class="comment">// Increment our generation whenever we deallocate so that any new
+        // value placed in this same entry will have a different generation
+        // and we can detect ABA bugs.
+        </span><span class="self">self</span>.generation += <span class="number">1</span>;
+    }
+}</code></pre></div></div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Id.html" title="struct wasmtime_internal_core::slab::Id">Id</a></dt><dd><code>slab</code> 中已分配值的标识符。</dd><dt><a class="struct" href="struct.Slab.html" title="struct wasmtime_internal_core::slab::Slab">Slab</a></dt><dd>简单的单类型 slab 竞技场。</dd></dl></section></div></main></body></html>

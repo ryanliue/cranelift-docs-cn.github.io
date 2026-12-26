@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="github crates-io docs-rs"><title>anyhow - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="anyhow" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate anyhow</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../anyhow/index.html">anyhow</a><span class="version">1.0.103</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#details" title="Details">Details</a></li><li><a href="#no-std-support" title="No-std support">No-std support</a></li></ul><h3><a href="#reexports">Crate 条目</a></h3><ul class="block"><li><a href="#reexports" title="Re-exports">Re-exports</a></li><li><a href="#macros" title="Macros">Macros</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#functions" title="Functions">Functions</a></li><li><a href="#types" title="Type Aliases">Type Aliases</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>anyhow</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/anyhow/lib.rs.html#1-728">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p><a href="https://github.com/dtolnay/anyhow"><img src="https://img.shields.io/badge/github-8da0cb?style=for-the-badge&amp;labelColor=555555&amp;logo=github" alt="github" /></a> <a href="https://crates.io/crates/anyhow"><img src="https://img.shields.io/badge/crates.io-fc8d62?style=for-the-badge&amp;labelColor=555555&amp;logo=rust" alt="crates-io" /></a> <a href="https://docs.rs/anyhow"><img src="https://img.shields.io/badge/docs.rs-66c2a5?style=for-the-badge&amp;labelColor=555555&amp;logo=docs.rs" alt="docs-rs" /></a></p>
+<br>
+<p>此库提供了 <a href="struct.Error.html" title="struct anyhow::Error"><code>anyhow::Error</code></a>，一种基于 Trait 对象的错误类型，便于在 Rust 应用中进行地道的错误处理。</p>
+<br>
+<h2 id="details"><a class="doc-anchor" href="#details">§</a>详细说明</h2>
+<ul>
+<li>
+<p>在任何可能失败的函数中，使用 <code>Result&lt;T, anyhow::Error&gt;</code> 或等价的 <code>anyhow::Result&lt;T&gt;</code> 作为返回类型。</p>
+<p>在函数内部，使用 <code>?</code> 可以轻松传播任何实现了 <a href="https://doc.rust-lang.org/1.101.0/core/error/trait.Error.html" title="trait core::error::Error"><code>std::error::Error</code></a> Trait 的错误。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::Result;
+
+<span class="kw">fn </span>get_cluster_info() -&gt; <span class="prelude-ty">Result</span>&lt;ClusterMap&gt; {
+    <span class="kw">let </span>config = std::fs::read_to_string(<span class="string">"cluster.json"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>map: ClusterMap = serde_json::from_str(<span class="kw-2">&amp;</span>config)<span class="question-mark">?</span>;
+    <span class="prelude-val">Ok</span>(map)
+}</code></pre></div></li>
+<li>
+<p>附加上下文以帮助排查错误的人员理解问题出在哪里。如果没有关于应用程序当时正在执行哪个高层步骤的更多上下文，像“没有该文件或目录”这样的底层错误会令人难以调试。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>anyhow::{Context, <span class="prelude-ty">Result</span>};
+
+<span class="kw">fn </span>main() -&gt; <span class="prelude-ty">Result</span>&lt;()&gt; {
+    ...
+    it.detach().context(<span class="string">"Failed to detach the important thing"</span>)<span class="question-mark">?</span>;
+
+    <span class="kw">let </span>content = std::fs::read(path)
+        .with_context(|| <span class="macro">format!</span>(<span class="string">"Failed to read instrs from {}"</span>, path))<span class="question-mark">?</span>;
+    ...
+}</code></pre></div><div class="example-wrap"><pre class="language-console"><code>Error: Failed to read instrs from ./path/to/instrs.json
+
+Caused by:
+    No such file or directory (os error 2)</code></pre></div></li>
+<li>
+<p>支持向下转型（downcasting），并可按需通过值、共享引用或可变引用进行。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// If the error was caused by redaction, then return a
+// tombstone instead of the content.
+</span><span class="kw">match </span>root_cause.downcast_ref::&lt;DataStoreError&gt;() {
+    <span class="prelude-val">Some</span>(DataStoreError::Censored(<span class="kw">_</span>)) =&gt; <span class="prelude-val">Ok</span>(Poll::Ready(REDACTED_CONTENT)),
+    <span class="prelude-val">None </span>=&gt; <span class="prelude-val">Err</span>(error),
+}</code></pre></div></li>
+<li>
+<p>如果使用 Rust ≥ 1.65，当底层错误类型本身未提供回溯时，会捕获回溯并随错误一起打印。要查看回溯，必须通过 <a href="https://doc.rust-lang.org/1.101.0/std/backtrace/index.html#environment-variables" title="mod std::backtrace"><code>std::backtrace</code></a> 中描述的环境变量来启用回溯：</p>
+<ul>
+<li>如果希望 panic 和错误都带有回溯，请设置 <code>RUST_BACKTRACE=1</code>；</li>
+<li>如果希望只有错误带有回溯，请设置 <code>RUST_LIB_BACKTRACE=1</code>；</li>
+<li>如果希望只有 panic 带有回溯，请设置 <code>RUST_BACKTRACE=1</code> 和 <code>RUST_LIB_BACKTRACE=0</code>。</li>
+</ul>
+</li>
+<li>
+<p>Anyhow 适用于任何实现了 <code>std::error::Error</code> 的错误类型，包括你在自己的 crate 中定义的错误类型。我们未内置 <code>derive(Error)</code> 宏，但你可以自行编写 impl，或使用像 <a href="https://github.com/dtolnay/thiserror">thiserror</a> 这样的独立宏。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>thiserror::Error;
+
+<span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">pub enum </span>FormatError {
+    <span class="attr">#[error(<span class="string">"Invalid header (expected {expected:?}, got {found:?})"</span>)]
+    </span>InvalidHeader {
+        expected: String,
+        found: String,
+    },
+    <span class="attr">#[error(<span class="string">"Missing attribute: {0}"</span>)]
+    </span>MissingAttribute(String),
+}</code></pre></div></li>
+<li>
+<p>可以使用 <code>anyhow!</code> 宏构造一次性错误消息，该宏支持字符串插值并生成一个 <code>anyhow::Error</code>。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">return </span><span class="prelude-val">Err</span>(<span class="macro">anyhow!</span>(<span class="string">"Missing attribute: {}"</span>, missing));</code></pre></div>
+<p>提供了 <code>bail!</code> 宏，作为相同提前返回操作的简写。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="macro">bail!</span>(<span class="string">"Missing attribute: {}"</span>, missing);</code></pre></div></li>
+</ul>
+<br>
+<h2 id="no-std-support"><a class="doc-anchor" href="#no-std-support">§</a>no_std 支持</h2>
+<p>在 no_std 模式下，几乎所有相同的 API 均可用且工作方式一致。要在 no_std 模式下依赖 Anyhow，请在 Cargo.toml 中禁用我们默认启用的“std”特性。此模式需要全局分配器。</p>
+<div class="example-wrap"><pre class="language-toml"><code>[dependencies]
+anyhow = { version = &quot;1.0&quot;, default-features = false }</code></pre></div>
+<p>在早于 1.81 的 Rust 版本中，在返回 Anyhow 错误类型的函数内处理非 Anyhow 错误类型时，no_std 模式可能需要额外的 <code>.map_err(Error::msg)</code>，因为基于 <code>?</code> 的错误转换所依据的 Trait 在这些旧版本中仅在 std 下可用。</p>
+</div></details><h2 id="reexports" class="section-header">重导出<a href="#reexports" class="anchor">§</a></h2><dl class="item-table reexports"><dt id="reexport.format_err"><code>pub use <a class="macro" href="macro.anyhow.html" title="macro anyhow::anyhow">anyhow</a> as format_err;</code></dt></dl><h2 id="macros" class="section-header">宏<a href="#macros" class="anchor">§</a></h2><dl class="item-table"><dt><a class="macro" href="macro.anyhow.html" title="macro anyhow::anyhow">anyhow</a></dt><dd>从字符串或现有的非 <code>anyhow</code> 错误值构造临时错误。</dd><dt><a class="macro" href="macro.bail.html" title="macro anyhow::bail">bail</a></dt><dd>遇到错误时提前返回。</dd><dt><a class="macro" href="macro.ensure.html" title="macro anyhow::ensure">ensure</a></dt><dd>若条件不满足，则携带错误提前返回。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Chain.html" title="struct anyhow::Chain">Chain</a></dt><dd>源错误链的迭代器。</dd><dt><a class="struct" href="struct.Error.html" title="struct anyhow::Error">Error</a></dt><dd><code>Error</code> 类型，对动态错误类型的包装。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.Context.html" title="trait anyhow::Context">Context</a></dt><dd>为 <code>Result</code> 提供 <code>context</code> 方法。</dd></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.Ok.html" title="fn anyhow::Ok">Ok</a></dt><dd>等价于 <code>Ok::&lt;_, anyhow::Error&gt;(value)</code>。</dd></dl><h2 id="types" class="section-header">类型别名<a href="#types" class="anchor">§</a></h2><dl class="item-table"><dt><a class="type" href="type.Result.html" title="type anyhow::Result">Result</a></dt><dd><code>Result&lt;T, Error&gt;</code></dd></dl><script type="text/json" id="notable-traits-data">{"IntoIter<T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IntoIter.html\" title=\"struct core::result::IntoIter\">IntoIter</a>&lt;T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IntoIter.html\" title=\"struct core::result::IntoIter\">IntoIter</a>&lt;T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = T;</div></code></pre>","Iter<'_, T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.Iter.html\" title=\"struct core::result::Iter\">Iter</a>&lt;'a, T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;'a, T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.Iter.html\" title=\"struct core::result::Iter\">Iter</a>&lt;'a, T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = <a class=\"primitive\" href=\"https://doc.rust-lang.org/1.101.0/std/primitive.reference.html\">&amp;'a T</a>;</div></code></pre>","IterMut<'_, T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IterMut.html\" title=\"struct core::result::IterMut\">IterMut</a>&lt;'a, T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;'a, T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IterMut.html\" title=\"struct core::result::IterMut\">IterMut</a>&lt;'a, T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = <a class=\"primitive\" href=\"https://doc.rust-lang.org/1.101.0/std/primitive.reference.html\">&amp;'a mut T</a>;</div></code></pre>"}</script></section></div></main></body></html>

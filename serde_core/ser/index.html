@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="通用数据结构序列化框架。"><title>serde_core::ser - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="serde_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module ser</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../serde_core/index.html">serde_<wbr>core</a><span class="version">1.0.228</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module ser</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#the-serialize-trait" title="The Serialize trait">The Serialize trait</a></li><li><a href="#the-serializer-trait" title="The Serializer trait">The Serializer trait</a></li><li><a href="#implementations-of-serialize-provided-by-serde" title="Implementations of Serialize provided by Serde">Implementations of Serialize provided by Serde</a></li></ul><h3><a href="#reexports">模块条目</a></h3><ul class="block"><li><a href="#reexports" title="Re-exports">Re-exports</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">所属 Crate serde_<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">serde_core</a></div><h1>模块 <span>ser</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/serde_core/ser/mod.rs.html#1-2010">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>通用数据结构序列化框架。</p>
+<p>此模块中最重要的两个 Trait 是 <a href="../trait.Serialize.html" title="trait serde_core::Serialize"><code>Serialize</code></a> 和 <a href="../trait.Serializer.html" title="trait serde_core::Serializer"><code>Serializer</code></a>。</p>
+<ul>
+<li><strong>实现了 <code>Serialize</code> 的类型是一种数据结构</strong>，它可以被序列化为 Serde 支持的任意数据格式；反之亦然</li>
+<li><strong>实现了 <code>Serializer</code> 的类型是一种数据格式</strong>，它可以序列化 Serde 支持的任意数据结构。</li>
+</ul>
+<h2 id="the-serialize-trait"><a class="doc-anchor" href="#the-serialize-trait">§</a>Serialize Trait</h2>
+<p>Serde 为许多 Rust 基本类型和标准库类型提供了 <a href="../trait.Serialize.html" title="trait serde_core::Serialize"><code>Serialize</code></a> 实现。完整列表如下。所有这些类型都可以直接使用 Serde 开箱即用地进行序列化。</p>
+<p>此外，Serde 提供了一个名为 <a href="https://crates.io/crates/serde_derive"><code>serde_derive</code></a> 的过程宏，用于为你程序中的结构体和枚举自动生成 <a href="../trait.Serialize.html" title="trait serde_core::Serialize"><code>Serialize</code></a> 实现。有关其用法，请参阅手册中的 <a href="https://serde.rs/derive.html">derive 章节</a>。</p>
+<p>在极少数情况下，你可能需要为程序中的某些类型手动实现 <a href="../trait.Serialize.html" title="trait serde_core::Serialize"><code>Serialize</code></a>。有关更多说明，请参阅手册中的 <a href="https://serde.rs/impl-serialize.html">实现 <code>Serialize</code></a> 章节。</p>
+<p>第三方 crate 可能会为其公开的类型提供 <a href="../trait.Serialize.html" title="trait serde_core::Serialize"><code>Serialize</code></a> 实现。例如，<a href="https://crates.io/crates/linked-hash-map"><code>linked-hash-map</code></a> crate 提供了 <a href="https://docs.rs/linked-hash-map/*/linked_hash_map/struct.LinkedHashMap.html"><code>LinkedHashMap&lt;K, V&gt;</code></a> 类型，它可以被 Serde 序列化，因为该 crate 为其提供了 <a href="../trait.Serialize.html" title="trait serde_core::Serialize"><code>Serialize</code></a> 的实现。</p>
+<h2 id="the-serializer-trait"><a class="doc-anchor" href="#the-serializer-trait">§</a>Serializer Trait</h2>
+<p><a href="../trait.Serializer.html" title="trait serde_core::Serializer"><code>Serializer</code></a> 的实现由第三方 crate 提供，例如 <a href="https://github.com/serde-rs/json"><code>serde_json</code></a>、<a href="https://github.com/dtolnay/serde-yaml"><code>serde_yaml</code></a> 和 <a href="https://github.com/jamesmunns/postcard"><code>postcard</code></a>。</p>
+<p>维护良好的部分格式列表列于 <a href="https://serde.rs/#data-formats">Serde 网站</a>上。</p>
+<h2 id="implementations-of-serialize-provided-by-serde"><a class="doc-anchor" href="#implementations-of-serialize-provided-by-serde">§</a>Serde 提供的 Serialize 实现</h2>
+<ul>
+<li><strong>基本类型</strong>：
+<ul>
+<li>bool</li>
+<li>i8, i16, i32, i64, i128, isize</li>
+<li>u8, u16, u32, u64, u128, usize</li>
+<li>f32, f64</li>
+<li>char</li>
+<li>str</li>
+<li>&amp;T and &amp;mut T</li>
+</ul>
+</li>
+<li><strong>复合类型</strong>：
+<ul>
+<li>[T]</li>
+<li>[T; 0] through [T; 32]</li>
+<li>tuples up to size 16</li>
+</ul>
+</li>
+<li><strong>常见标准库类型</strong>：
+<ul>
+<li>String</li>
+<li>Option&lt;T&gt;</li>
+<li>Result&lt;T, E&gt;</li>
+<li>PhantomData&lt;T&gt;</li>
+</ul>
+</li>
+<li><strong>包装类型</strong>：
+<ul>
+<li>Box&lt;T&gt;</li>
+<li>Cow&lt;’a, T&gt;</li>
+<li>Cell&lt;T&gt;</li>
+<li>RefCell&lt;T&gt;</li>
+<li>Mutex&lt;T&gt;</li>
+<li>RwLock&lt;T&gt;</li>
+<li>Rc&lt;T&gt; <em>（如果</em> features = [“rc”] <em>已启用）</em></li>
+<li>Arc&lt;T&gt; <em>（如果</em> features = [“rc”] <em>已启用）</em></li>
+</ul>
+</li>
+<li><strong>集合类型</strong>：
+<ul>
+<li>BTreeMap&lt;K, V&gt;</li>
+<li>BTreeSet&lt;T&gt;</li>
+<li>BinaryHeap&lt;T&gt;</li>
+<li>HashMap&lt;K, V, H&gt;</li>
+<li>HashSet&lt;T, H&gt;</li>
+<li>LinkedList&lt;T&gt;</li>
+<li>VecDeque&lt;T&gt;</li>
+<li>Vec&lt;T&gt;</li>
+</ul>
+</li>
+<li><strong>FFI 类型</strong>：
+<ul>
+<li>CStr</li>
+<li>CString</li>
+<li>OsStr</li>
+<li>OsString</li>
+</ul>
+</li>
+<li><strong>其他标准库类型</strong>：
+<ul>
+<li>Duration</li>
+<li>SystemTime</li>
+<li>Path</li>
+<li>PathBuf</li>
+<li>Range&lt;T&gt;</li>
+<li>RangeInclusive&lt;T&gt;</li>
+<li>Bound&lt;T&gt;</li>
+<li>num::NonZero*</li>
+<li><code>!</code> <em>（不稳定）</em></li>
+</ul>
+</li>
+<li><strong>网络类型</strong>：
+<ul>
+<li>IpAddr</li>
+<li>Ipv4Addr</li>
+<li>Ipv6Addr</li>
+<li>SocketAddr</li>
+<li>SocketAddrV4</li>
+<li>SocketAddrV6</li>
+</ul>
+</li>
+</ul>
+</div></details><h2 id="reexports" class="section-header">重导出<a href="#reexports" class="anchor">§</a></h2><dl class="item-table reexports"><dt id="reexport.StdError"><code>pub use core::error::<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/error/trait.Error.html" title="trait core::error::Error">Error</a> as StdError;</code></dt></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Impossible.html" title="struct serde_core::ser::Impossible">Impossible</a></dt><dd>用于实现不支持序列化某类复合类型的 <code>Serializer</code> 的辅助类型。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.Error.html" title="trait serde_core::ser::Error">Error</a></dt><dd><code>Serialize</code> 的实现所使用的 Trait，用于泛型地构造隶属于其当前所运行的 <code>Serializer</code> 的错误。</dd><dt><a class="trait" href="trait.Serialize.html" title="trait serde_core::ser::Serialize">Serialize</a></dt><dd>一种可序列化为 Serde 支持的任意数据格式的<strong>数据结构</strong>。</dd><dt><a class="trait" href="trait.SerializeMap.html" title="trait serde_core::ser::SerializeMap">Serialize<wbr>Map</a></dt><dd>由 <code>Serializer::serialize_map</code> 返回。</dd><dt><a class="trait" href="trait.SerializeSeq.html" title="trait serde_core::ser::SerializeSeq">Serialize<wbr>Seq</a></dt><dd>由 <code>Serializer::serialize_seq</code> 返回。</dd><dt><a class="trait" href="trait.SerializeStruct.html" title="trait serde_core::ser::SerializeStruct">Serialize<wbr>Struct</a></dt><dd>由 <code>Serializer::serialize_struct</code> 返回。</dd><dt><a class="trait" href="trait.SerializeStructVariant.html" title="trait serde_core::ser::SerializeStructVariant">Serialize<wbr>Struct<wbr>Variant</a></dt><dd>由 <code>Serializer::serialize_struct_variant</code> 返回。</dd><dt><a class="trait" href="trait.SerializeTuple.html" title="trait serde_core::ser::SerializeTuple">Serialize<wbr>Tuple</a></dt><dd>由 <code>Serializer::serialize_tuple</code> 返回。</dd><dt><a class="trait" href="trait.SerializeTupleStruct.html" title="trait serde_core::ser::SerializeTupleStruct">Serialize<wbr>Tuple<wbr>Struct</a></dt><dd>由 <code>Serializer::serialize_tuple_struct</code> 返回。</dd><dt><a class="trait" href="trait.SerializeTupleVariant.html" title="trait serde_core::ser::SerializeTupleVariant">Serialize<wbr>Tuple<wbr>Variant</a></dt><dd>由 <code>Serializer::serialize_tuple_variant</code> 返回。</dd><dt><a class="trait" href="trait.Serializer.html" title="trait serde_core::ser::Serializer">Serializer</a></dt><dd>一种可序列化 Serde 支持的任意数据结构的<strong>数据格式</strong>。</dd></dl></section></div></main></body></html>

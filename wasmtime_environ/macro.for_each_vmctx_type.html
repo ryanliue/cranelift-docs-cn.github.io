@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="调用给定的宏 `$mac` 一次，并将 Wasmtime 各“vmctx”类型的布局作为参数传入。"><title>for_each_vmctx_type 位于 wasmtime_environ - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">for_each_vmctx_type</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">for_<wbr>each_<wbr>vmctx_<wbr>type</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#grammar" title="Grammar">Grammar</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate wasmtime_<wbr>environ</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">wasmtime_environ</a></div><h1>宏 <span class="macro">for_<wbr>each_<wbr>vmctx_<wbr>type</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/wasmtime_environ/vmctxtypes.rs.html#117-362">源码</a> </span></div><pre class="rust item-decl"><code>macro_rules! for_each_vmctx_type {
+    ($mac:ident) =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>调用给定的宏 <code>$mac</code> 一次，并将 Wasmtime 各“vmctx”类型的布局作为参数传入。</p>
+<p>这是一个高阶宏：调用方定义一个匹配下文所述语法的 <code>macro_rules!</code> 宏，并将其名称作为参数传入本宏的调用中，例如 <code>for_each_vmctx_type!(define_vmctx_offsets)</code>。</p>
+<h2 id="grammar"><a class="doc-anchor" href="#grammar">§</a>语法</h2>
+<p>下文给出的布局与传给 <code>$mac</code> 的语法完全一致：本宏只有一条规则，而该规则所做的全部工作就是原样转发这些词法单元。使用消费方所匹配的语法来编写布局，会比专用输入语法更冗长，但作为交换，中间无需经过规范化处理阶段，因此消费方匹配到的内容正是布局阅读者所看到的内容。</p>
+<p><code>$mac</code> 为每个 vmctx 类型接收一个由花括号界定的分组：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code>{
+    VMContext vmctx
+    <span class="kw">static </span>{ ...entries... }
+    dynamic { ...entries... }
+}</code></pre></div>
+<p>其中 <code>vmctx</code> 是该类型访问器方法所使用的名称，<code>static</code> 包含固定宽度的前缀（其偏移量仅取决于目标指针大小），而 <code>dynamic</code> 包含其余部分（其偏移量还额外取决于正在编译的模块或组件）。</p>
+<p>每个部分中的每个条目都是一个指明该条目结构的关键字，后接单个界定分组，以便消费方可以使用 <code>$( ...$kind:ident $entry:tt... )*</code> 遍历某个部分并每次分派一个完整条目，而不是逐个词法单元地消化整个部分。条目可以是以下之一：</p>
+<ul>
+<li>
+<p><code>align { ptr }</code> 或 <code>align { N }</code>：将当前偏移量向上取整至目标指针大小，或向上取整至 <code>N</code> 字节。对齐<em>始终</em>是显式的：绝不从字段类型推导得出，因为此处描述的布局不一定会将每个字段按其自然对齐方式对齐，若插入该布局实际并不存在的填充，将会悄无声息地破坏其后的每一个偏移量。</p>
+</li>
+<li>
+<p><code>field { &lt;attrs&gt; &lt;name&gt;: &lt;ty&gt; }</code>：单个字段。</p>
+</li>
+<li>
+<p><code>array { &lt;attrs&gt; &lt;name&gt;[&lt;count&gt;; &lt;IndexType&gt;]: &lt;ty&gt; }</code>（仅限 <code>dynamic</code>）：包含 <code>self.&lt;count&gt;</code> 个元素、以 <code>&lt;IndexType&gt;</code> 索引的数组。</p>
+</li>
+<li>
+<p><code>optional { &lt;attrs&gt; &lt;name&gt;[if &lt;flag&gt;]: &lt;ty&gt; }</code>（仅限 <code>dynamic</code>）：当 <code>self.&lt;flag&gt;</code> 为 true 时存在、否则不存在（零大小）的字段。</p>
+</li>
+</ul>
+<p>字段的类型始终是其条目中的最后一项。消费方将其捕获为尾随的 <code>$($fty:tt)*</code>，并且仅在确实需要将其归类为大小或 Cranelift 类型时，才对其词法单元重新分派；若捕获为 <code>:ty</code>，则它将永远是不透明的，因而根本无法进行分类。</p>
+<p><code>&lt;attrs&gt;</code> 是一个可能为空的标记属性序列，消费方使用 <code>$(# $fattr:tt)*</code> 对其进行匹配。它们不会影响布局，但确实会影响为该字段生成的访问操作：</p>
+<ul>
+<li>
+<p><code>#[aggregate]</code>：此字段是复合结构（嵌套结构体，或其组成的数组），而非单个标量。已编译代码会分块访问此类字段的内部，因此整个字段没有单一的 Cranelift 类型，也不会为其生成别名区域访问器。该字段的偏移量仍会生成，因为内部访问正是相对于该偏移量计算的。</p>
+</li>
+<li>
+<p><code>#[readonly]</code> 和/或 <code>#[can_move]</code>：描述 Cranelift 可以如何处理对该字段的加载和存储操作。</p>
+</li>
+<li>
+<p><code>#[access_as = Type]</code>：此字段<em>声明</em>为一种类型（因为这决定了它的大小和步长），但<em>访问</em>时却作为另一种类型。例如，组件上下文的各个 <code>may_leave</code> 标志分别存储在完整的 <code>VMGlobalDefinition</code> 中，但始终仅以 <code>u32</code> 的形式访问。</p>
+</li>
+<li>
+<p><code>#[ptr_size_offset]</code>（仅限 <code>dynamic</code>）：即使此字段位于 <code>dynamic</code> 部分，它的偏移量也仅由目标指针大小决定，因为它及其之前的所有字段的大小都不依赖于 vmctx 的结构形态。这些字段生成的访问器无需针对 <code>VMOffsets</code> 进行参数化，只需针对 <code>GetPtrSize</code> 进行参数化。</p>
+</li>
+<li>
+<p><code>#[pointee(&lt;attrs&gt; &lt;Region&gt; as &lt;name&gt; $([&lt;IndexType&gt;])? : &lt;ty&gt;)]</code>：此字段是一个指向<em>位于</em> vmctx 之外内存的指针，因此完全不属于 vmctx 布局的一部分，但已编译代码只有先加载此字段才能访问该内存。<code>&lt;Region&gt;</code> 指定该内存所属的别名区域名称，<code>&lt;name&gt;</code> 是为其生成的访问器，<code>&lt;ty&gt;</code> 是访问它时所用的类型。当带有 <code>[&lt;IndexType&gt;]</code> 时，所指向的对象是包含 <code>&lt;ty&gt;</code> 元素的数组，以 <code>&lt;IndexType&gt;</code> 作为索引，且每个元素拥有自己的别名区域；若不带该参数，则指向单个 <code>&lt;ty&gt;</code>。所指向对象的 <code>&lt;attrs&gt;</code> 是独立设定的：已编译代码如何处理对所指向对象的加载，与它如何处理对指针本身的加载彼此独立。</p>
+</li>
+</ul>
+<p>字段上特意<em>不</em>接受文档注释；若需撰写关于布局的说明文字，请使用 <code>//</code> 注释。访问器文档改为根据字段名自动合成，从而确保对字段的说明只存在于唯一一处。</p>
+<p>仅关注这两种类型之一的消费方，可以通过一个字面名称分支后接一个通配分支来进行过滤，例如：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code>(@one VMContext <span class="macro-nonterminal">$snake</span>:ident dynamic { $(<span class="macro-nonterminal">$dyn</span>:tt)* }) =&gt; { ...generate... };
+(@one <span class="macro-nonterminal">$other</span>:ident <span class="macro-nonterminal">$snake</span>:ident dynamic { $(<span class="macro-nonterminal">$dyn</span>:tt)* }) =&gt; {};</code></pre></div></div></details></section></div></main></body></html>

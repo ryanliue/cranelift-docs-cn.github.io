@@ -1,0 +1,182 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="可通过 `#[global_allocator]` 属性注册为标准库默认分配器的内存分配器。"><title>GlobalAlloc 位于 allocator_api2::alloc - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="allocator_api2" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc trait"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">GlobalAlloc</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../allocator_api2/index.html">allocator_<wbr>api2</a><span class="version">0.2.20</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Global<wbr>Alloc</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#example" title="Example">Example</a></li><li><a href="#the-global_allocator-attribute" title="The `#[global_allocator]` attribute">The <code>#[global_allocator]</code> attribute</a></li><li><a href="#safety" title="Safety">Safety</a></li><li><a href="#re-entrance" title="Re-entrance">Re-entrance</a></li></ul><h3><a href="#required-methods">必需方法</a></h3><ul class="block"><li><a href="#tymethod.alloc" title="alloc">alloc</a></li><li><a href="#tymethod.dealloc" title="dealloc">dealloc</a></li></ul><h3><a href="#provided-methods">提供方法</a></h3><ul class="block"><li><a href="#method.alloc_zeroed" title="alloc_zeroed">alloc_zeroed</a></li><li><a href="#method.realloc" title="realloc">realloc</a></li></ul><h3><a href="#dyn-compatibility">Dyn 兼容性</a></h3><h3><a href="#implementors">实现者</a></h3></section><div id="rustdoc-modnav"><h2><a href="index.html">In allocator_<wbr>api2::<wbr>alloc</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">allocator_api2</a>::<wbr><a href="index.html">alloc</a></div><h1>Trait <span class="trait">Global<wbr>Alloc</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.28.0">1.28.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/global.rs.html#189">源码</a> </span></div><pre class="rust item-decl"><code>pub unsafe trait GlobalAlloc {
+    // Required methods
+    unsafe fn <a href="#tymethod.alloc" class="fn">alloc</a>(&amp;self, layout: <a class="struct" href="struct.Layout.html" title="struct allocator_api2::alloc::Layout">Layout</a>) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.u8.html">u8</a>;
+<span class="item-spacer"></span>    unsafe fn <a href="#tymethod.dealloc" class="fn">dealloc</a>(&amp;self, ptr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.u8.html">u8</a>, layout: <a class="struct" href="struct.Layout.html" title="struct allocator_api2::alloc::Layout">Layout</a>);
+
+    // Provided methods
+    unsafe fn <a href="#method.alloc_zeroed" class="fn">alloc_zeroed</a>(&amp;self, layout: <a class="struct" href="struct.Layout.html" title="struct allocator_api2::alloc::Layout">Layout</a>) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.u8.html">u8</a> { ... }
+<span class="item-spacer"></span>    unsafe fn <a href="#method.realloc" class="fn">realloc</a>(
+        &amp;self,
+        ptr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.u8.html">u8</a>,
+        layout: <a class="struct" href="struct.Layout.html" title="struct allocator_api2::alloc::Layout">Layout</a>,
+        new_size: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.usize.html">usize</a>,
+    ) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.u8.html">u8</a> { ... }
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>可通过 <code>#[global_allocator]</code> 属性注册为标准库默认分配器的内存分配器。</p>
+<p>部分方法要求内存块当前已通过某个分配器<em>处于已分配状态</em>。这意味着：</p>
+<ul>
+<li>
+<p>该内存块的起始地址先前由调用类似 <code>alloc</code> 的分配方法返回，并且</p>
+</li>
+<li>
+<p>该内存块随后未被释放；内存块的释放既可能通过将其传给类似 <code>dealloc</code> 的释放方法实现，也可能通过将其传给返回非空指针的重新分配方法实现。</p>
+</li>
+</ul>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::alloc::{GlobalAlloc, Layout};
+<span class="kw">use </span>std::cell::UnsafeCell;
+<span class="kw">use </span>std::ptr::null_mut;
+<span class="kw">use </span>std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+
+<span class="kw">const </span>ARENA_SIZE: usize = <span class="number">128 </span>* <span class="number">1024</span>;
+<span class="kw">const </span>MAX_SUPPORTED_ALIGN: usize = <span class="number">4096</span>;
+<span class="attr">#[repr(C, align(<span class="number">4096</span>))] </span><span class="comment">// 4096 == MAX_SUPPORTED_ALIGN
+</span><span class="kw">struct </span>SimpleAllocator {
+    arena: UnsafeCell&lt;[u8; ARENA_SIZE]&gt;,
+    remaining: AtomicUsize, <span class="comment">// we allocate from the top, counting down
+</span>}
+
+<span class="attr">#[global_allocator]
+</span><span class="kw">static </span>ALLOCATOR: SimpleAllocator = SimpleAllocator {
+    arena: UnsafeCell::new([<span class="number">0x55</span>; ARENA_SIZE]),
+    remaining: AtomicUsize::new(ARENA_SIZE),
+};
+
+<span class="kw">unsafe impl </span>Sync <span class="kw">for </span>SimpleAllocator {}
+
+<span class="kw">unsafe impl </span>GlobalAlloc <span class="kw">for </span>SimpleAllocator {
+    <span class="kw">unsafe fn </span>alloc(<span class="kw-2">&amp;</span><span class="self">self</span>, layout: Layout) -&gt; <span class="kw-2">*mut </span>u8 {
+        <span class="kw">let </span>size = layout.size();
+        <span class="kw">let </span>align = layout.align();
+
+        <span class="comment">// `Layout` contract forbids making a `Layout` with align=0, or align not power of 2.
+        // So we can safely use a mask to ensure alignment without worrying about UB.
+        </span><span class="kw">let </span>align_mask_to_round_down = !(align - <span class="number">1</span>);
+
+        <span class="kw">if </span>align &gt; MAX_SUPPORTED_ALIGN {
+            <span class="kw">return </span>null_mut();
+        }
+
+        <span class="kw">let </span><span class="kw-2">mut </span>allocated = <span class="number">0</span>;
+        <span class="kw">if </span><span class="self">self
+            </span>.remaining
+            .try_update(Relaxed, Relaxed, |<span class="kw-2">mut </span>remaining| {
+                <span class="kw">if </span>size &gt; remaining {
+                    <span class="kw">return </span><span class="prelude-val">None</span>;
+                }
+                remaining -= size;
+                remaining &amp;= align_mask_to_round_down;
+                allocated = remaining;
+                <span class="prelude-val">Some</span>(remaining)
+            })
+            .is_err()
+        {
+            <span class="kw">return </span>null_mut();
+        };
+        <span class="kw">unsafe </span>{ <span class="self">self</span>.arena.get().cast::&lt;u8&gt;().add(allocated) }
+    }
+    <span class="kw">unsafe fn </span>dealloc(<span class="kw-2">&amp;</span><span class="self">self</span>, _ptr: <span class="kw-2">*mut </span>u8, _layout: Layout) {}
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>_s = <span class="macro">format!</span>(<span class="string">"allocating a string!"</span>);
+    <span class="kw">let </span>currently = ALLOCATOR.remaining.load(Relaxed);
+    <span class="macro">println!</span>(<span class="string">"allocated so far: {}"</span>, ARENA_SIZE - currently);
+}</code></pre></div><h2 id="the-global_allocator-attribute"><a class="doc-anchor" href="#the-global_allocator-attribute">§</a><code>#[global_allocator]</code> 属性</h2>
+<p>如上面的示例所示，<code>#[global_allocator]</code> 属性可用于注册一个实现了此 Trait 的类型的具体 <code>static</code>，使其成为当前程序的<em>唯一</em>全局分配器。可以通过 <a href="../../std/alloc/fn.alloc.html"><code>alloc</code></a>、<a href="../../std/alloc/fn.alloc_zeroed.html"><code>alloc_zeroed</code></a>、<a href="../../std/alloc/fn.dealloc.html"><code>dealloc</code></a> 和 <a href="../../std/alloc/fn.realloc.html"><code>realloc</code></a> 函数调用该全局分配器。但是请注意，调用这些函数<em>并不</em>等同于直接调用所声明全局分配器上的底层方法！全局分配器的使用者不能对分配器的行为作任何假设（即便知道正在使用哪个分配器），分配器的实现者也不能对程序的行为作任何假设（即便知道该分配器是如何被使用的）。双方都只能假定彼此遵守此契约中文档所述的各项要求。这意味着：</p>
+<ul>
+<li>内存分配函数可能以非确定性方式完全跳过底层分配器，例如当编译器能证明此内存分配可由栈变量替代时。编译器也可以将多个内存分配操作合并为一个，只要它能同时相应地调整所有对应的内存释放操作。</li>
+<li>通过调用 <a href="../../std/alloc/fn.alloc.html"><code>alloc</code></a>、<a href="../../std/alloc/fn.alloc_zeroed.html"><code>alloc_zeroed</code></a> 或 <a href="../../std/alloc/fn.realloc.html"><code>realloc</code></a> 创建的内存分配，其大小和最小对齐严格由 <code>layout</code> 定义，即使底层分配器给出了更强的保证也是如此。</li>
+<li>通过调用 <a href="../../std/alloc/fn.alloc.html"><code>alloc</code></a>、<a href="../../std/alloc/fn.alloc_zeroed.html"><code>alloc_zeroed</code></a> 或 <a href="../../std/alloc/fn.realloc.html"><code>realloc</code></a> 创建的内存分配只能通过调用 <a href="../../std/alloc/fn.dealloc.html"><code>dealloc</code></a> 或 <a href="../../std/alloc/fn.realloc.html"><code>realloc</code></a> 来释放。特别是，不允许将指向此类内存分配的指针直接传递给 <a href="trait.GlobalAlloc.html" title="trait allocator_api2::alloc::GlobalAlloc"><code>GlobalAlloc</code></a> 上的底层方法。在调用上述任一函数之前，使用并非派生自此函数返回值的任何指针（例如分配器可能内部保留的指针）访问支撑此内存分配的内存，均属于未定义行为。</li>
+<li>传递给 <a href="../../std/alloc/fn.dealloc.html"><code>dealloc</code></a> 或 <a href="../../std/alloc/fn.realloc.html"><code>realloc</code></a> 的指针必须是通过调用 <a href="../../std/alloc/fn.alloc.html"><code>alloc</code></a>、<a href="../../std/alloc/fn.alloc_zeroed.html"><code>alloc_zeroed</code></a> 或 <a href="../../std/alloc/fn.realloc.html"><code>realloc</code></a> 获得的。特别是，不允许传递由 <a href="trait.GlobalAlloc.html" title="trait allocator_api2::alloc::GlobalAlloc"><code>GlobalAlloc</code></a> 上的底层方法返回的指针。</li>
+<li><a href="../../std/alloc/fn.alloc.html"><code>alloc</code></a> 在将内存分配交付给用户之前，会对其中的内容进行去初始化。因此，即使你控制着底层分配器并知道它显式初始化了这块内存，也不能依赖它处于已初始化状态。对于扩大内存分配的 <a href="../../std/alloc/fn.realloc.html"><code>realloc</code></a>，这同样适用于新分配的部分。</li>
+<li><a href="../../std/alloc/fn.dealloc.html"><code>dealloc</code></a> 在将内存分配交还给分配器之前，会对其中的内容进行去初始化。因此，即使你知道程序先前初始化过该内存，分配器也不能依赖它处于已初始化状态。对于缩小内存分配的 <a href="../../std/alloc/fn.realloc.html"><code>realloc</code></a>，这同样适用于被移除的部分。</li>
+</ul>
+<p>第一点意味着，即使源代码中存在显式的全局内存分配，你也不能依赖全局内存分配实际发生。优化器可能会检测到未使用的全局内存分配，并将其完全消除或移至栈上，从而根本不会调用全局分配器。优化器还可能进一步假定内存分配不会失败，因此原先因分配器故障而失败的代码，现在可能会因为优化器绕过了分配需求而突然正常运行。更具体地说，无论你的自定义分配器是否允许统计已发生的内存分配次数，下面的代码示例都是不健全的。</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code>drop(Box::new(<span class="number">42</span>));
+<span class="kw">let </span>number_of_heap_allocs = <span class="comment">/* call private allocator API */</span>;
+<span class="kw">unsafe </span>{ std::hint::assert_unchecked(number_of_heap_allocs &gt; <span class="number">0</span>); }</code></pre></div>
+<p>请注意，上述优化并非唯一可能应用的优化。如果全局内存分配可以在不改变程序行为的前提下被移除，通常你就不应依赖它们一定会发生。内存分配是否发生并不属于程序行为的一部分，即使可以通过带有打印或其他副作用来跟踪分配的分配器检测到它也是如此。</p>
+<h2 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h2>
+<p><code>GlobalAlloc</code> Trait 出于多种原因是一个 <code>unsafe</code> Trait，实现者必须确保遵守以下契约：</p>
+<ul>
+<li>
+<p>分配器对任何<em>当前已分配</em>的内存进行读取、写入或释放，均属于未定义行为。此内存归用户所有，分配器不得触碰它。</p>
+</li>
+<li>
+<p>如果全局分配器发生栈展开，则属于未定义行为。此限制未来可能会放宽，但目前上述任一函数发生 panic 都可能导致内存不安全。</p>
+</li>
+<li>
+<p>此 Trait 的调用者可以依赖每个方法上定义的契约，而实现者必须确保这些契约始终成立。</p>
+</li>
+</ul>
+<h2 id="re-entrance"><a class="doc-anchor" href="#re-entrance">§</a>重入</h2>
+<p>在实现全局分配器时，必须小心避免意外写出无限递归的实现，因为 Rust 标准库中的许多构造在其实现内部可能会进行内存分配。例如，在某些平台上，<a href="../../std/sync/struct.Mutex.html"><code>std::sync::Mutex</code></a> 可能会执行内存分配，因此在全局分配器中使用它会带来严重问题。</p>
+<p>因此，通常应当只使用 <a href="https://doc.rust-lang.org/1.101.0/core/index.html" title="mod core"><code>core</code></a> 提供的库功能，并避免在全局分配器中使用 <a href="../../std/index.html"><code>std</code></a>。<a href="../../std/index.html"><code>std</code></a> 中的少数功能保证不会使用 <code>#[global_allocator]</code> 进行内存分配：</p>
+<ul>
+<li><a href="../../std/macro.thread_local.html"><code>std::thread_local</code></a>，</li>
+<li><a href="../../std/thread/fn.current.html"><code>std::thread::current</code></a>，</li>
+<li><a href="../../std/thread/fn.park.html"><code>std::thread::park</code></a>，以及 <a href="../../std/thread/struct.Thread.html"><code>std::thread::Thread</code></a> 的 <a href="../../std/thread/struct.Thread.html#method.unpark"><code>unpark</code></a> 方法和 <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html" title="trait core::clone::Clone"><code>Clone</code></a> 实现。</li>
+</ul>
+</div></details><h2 id="required-methods" class="section-header">必需方法<a href="#required-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="tymethod.alloc" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.28.0">1.28.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/global.rs.html#223">源码</a></span><h4 class="code-header">unsafe fn <a href="#tymethod.alloc" class="fn">alloc</a>(&amp;self, layout: <a class="struct" href="struct.Layout.html" title="struct allocator_api2::alloc::Layout">Layout</a>) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.u8.html">u8</a></h4></section></summary><div class="docblock"><p>按照给定的 <code>layout</code> 描述分配内存。</p>
+<p>返回指向新分配内存的指针，若分配失败则返回空指针。</p>
+<h5 id="safety-1"><a class="doc-anchor" href="#safety-1">§</a>安全性</h5>
+<p><code>layout</code> 必须具有非零大小。尝试为零大小的 <code>layout</code> 分配内存将导致未定义行为。</p>
+<p>（扩展子 Trait 可能会对行为提供更具体的约束，例如在收到零大小内存分配请求时保证返回特定哨兵地址或空指针。）</p>
+<p>分配的内存块可能已初始化，也可能未初始化。</p>
+<h5 id="errors"><a class="doc-anchor" href="#errors">§</a>错误</h5>
+<p>返回空指针表示要么内存已耗尽，要么 <code>layout</code> 不满足此分配器的大小或对齐约束。</p>
+<p>建议实现在内存耗尽时返回空指针，而不是中止，但这并非严格要求。（具体来说，在遇到内存耗尽时直接中止的底层原生分配库之上实现此 Trait 也是<em>合法的</em>。）</p>
+<p>希望在发生内存分配错误时中止计算的客户端，建议调用 <a href="../../alloc/alloc/fn.handle_alloc_error.html"><code>handle_alloc_error</code></a> 函数，而不是直接调用 <code>panic!</code> 或类似操作（但请注意，两者都可能进行栈展开）。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="tymethod.dealloc" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.28.0">1.28.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/global.rs.html#238">源码</a></span><h4 class="code-header">unsafe fn <a href="#tymethod.dealloc" class="fn">dealloc</a>(&amp;self, ptr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.u8.html">u8</a>, layout: <a class="struct" href="struct.Layout.html" title="struct allocator_api2::alloc::Layout">Layout</a>)</h4></section></summary><div class="docblock"><p>使用给定的 <code>layout</code> 释放位于给定 <code>ptr</code> 指针处的内存块。</p>
+<h5 id="safety-2"><a class="doc-anchor" href="#safety-2">§</a>安全性</h5>
+<p>调用者必须确保：</p>
+<ul>
+<li>
+<p><code>ptr</code> 是当前通过此分配器分配的内存块，且</p>
+</li>
+<li>
+<p><code>layout</code> 与当初分配该内存块时所用的内存布局相同。</p>
+</li>
+</ul>
+<p>否则行为是未定义的。</p>
+</div></details></div><h2 id="provided-methods" class="section-header">提供方法<a href="#provided-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="method.alloc_zeroed" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.28.0">1.28.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/global.rs.html#261">源码</a></span><h4 class="code-header">unsafe fn <a href="#method.alloc_zeroed" class="fn">alloc_zeroed</a>(&amp;self, layout: <a class="struct" href="struct.Layout.html" title="struct allocator_api2::alloc::Layout">Layout</a>) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.u8.html">u8</a></h4></section></summary><div class="docblock"><p>行为类似于 <code>alloc</code>，但同时确保在返回之前将内容清零。</p>
+<h5 id="safety-3"><a class="doc-anchor" href="#safety-3">§</a>安全性</h5>
+<p>调用者必须确保 <code>layout</code> 具有非零大小。与 <code>alloc</code> 一样，零大小的 <code>layout</code> 将导致未定义行为。不过，分配的内存块保证已初始化。</p>
+<h5 id="errors-1"><a class="doc-anchor" href="#errors-1">§</a>错误</h5>
+<p>与 <code>alloc</code> 一样，返回空指针表示要么内存已耗尽，要么 <code>layout</code> 不满足分配器的大小或对齐约束。</p>
+<p>希望在发生内存分配错误时中止计算的客户端，建议调用 <a href="../../alloc/alloc/fn.handle_alloc_error.html"><code>handle_alloc_error</code></a> 函数，而不是直接调用 <code>panic!</code> 或类似操作。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.realloc" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.28.0">1.28.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/global.rs.html#331">源码</a></span><h4 class="code-header">unsafe fn <a href="#method.realloc" class="fn">realloc</a>(
+    &amp;self,
+    ptr: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.u8.html">u8</a>,
+    layout: <a class="struct" href="struct.Layout.html" title="struct allocator_api2::alloc::Layout">Layout</a>,
+    new_size: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.usize.html">usize</a>,
+) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/core/primitive.u8.html">u8</a></h4></section></summary><div class="docblock"><p>将内存块缩小或扩大到给定的以字节为单位的 <code>new_size</code>。该内存块由给定的 <code>ptr</code> 指针和 <code>layout</code> 描述。</p>
+<p>如果此调用返回非空指针，则 <code>ptr</code> 所引用的内存块的所有权已转移给此分配器。任何对旧 <code>ptr</code> 的访问都属于未定义行为，即使该内存分配保持原地不变。新返回的指针现在是访问此内存的唯一有效指针。</p>
+<p>新内存块按 <code>layout</code> 分配，但其中的 <code>size</code> 更新为以字节为单位的 <code>new_size</code>。使用 <code>dealloc</code> 释放新内存块时必须使用这一新内存布局。新内存块的范围 <code>0..min(layout.size(), new_size)</code> 保证与原内存块具有相同的值。</p>
+<p>如果此方法返回空指针，则内存块的所有权并未转移给此分配器，且内存块的内容保持不变。</p>
+<h5 id="safety-4"><a class="doc-anchor" href="#safety-4">§</a>安全性</h5>
+<p>调用者必须确保：</p>
+<ul>
+<li>
+<p><code>ptr</code> 是通过此分配器分配的，</p>
+</li>
+<li>
+<p><code>layout</code> 与当初分配该内存块时所用的内存布局相同，</p>
+</li>
+<li>
+<p><code>new_size</code> 大于零。</p>
+</li>
+<li>
+<p>将 <code>new_size</code> 向上取整到 <code>layout.align()</code> 的最接近倍数时，不得溢出 <code>isize</code>（即取整后的值必须小于或等于 <code>isize::MAX</code>）。</p>
+</li>
+</ul>
+<p>如果未遵守这些条件，则行为是未定义的。</p>
+<p>（扩展子 Trait 可能会对行为提供更具体的约束，例如在收到零大小内存分配请求时保证返回特定哨兵地址或空指针。）</p>
+<h5 id="errors-2"><a class="doc-anchor" href="#errors-2">§</a>错误</h5>
+<p>如果新内存布局不满足分配器的大小和对齐约束，或因其他原因导致重新分配失败，则返回空指针。</p>
+<p>建议实现在内存耗尽时返回空指针，而不是触发 panic 或中止，但这并非严格要求。（具体来说，在遇到内存耗尽时直接中止的底层原生分配库之上实现此 Trait 也是<em>合法的</em>。）</p>
+<p>希望在发生重新分配错误时中止计算的客户端，建议调用 <a href="../../alloc/alloc/fn.handle_alloc_error.html"><code>handle_alloc_error</code></a> 函数，而不是直接调用 <code>panic!</code> 或类似操作。</p>
+</div></details></div><h2 id="dyn-compatibility" class="section-header">Dyn 兼容性<a href="#dyn-compatibility" class="anchor">§</a></h2><div class="dyn-compatibility-info"><p>此 Trait <b>是</b> <a href="https://doc.rust-lang.org/1.101.0/reference/items/traits.html#dyn-compatibility">dyn 兼容的</a>。</p><p><i>在旧版本的 Rust 中，dyn 兼容性被称为“对象安全（object safety）”。</i></p></div><h2 id="implementors" class="section-header">实现者<a href="#implementors" class="anchor">§</a></h2><div id="implementors-list"><div class="negative-marker"></div><section id="impl-GlobalAlloc-for-A" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.28.0">1.28.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/global.rs.html#352-354">源码</a></span><a href="#impl-GlobalAlloc-for-A" class="anchor">§</a><h3 class="code-header">impl&lt;A&gt; <a class="trait" href="trait.GlobalAlloc.html" title="trait allocator_api2::alloc::GlobalAlloc">GlobalAlloc</a> for A<div class="where">where
+    A: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/alloc/trait.GlobalAllocator.html" title="trait core::alloc::GlobalAllocator">GlobalAllocator</a> + ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h3><div class="docblock"><p>允许所有 <a href="https://doc.rust-lang.org/1.101.0/core/alloc/trait.GlobalAllocator.html" title="trait core::alloc::GlobalAllocator"><code>GlobalAllocator</code></a> 与传统的 <a href="trait.GlobalAlloc.html" title="trait allocator_api2::alloc::GlobalAlloc"><code>GlobalAlloc</code></a> 接口配合使用。</p>
+</div></section></div><script src="../../trait.impl/core/alloc/global/trait.GlobalAlloc.js" async></script></section></div></main></body></html>

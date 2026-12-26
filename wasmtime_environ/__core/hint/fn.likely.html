@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="向编译器提示某个分支条件很可能为真。返回传入的值。"><title>likely 位于 wasmtime_environ::__core::hint - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">likely</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">likely</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>hint</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">hint</a></div><h1>函数 <span class="fn">likely</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/hint.rs.html#663">源码</a> </span></div><pre class="rust item-decl"><code>pub const fn likely(b: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a></code></pre><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>likely_unlikely</code>)</span></div></span><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>向编译器提示某个分支条件很可能为真。返回传入的值。</p>
+<p>它可以与 <code>if</code> 或布尔 <code>match</code> 表达式配合使用。</p>
+<p>在分支条件之外使用时，它可能仍会影响附近的分支，但很可能不会产生任何效果。</p>
+<p>它也可以应用于表达式的各个部分（例如 <code>likely(a) &amp;&amp; unlikely(b)</code>），或应用于复合表达式（例如 <code>likely(a &amp;&amp; b)</code>）。应用于复合表达式时，会产生如下效果：</p>
+<div class="example-wrap"><pre class="language-text"><code>    likely(!a) =&gt; !unlikely(a)
+    likely(a &amp;&amp; b) =&gt; likely(a) &amp;&amp; likely(b)
+    likely(a || b) =&gt; a || likely(b)</code></pre></div>
+<p>另请参阅函数 <a href="fn.cold_path.html" title="fn wasmtime_environ::__core::hint::cold_path"><code>cold_path()</code></a>，它可能更符合地道的 Rust 代码风格。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(likely_unlikely)]
+</span><span class="kw">use </span>core::hint::likely;
+
+<span class="kw">fn </span>foo(x: i32) {
+    <span class="kw">if </span>likely(x &gt; <span class="number">0</span>) {
+        <span class="macro">println!</span>(<span class="string">"this branch is likely to be taken"</span>);
+    } <span class="kw">else </span>{
+        <span class="macro">println!</span>(<span class="string">"this branch is unlikely to be taken"</span>);
+    }
+
+    <span class="kw">match </span>likely(x &gt; <span class="number">0</span>) {
+        <span class="bool-val">true </span>=&gt; <span class="macro">println!</span>(<span class="string">"this branch is likely to be taken"</span>),
+        <span class="bool-val">false </span>=&gt; <span class="macro">println!</span>(<span class="string">"this branch is unlikely to be taken"</span>),
+    }
+
+    <span class="comment">// Use outside of a branch condition may still influence a nearby branch
+    </span><span class="kw">let </span>cond = likely(x != <span class="number">0</span>);
+    <span class="kw">if </span>cond {
+        <span class="macro">println!</span>(<span class="string">"this branch is likely to be taken"</span>);
+    }
+}</code></pre></div></div></details></section></div></main></body></html>

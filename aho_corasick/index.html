@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用于同时查找多个模式出现位置的库。此库主要通过 Aho-Corasick 算法实现多模式搜索，该算法会构建一个快速的有限状态机，以在线性时间内执行搜索。"><title>aho_corasick - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="aho_corasick" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate aho_corasick</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../aho_corasick/index.html">aho_<wbr>corasick</a><span class="version">1.0.2</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#overview" title="Overview">Overview</a></li><li><a href="#example-basic-searching" title="Example: basic searching">Example: basic searching</a></li><li><a href="#example-case-insensitivity" title="Example: case insensitivity">Example: case insensitivity</a></li><li><a href="#example-replacing-matches-in-a-stream" title="Example: replacing matches in a stream">Example: replacing matches in a stream</a></li><li><a href="#example-finding-the-leftmost-first-match" title="Example: finding the leftmost first match">Example: finding the leftmost first match</a></li><li><a href="#prefilters" title="Prefilters">Prefilters</a></li><li><a href="#lower-level-apis" title="Lower level APIs">Lower level APIs</a></li><li><a href="#crate-features" title="Crate features">Crate features</a></li></ul><h3><a href="#modules">Crate 条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>aho_<wbr>corasick</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/aho_corasick/lib.rs.html#1-326">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用于同时查找多个模式出现位置的库。此库主要通过 <a href="https://en.wikipedia.org/wiki/Aho%E2%80%93Corasick_algorithm">Aho-Corasick 算法</a>的一种实现来提供多模式搜索，该算法会构建一个快速的有限状态机，以在线性时间内执行搜索。</p>
+<p>此外，此库还提供了多项用于构建自动机的配置选项，允许在空间与时间之间进行权衡控制。其他特性包括简单的 ASCII 不区分大小写匹配、查找重叠匹配、文本替换、流式搜索，甚至在流中执行搜索与替换。</p>
+<p>最后，与大多数其他 Aho-Corasick 实现不同，本实现使用一种（看似）新颖的替代构建算法，支持启用 <a href="enum.MatchKind.html#variant.LeftmostFirst" title="variant aho_corasick::MatchKind::LeftmostFirst">leftmost-first</a>（最左优先）或 <a href="enum.MatchKind.html#variant.LeftmostLongest" title="variant aho_corasick::MatchKind::LeftmostLongest">leftmost-longest</a>（最左最长）匹配语义。有关匹配语义的更多详细信息，请参阅 <a href="enum.MatchKind.html" title="enum aho_corasick::MatchKind"><code>MatchKind</code></a> 类型。</p>
+<h2 id="overview"><a class="doc-anchor" href="#overview">§</a>概述</h2>
+<p>本节简要概述此 crate 中的主要类型：</p>
+<ul>
+<li><a href="struct.AhoCorasick.html" title="struct aho_corasick::AhoCorasick"><code>AhoCorasick</code></a> 是主要类型，表示一个 Aho-Corasick 自动机。执行搜索时使用的就是此类型。</li>
+<li><a href="struct.AhoCorasickBuilder.html" title="struct aho_corasick::AhoCorasickBuilder"><code>AhoCorasickBuilder</code></a> 可用于构建 Aho-Corasick 自动机，并支持配置多项选项。</li>
+<li><a href="struct.Match.html" title="struct aho_corasick::Match"><code>Match</code></a> 表示 Aho-Corasick 自动机报告的单个匹配项。每个匹配项包含两部分信息：匹配的模式，以及与目标文本中发生匹配的位置对应的起始和结束字节偏移量。</li>
+</ul>
+<h2 id="example-basic-searching"><a class="doc-anchor" href="#example-basic-searching">§</a>示例：基础搜索</h2>
+<p>此示例展示了如何同时搜索多个模式的出现位置。每个匹配项都包含匹配到的模式以及该匹配的字节偏移量。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>aho_corasick::{AhoCorasick, PatternID};
+
+<span class="kw">let </span>patterns = <span class="kw-2">&amp;</span>[<span class="string">"apple"</span>, <span class="string">"maple"</span>, <span class="string">"Snapple"</span>];
+<span class="kw">let </span>haystack = <span class="string">"Nobody likes maple in their apple flavored Snapple."</span>;
+
+<span class="kw">let </span>ac = AhoCorasick::new(patterns).unwrap();
+<span class="kw">let </span><span class="kw-2">mut </span>matches = <span class="macro">vec!</span>[];
+<span class="kw">for </span>mat <span class="kw">in </span>ac.find_iter(haystack) {
+    matches.push((mat.pattern(), mat.start(), mat.end()));
+}
+<span class="macro">assert_eq!</span>(matches, <span class="macro">vec!</span>[
+    (PatternID::must(<span class="number">1</span>), <span class="number">13</span>, <span class="number">18</span>),
+    (PatternID::must(<span class="number">0</span>), <span class="number">28</span>, <span class="number">33</span>),
+    (PatternID::must(<span class="number">2</span>), <span class="number">43</span>, <span class="number">50</span>),
+]);</code></pre></div><h2 id="example-case-insensitivity"><a class="doc-anchor" href="#example-case-insensitivity">§</a>示例：不区分大小写</h2>
+<p>这与前一个示例类似，但使用 <code>AhoCorasickBuilder</code> 以不区分大小写的方式匹配 <code>Snapple</code>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>aho_corasick::{AhoCorasick, PatternID};
+
+<span class="kw">let </span>patterns = <span class="kw-2">&amp;</span>[<span class="string">"apple"</span>, <span class="string">"maple"</span>, <span class="string">"snapple"</span>];
+<span class="kw">let </span>haystack = <span class="string">"Nobody likes maple in their apple flavored Snapple."</span>;
+
+<span class="kw">let </span>ac = AhoCorasick::builder()
+    .ascii_case_insensitive(<span class="bool-val">true</span>)
+    .build(patterns)
+    .unwrap();
+<span class="kw">let </span><span class="kw-2">mut </span>matches = <span class="macro">vec!</span>[];
+<span class="kw">for </span>mat <span class="kw">in </span>ac.find_iter(haystack) {
+    matches.push((mat.pattern(), mat.start(), mat.end()));
+}
+<span class="macro">assert_eq!</span>(matches, <span class="macro">vec!</span>[
+    (PatternID::must(<span class="number">1</span>), <span class="number">13</span>, <span class="number">18</span>),
+    (PatternID::must(<span class="number">0</span>), <span class="number">28</span>, <span class="number">33</span>),
+    (PatternID::must(<span class="number">2</span>), <span class="number">43</span>, <span class="number">50</span>),
+]);</code></pre></div><h2 id="example-replacing-matches-in-a-stream"><a class="doc-anchor" href="#example-replacing-matches-in-a-stream">§</a>示例：在流中替换匹配项</h2>
+<p>此示例展示了如何在无需先将整个流加载到内存中的情况下，对流执行搜索与替换。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>aho_corasick::AhoCorasick;
+
+<span class="kw">let </span>patterns = <span class="kw-2">&amp;</span>[<span class="string">"fox"</span>, <span class="string">"brown"</span>, <span class="string">"quick"</span>];
+<span class="kw">let </span>replace_with = <span class="kw-2">&amp;</span>[<span class="string">"sloth"</span>, <span class="string">"grey"</span>, <span class="string">"slow"</span>];
+
+<span class="comment">// In a real example, these might be `std::fs::File`s instead. All you need to
+// do is supply a pair of `std::io::Read` and `std::io::Write` implementations.
+</span><span class="kw">let </span>rdr = <span class="string">"The quick brown fox."</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>wtr = <span class="macro">vec!</span>[];
+
+<span class="kw">let </span>ac = AhoCorasick::new(patterns).unwrap();
+ac.try_stream_replace_all(rdr.as_bytes(), <span class="kw-2">&amp;mut </span>wtr, replace_with)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(<span class="string">b"The slow grey sloth."</span>.to_vec(), wtr);</code></pre></div><h2 id="example-finding-the-leftmost-first-match"><a class="doc-anchor" href="#example-finding-the-leftmost-first-match">§</a>示例：查找最左优先匹配</h2>
+<p>在教科书对 Aho-Corasick 的描述中，其结构通常设计为报告所有可能的匹配，即使它们彼此重叠。在许多情况下，可能并不希望获得重叠匹配，例如当你像使用标准正则表达式那样查找所有连续的非重叠匹配时。</p>
+<p>遗憾的是，修改 Aho-Corasick 算法以实现这一点的“显而易见”的方法并不总能按预期工作，因为它会在发现匹配时立即报告。例如，考虑用正则表达式 <code>Samwise|Sam</code> 匹配文本 <code>Samwise</code>。大多数正则表达式引擎（类 Perl 或非 POSIX 引擎）会报告 <code>Samwise</code> 作为匹配，但经过修改以报告非重叠匹配的标准 Aho-Corasick 算法则会报告 <code>Sam</code>。</p>
+<p>此库的一项创新贡献在于，它能够改变 Aho-Corasick 的匹配语义（且不增加额外的搜索时间开销），从而改为报告 <code>Samwise</code>。例如，下面是标准方式的做法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>aho_corasick::AhoCorasick;
+
+<span class="kw">let </span>patterns = <span class="kw-2">&amp;</span>[<span class="string">"Samwise"</span>, <span class="string">"Sam"</span>];
+<span class="kw">let </span>haystack = <span class="string">"Samwise"</span>;
+
+<span class="kw">let </span>ac = AhoCorasick::new(patterns).unwrap();
+<span class="kw">let </span>mat = ac.find(haystack).expect(<span class="string">"should have a match"</span>);
+<span class="macro">assert_eq!</span>(<span class="string">"Sam"</span>, <span class="kw-2">&amp;</span>haystack[mat.start()..mat.end()]);</code></pre></div>
+<p>下面则是采用最左优先语义的版本，其行为与类 Perl 正则表达式一致：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>aho_corasick::{AhoCorasick, MatchKind};
+
+<span class="kw">let </span>patterns = <span class="kw-2">&amp;</span>[<span class="string">"Samwise"</span>, <span class="string">"Sam"</span>];
+<span class="kw">let </span>haystack = <span class="string">"Samwise"</span>;
+
+<span class="kw">let </span>ac = AhoCorasick::builder()
+    .match_kind(MatchKind::LeftmostFirst)
+    .build(patterns)
+    .unwrap();
+<span class="kw">let </span>mat = ac.find(haystack).expect(<span class="string">"should have a match"</span>);
+<span class="macro">assert_eq!</span>(<span class="string">"Samwise"</span>, <span class="kw-2">&amp;</span>haystack[mat.start()..mat.end()]);</code></pre></div>
+<p>除了最左优先语义之外，此库还支持最左最长语义，以匹配正则表达式交替的 POSIX 行为。更多详情请参阅 <a href="enum.MatchKind.html" title="enum aho_corasick::MatchKind"><code>MatchKind</code></a>。</p>
+<h2 id="prefilters"><a class="doc-anchor" href="#prefilters">§</a>预过滤器</h2>
+<p>尽管与更朴素的方案相比，Aho-Corasick 自动机的表现十分出色，但它通常慢于借助 SIMD 等向量指令加速的更专用算法。</p>
+<p>因此，此库会在内部尽可能使用“预过滤器”来尝试加速搜索。目前，根据提供的模式不同，此库可能会采用几种不同的算法。一旦模式数量过多，将不再使用预过滤器。</p>
+<p>尽管预过滤器在常见情况下表现良好、通常适合默认启用，但在某些情况下它可能导致较差的可预测性，甚至低于最优水平的性能。因此，可以通过 <a href="struct.AhoCorasickBuilder.html#method.prefilter" title="method aho_corasick::AhoCorasickBuilder::prefilter"><code>AhoCorasickBuilder::prefilter</code></a> 显式禁用预过滤器。</p>
+<h2 id="lower-level-apis"><a class="doc-anchor" href="#lower-level-apis">§</a>底层 API</h2>
+<p>此 crate 还提供了数个子模块，它们共同公开了主类型 <a href="struct.AhoCorasick.html" title="struct aho_corasick::AhoCorasick"><code>AhoCorasick</code></a> 的许多实现细节。此库的大多数用户完全可以忽略这些子模块及其内容，但如果你需要更细粒度的控制，其中某些部分可能会对你有所帮助。以下简要概述了每个模块及其适用场景：</p>
+<ul>
+<li><a href="packed/index.html" title="mod aho_corasick::packed"><code>packed</code></a> 子模块提供了一个底层 API，用于借助快速向量化例程在目标文本中查找少量模式。当你希望完全绕过 Aho-Corasick 自动机时，可能会想使用此 API。除此之外，只要有可能，这些快速向量化例程就会自动用作 <code>AhoCorasick</code> 搜索的预过滤器。</li>
+<li><a href="automaton/index.html" title="mod aho_corasick::automaton"><code>automaton</code></a> 子模块提供了一个底层有限状态机接口，供此 crate 中的各种 Aho-Corasick 实现来实现。该子模块的核心是 <a href="automaton/trait.Automaton.html" title="trait aho_corasick::automaton::Automaton"><code>Automaton</code></a> Trait，它允许手动遍历 Aho-Corasick 自动机的状态转换。</li>
+<li><a href="dfa/index.html" title="mod aho_corasick::dfa"><code>dfa</code></a> 和 <a href="nfa/index.html" title="mod aho_corasick::nfa"><code>nfa</code></a> 子模块提供了上述 <code>Automaton</code> Trait 的 DFA 和 NFA 实现。使用这些子模块的主要原因，是获取实现了 <code>Automaton</code> Trait 的类型。（顶层的 <code>AhoCorasick</code> 类型未实现 <code>Automaton</code> Trait。）</li>
+</ul>
+<p>如上所述，如果你不确定自己是否需要这些子模块，完全可以放心地忽略它们，只需专注于 <a href="struct.AhoCorasick.html" title="struct aho_corasick::AhoCorasick"><code>AhoCorasick</code></a> 类型即可。</p>
+<h2 id="crate-features"><a class="doc-anchor" href="#crate-features">§</a>Crate 特性</h2>
+<p>此 crate 提供了几个特性，用于控制依赖项的使用以及是否能在没有标准库的情况下使用此 crate。</p>
+<ul>
+<li><strong>std</strong> - 启用对标准库的支持。此特性默认启用。禁用时，仅使用 <code>core</code> 和 <code>alloc</code>。在 API 层面，启用 <code>std</code> 会为各类错误类型启用 <code>std::error::Error</code> Trait 实现，并启用 <a href="struct.AhoCorasick.html#method.try_stream_find_iter" title="method aho_corasick::AhoCorasick::try_stream_find_iter"><code>AhoCorasick::try_stream_find_iter</code></a> 等更高级别的流式搜索例程。但启用向量化预过滤器同样需要 <code>std</code> 特性。预过滤器可显著加速搜索，但通常仅在模式数量较少（少于约 100 个）时适用。</li>
+<li><strong>perf-literal</strong> - 启用对使用外部 crate 向量化例程的字面量预过滤器的支持。此特性默认启用。如果你仅将 Aho-Corasick 用于大量模式，或者在搜索少量模式时能够接受较低的吞吐量，那么禁用此特性是合理的。</li>
+<li><strong>logging</strong> - 启用对 <code>log</code> crate 的依赖，并输出日志消息以辅助诊断。此特性默认禁用。</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="automaton/index.html" title="mod aho_corasick::automaton">automaton</a></dt><dd>提供用于抽象 Aho-Corasick 自动机的 <a href="automaton/trait.Automaton.html" title="trait aho_corasick::automaton::Automaton"><code>Automaton</code></a> Trait。</dd><dt><a class="mod" href="dfa/index.html" title="mod aho_corasick::dfa">dfa</a></dt><dd>提供对 Aho-Corasick 的 DFA 实现的直接访问。</dd><dt><a class="mod" href="nfa/index.html" title="mod aho_corasick::nfa">nfa</a></dt><dd>提供对 Aho-Corasick 的 NFA 实现的直接访问。</dd><dt><a class="mod" href="packed/index.html" title="mod aho_corasick::packed">packed</a></dt><dd>提供紧凑型（packed）多子串搜索，主要用于少量模式。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.AhoCorasick.html" title="struct aho_corasick::AhoCorasick">AhoCorasick</a></dt><dd>用于在线性时间内搜索多个字符串的自动机。</dd><dt><a class="struct" href="struct.AhoCorasickBuilder.html" title="struct aho_corasick::AhoCorasickBuilder">AhoCorasick<wbr>Builder</a></dt><dd>用于配置 Aho-Corasick 自动机的构建器。</dd><dt><a class="struct" href="struct.BuildError.html" title="struct aho_corasick::BuildError">Build<wbr>Error</a></dt><dd>构建 Aho-Corasick 自动机期间发生的错误。</dd><dt><a class="struct" href="struct.FindIter.html" title="struct aho_corasick::FindIter">Find<wbr>Iter</a></dt><dd>遍历特定目标文本中非重叠匹配的迭代器。</dd><dt><a class="struct" href="struct.FindOverlappingIter.html" title="struct aho_corasick::FindOverlappingIter">Find<wbr>Overlapping<wbr>Iter</a></dt><dd>遍历特定目标文本中重叠匹配的迭代器。</dd><dt><a class="struct" href="struct.Input.html" title="struct aho_corasick::Input">Input</a></dt><dd>用于 Aho-Corasick 搜索的配置与目标文本。</dd><dt><a class="struct" href="struct.Match.html" title="struct aho_corasick::Match">Match</a></dt><dd>Aho-Corasick 搜索器报告的匹配项的表示。</dd><dt><a class="struct" href="struct.MatchError.html" title="struct aho_corasick::MatchError">Match<wbr>Error</a></dt><dd>Aho-Corasick 搜索期间发生的错误。</dd><dt><a class="struct" href="struct.PatternID.html" title="struct aho_corasick::PatternID">PatternID</a></dt><dd>Aho-Corasick 自动机中某个模式的标识符。</dd><dt><a class="struct" href="struct.PatternIDError.html" title="struct aho_corasick::PatternIDError">PatternID<wbr>Error</a></dt><dd>无法构造 ID 时会发生此错误。</dd><dt><a class="struct" href="struct.Span.html" title="struct aho_corasick::Span">Span</a></dt><dd>目标文本中某个范围的表示。</dd><dt><a class="struct" href="struct.StreamFindIter.html" title="struct aho_corasick::StreamFindIter">Stream<wbr>Find<wbr>Iter</a></dt><dd>用于报告流中 Aho-Corasick 匹配项的迭代器。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.AhoCorasickKind.html" title="enum aho_corasick::AhoCorasickKind">AhoCorasick<wbr>Kind</a></dt><dd>在 <a href="struct.AhoCorasick.html" title="struct aho_corasick::AhoCorasick"><code>AhoCorasick</code></a> 搜索器中使用的 Aho-Corasick 实现类型。</dd><dt><a class="enum" href="enum.Anchored.html" title="enum aho_corasick::Anchored">Anchored</a></dt><dd>要执行的锚定搜索类型。</dd><dt><a class="enum" href="enum.MatchErrorKind.html" title="enum aho_corasick::MatchErrorKind">Match<wbr>Error<wbr>Kind</a></dt><dd><a href="struct.MatchError.html" title="struct aho_corasick::MatchError"><code>MatchError</code></a> 的底层种类。</dd><dt><a class="enum" href="enum.MatchKind.html" title="enum aho_corasick::MatchKind">Match<wbr>Kind</a></dt><dd>用于控制 Aho-Corasick 自动机匹配语义的配置项。</dd><dt><a class="enum" href="enum.StartKind.html" title="enum aho_corasick::StartKind">Start<wbr>Kind</a></dt><dd>Aho-Corasick 搜索器中所支持的锚定起始配置种类。</dd></dl></section></div></main></body></html>

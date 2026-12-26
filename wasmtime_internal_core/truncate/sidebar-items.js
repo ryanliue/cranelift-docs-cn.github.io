@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["truncate_i32_to_i16","truncate_i32_to_i8","truncate_u64_to_u32"]};

@@ -1,0 +1,853 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="CHANGELOG"><title>jiff::_documentation::changelog - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="jiff" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module changelog</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../jiff/index.html">jiff</a><span class="version">0.2.46</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module changelog</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#changelog" title="CHANGELOG">CHANGELOG</a></li><li><a href="#0246-2026-11-15" title="0.2.46 (2026-11-15)">0.2.46 (2026-11-15)</a></li><li><a href="#0245-2026-11-14" title="0.2.45 (2026-11-14)">0.2.45 (2026-11-14)</a></li><li><a href="#0244-2026-11-14" title="0.2.44 (2026-11-14)">0.2.44 (2026-11-14)</a></li><li><a href="#0243-2026-11-11" title="0.2.43 (2026-11-11)">0.2.43 (2026-11-11)</a></li><li><a href="#0242-2026-11-09" title="0.2.42 (2026-11-09)">0.2.42 (2026-11-09)</a></li><li><a href="#0241-2026-11-08" title="0.2.41 (2026-11-08)">0.2.41 (2026-11-08)</a></li><li><a href="#0240-2026-11-07" title="0.2.40 (2026-11-07)">0.2.40 (2026-11-07)</a></li><li><a href="#0239-2026-11-02" title="0.2.39 (2026-11-02)">0.2.39 (2026-11-02)</a></li><li><a href="#0238-2026-10-06" title="0.2.38 (2026-10-06)">0.2.38 (2026-10-06)</a></li><li><a href="#0237-2026-09-12" title="0.2.37 (2026-09-12)">0.2.37 (2026-09-12)</a></li><li><a href="#0236-2026-09-12" title="0.2.36 (2026-09-12)">0.2.36 (2026-09-12)</a></li><li><a href="#0235-2026-07-25" title="0.2.35 (2026-07-25)">0.2.35 (2026-07-25)</a></li><li><a href="#0234-2026-07-19" title="0.2.34 (2026-07-19)">0.2.34 (2026-07-19)</a></li><li><a href="#0233-2026-07-18" title="0.2.33 (2026-07-18)">0.2.33 (2026-07-18)</a></li><li><a href="#0232-2026-07-08" title="0.2.32 (2026-07-08)">0.2.32 (2026-07-08)</a></li><li><a href="#0231-2026-06-29" title="0.2.31 (2026-06-29)">0.2.31 (2026-06-29)</a></li><li><a href="#0230-2026-06-29" title="0.2.30 (2026-06-29)">0.2.30 (2026-06-29)</a></li><li><a href="#0229-2026-06-20" title="0.2.29 (2026-06-20)">0.2.29 (2026-06-20)</a></li><li><a href="#0228-2026-05-28" title="0.2.28 (2026-05-28)">0.2.28 (2026-05-28)</a></li><li><a href="#0227-2026-05-26" title="0.2.27 (2026-05-26)">0.2.27 (2026-05-26)</a></li><li><a href="#0226-2026-05-25" title="0.2.26 (2026-05-25)">0.2.26 (2026-05-25)</a></li><li><a href="#0225-2026-05-24" title="0.2.25 (2026-05-24)">0.2.25 (2026-05-24)</a></li><li><a href="#0224-2026-04-23" title="0.2.24 (2026-04-23)">0.2.24 (2026-04-23)</a></li><li><a href="#0223-2026-03-03" title="0.2.23 (2026-03-03)">0.2.23 (2026-03-03)</a></li><li><a href="#0222-2026-02-28" title="0.2.22 (2026-02-28)">0.2.22 (2026-02-28)</a></li><li><a href="#0221-2026-02-22" title="0.2.21 (2026-02-22)">0.2.21 (2026-02-22)</a></li><li><a href="#0220-2026-02-11" title="0.2.20 (2026-02-11)">0.2.20 (2026-02-11)</a></li><li><a href="#0219-2026-02-05" title="0.2.19 (2026-02-05)">0.2.19 (2026-02-05)</a></li><li><a href="#0218-2026-01-05" title="0.2.18 (2026-01-05)">0.2.18 (2026-01-05)</a></li><li><a href="#0217-2025-12-24" title="0.2.17 (2025-12-24)">0.2.17 (2025-12-24)</a></li><li><a href="#0216-2025-11-07" title="0.2.16 (2025-11-07)">0.2.16 (2025-11-07)</a></li><li><a href="#0215-2025-06-13" title="0.2.15 (2025-06-13)">0.2.15 (2025-06-13)</a></li><li><a href="#0214-2025-05-20" title="0.2.14 (2025-05-20)">0.2.14 (2025-05-20)</a></li><li><a href="#0213-2025-05-05" title="0.2.13 (2025-05-05)">0.2.13 (2025-05-05)</a></li><li><a href="#0212-2025-05-03" title="0.2.12 (2025-05-03)">0.2.12 (2025-05-03)</a></li><li><a href="#0211-2025-05-01" title="0.2.11 (2025-05-01)">0.2.11 (2025-05-01)</a></li><li><a href="#0210-2025-04-21" title="0.2.10 (2025-04-21)">0.2.10 (2025-04-21)</a></li><li><a href="#029-2025-04-19" title="0.2.9 (2025-04-19)">0.2.9 (2025-04-19)</a></li><li><a href="#028-2025-04-13" title="0.2.8 (2025-04-13)">0.2.8 (2025-04-13)</a></li><li><a href="#027-2025-04-13" title="0.2.7 (2025-04-13)">0.2.7 (2025-04-13)</a></li><li><a href="#026-2025-04-07" title="0.2.6 (2025-04-07)">0.2.6 (2025-04-07)</a></li><li><a href="#025-2025-03-22" title="0.2.5 (2025-03-22)">0.2.5 (2025-03-22)</a></li><li><a href="#024-2025-03-10" title="0.2.4 (2025-03-10)">0.2.4 (2025-03-10)</a></li><li><a href="#023-2025-03-07" title="0.2.3 (2025-03-07)">0.2.3 (2025-03-07)</a></li><li><a href="#022-2025-03-06" title="0.2.2 (2025-03-06)">0.2.2 (2025-03-06)</a></li><li><a href="#021-2025-02-16" title="0.2.1 (2025-02-16)">0.2.1 (2025-02-16)</a></li><li><a href="#020-2025-02-10" title="0.2.0 (2025-02-10)">0.2.0 (2025-02-10)</a></li><li><a href="#0129-2025-02-02" title="0.1.29 (2025-02-02)">0.1.29 (2025-02-02)</a></li><li><a href="#0128-2025-01-27" title="0.1.28 (2025-01-27)">0.1.28 (2025-01-27)</a></li><li><a href="#0127-2025-01-25" title="0.1.27 (2025-01-25)">0.1.27 (2025-01-25)</a></li><li><a href="#0126-2025-01-23" title="0.1.26 (2025-01-23)">0.1.26 (2025-01-23)</a></li><li><a href="#0125-2025-01-21" title="0.1.25 (2025-01-21)">0.1.25 (2025-01-21)</a></li><li><a href="#0124-2025-01-16" title="0.1.24 (2025-01-16)">0.1.24 (2025-01-16)</a></li><li><a href="#0123-2025-01-13" title="0.1.23 (2025-01-13)">0.1.23 (2025-01-13)</a></li><li><a href="#0122-2025-01-12" title="0.1.22 (2025-01-12)">0.1.22 (2025-01-12)</a></li><li><a href="#0121-2025-01-04" title="0.1.21 (2025-01-04)">0.1.21 (2025-01-04)</a></li><li><a href="#0120-2025-01-03" title="0.1.20 (2025-01-03)">0.1.20 (2025-01-03)</a></li><li><a href="#0119-2025-01-02" title="0.1.19 (2025-01-02)">0.1.19 (2025-01-02)</a></li><li><a href="#0118-2024-12-31" title="0.1.18 (2024-12-31)">0.1.18 (2024-12-31)</a></li><li><a href="#0117-2024-12-31" title="0.1.17 (2024-12-31)">0.1.17 (2024-12-31)</a></li><li><a href="#0116-2024-12-26" title="0.1.16 (2024-12-26)">0.1.16 (2024-12-26)</a></li><li><a href="#0115-2024-11-30" title="0.1.15 (2024-11-30)">0.1.15 (2024-11-30)</a></li><li><a href="#0114-2024-11-01" title="0.1.14 (2024-11-01)">0.1.14 (2024-11-01)</a></li><li><a href="#0113-2024-09-07" title="0.1.13 (2024-09-07)">0.1.13 (2024-09-07)</a></li><li><a href="#0112-2024-08-31" title="0.1.12 (2024-08-31)">0.1.12 (2024-08-31)</a></li><li><a href="#0111-2024-08-28" title="0.1.11 (2024-08-28)">0.1.11 (2024-08-28)</a></li><li><a href="#0110-2024-08-23" title="0.1.10 (2024-08-23)">0.1.10 (2024-08-23)</a></li><li><a href="#019-2024-08-23" title="0.1.9 (2024-08-23)">0.1.9 (2024-08-23)</a></li><li><a href="#018-2024-08-19" title="0.1.8 (2024-08-19)">0.1.8 (2024-08-19)</a></li><li><a href="#017-2024-08-18" title="0.1.7 (2024-08-18)">0.1.7 (2024-08-18)</a></li><li><a href="#016-2024-08-18" title="0.1.6 (2024-08-18)">0.1.6 (2024-08-18)</a></li><li><a href="#015-2024-08-09" title="0.1.5 (2024-08-09)">0.1.5 (2024-08-09)</a></li><li><a href="#014-2024-08-01" title="0.1.4 (2024-08-01)">0.1.4 (2024-08-01)</a></li><li><a href="#013-2024-07-30" title="0.1.3 (2024-07-30)">0.1.3 (2024-07-30)</a></li><li><a href="#012-2024-07-28" title="0.1.2 (2024-07-28)">0.1.2 (2024-07-28)</a></li><li><a href="#011-2024-07-25" title="0.1.1 (2024-07-25)">0.1.1 (2024-07-25)</a></li><li><a href="#010-2024-07-21" title="0.1.0 (2024-07-21)">0.1.0 (2024-07-21)</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In jiff::<wbr>_<wbr>documentation</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">jiff</a>::<wbr><a href="../index.html">_documentation</a></div><h1>模块 <span>changelog</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/jiff/lib.rs.html#811">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><h2 id="changelog"><a class="doc-anchor" href="#changelog">§</a>CHANGELOG</h2><h2 id="0246-2026-11-15"><a class="doc-anchor" href="#0246-2026-11-15">§</a>0.2.46 (2026-11-15)</h2>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/707">#707</a>：<code>jiff_core::util::ArrayStr</code> 存在不健全的 API。</li>
+</ul>
+<p>文档：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/709">#709</a>：修复文档不一致问题。</li>
+</ul>
+<p>性能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/708">#708</a>：在 strptime 中对普通指令跳过扩展解析。</li>
+</ul>
+<h2 id="0245-2026-11-14"><a class="doc-anchor" href="#0245-2026-11-14">§</a>0.2.45 (2026-11-14)</h2>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/483">#483</a>：支持 ECMAScript 的“主”时区标识符。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/701">#701</a>：处理零时间跨度的乘法。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/702">#702</a>：将 ISO 周编号约束在该年的最后一周。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/703">#703</a>：<code>Timestamp::checked_add_seconds</code> 在跨越 Unix 纪元时产生错误结果。</li>
+</ul>
+<h2 id="0244-2026-11-14"><a class="doc-anchor" href="#0244-2026-11-14">§</a>0.2.44 (2026-11-14)</h2>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/697">#697</a>：将 Jiff 内嵌的 IANA 时区数据库升级至 tzdb <code>2026f</code>。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/694">#694</a>：在可能的情况下将 <code>jiff::civil::Weekday</code> 的方法设为 <code>const</code>。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/695">#695</a>：时间戳减法赋值。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/696">#696</a>：修正 <code>Timestamp</code> 上的部分边界条件。</li>
+</ul>
+<h2 id="0243-2026-11-11"><a class="doc-anchor" href="#0243-2026-11-11">§</a>0.2.43 (2026-11-11)</h2>
+<p>此版本新增了少量较小的 API 内容。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/651">#651</a>：添加 <code>jiff::tz::reset_system_time_zone_cache</code>。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/653">#653</a>：在 <code>Span*</code> 类型上公开 <code>relative</code> 构建器选项。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/689">#689</a>：添加 <code>jiff_core::tz::posix::ParseError::is_missing_dst_transition_rule</code> 谓词。</li>
+</ul>
+<h2 id="0242-2026-11-09"><a class="doc-anchor" href="#0242-2026-11-09">§</a>0.2.42 (2026-11-09)</h2>
+<p>此版本包含几处 bug 修复，解决了一些本不应发生 panic 却触发了 panic 的问题，具体涉及 <code>Span::total</code> 和 <code>Span::checked_add</code>。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/683">#683</a>：修复当内部加法导致 <code>SignedDuration</code> 的最小值/最大值溢出时 <code>Span::checked_add</code> 中的 panic。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/685">#685</a>：修复跨越时区切换边界时 <code>Span::total</code> 中的 panic。</li>
+</ul>
+<h2 id="0241-2026-11-08"><a class="doc-anchor" href="#0241-2026-11-08">§</a>0.2.41 (2026-11-08)</h2>
+<p>此版本修复了一个 bug，该 bug 涉及具有非零纳秒分量且早于 Unix 纪元的时间戳在时区切换查找中的错误。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/678">#678</a>：修复在 TZif 数据中对具有非零纳秒分量的负时间戳进行时区切换查找的问题。</li>
+</ul>
+<h2 id="0240-2026-11-07"><a class="doc-anchor" href="#0240-2026-11-07">§</a>0.2.40 (2026-11-07)</h2>
+<p>此版本应有助于减少 Jiff 默认添加到 <code>Cargo.lock</code> 中的条目数量。这也提升了日期时间&lt;-&gt;时间戳转换的性能。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/643">#643</a>：未启用 <code>defmt</code> 功能特性时，不将 <code>defmt</code> 及其依赖项添加到 <code>Cargo.lock</code> 中。</li>
+</ul>
+<p>性能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/640">#640</a>：为部分日期时间 &lt;-&gt; 时间戳转换添加无分支实现。</li>
+</ul>
+<h2 id="0239-2026-11-02"><a class="doc-anchor" href="#0239-2026-11-02">§</a>0.2.39 (2026-11-02)</h2>
+<p>此版本汇集了若干性能改进与 bug 修复。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/646">#646</a>：为 <code>jiff-sqlx</code> 添加了可选的 <code>serde</code> 支持。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/659">#659</a>：更新 Windows 时区名称。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/665">#665</a>：避免在调用 <code>Zoned::strftime</code> 期间分配 IANA 名称。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/666">#666</a>：添加日历单位时避免进行第二次偏移量查找。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/645">#645</a>：修复输入超出范围时 <code>Timestamp::from_nanosecond</code> 的 panic。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/649">#649</a>：修复在 <code>#[serde(flatten)]</code> 下可选反序列化器丢弃 null 的问题。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/652">#652</a>：调整 <code>Zoned</code> 值往返转换中“无损”的措辞。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/654">#654</a>：修复打印某些超长时长时发生的 panic。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/660">#660</a>：修复解析某些超大时间跨度时产生错误结果的问题。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/668">#668</a>：修复 <code>Span::total</code> 在处理带有日历单位的零时间跨度时发生的 panic。</li>
+</ul>
+<h2 id="0238-2026-10-06"><a class="doc-anchor" href="#0238-2026-10-06">§</a>0.2.38 (2026-10-06)</h2>
+<p>此版本将 Jiff 内嵌的 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a> 副本更新至 <code>2026e</code>。更多详情请参阅 <a href="https://lists.iana.org/hyperkitty/list/tz-announce@iana.org/thread/VXIA4AU73OQL3OZ3ZBZHWIASIIVBGUJV/"><code>2026e</code> release announcement</a>。</p>
+<h2 id="0237-2026-09-12"><a class="doc-anchor" href="#0237-2026-09-12">§</a>0.2.37 (2026-09-12)</h2>
+<p>这是 <code>0.2.36</code> 的修订发布版本，修复了一个编译 bug。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/647">#647</a>：修复因包含路径不正确导致的编译 bug。</li>
+</ul>
+<h2 id="0236-2026-09-12"><a class="doc-anchor" href="#0236-2026-09-12">§</a>0.2.36 (2026-09-12)</h2>
+<p>此版本包含几处 bug 修复，并新增了与 <code>arbitrary</code> crate 的可选集成。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/631">#631</a>：添加来自 <code>arbitrary</code> crate 的可选 <code>Arbitrary</code> Trait 实现。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/617">#617</a>：修复 <code>jiff_core::tz::Offset</code> 带检查减法例程中的一个 bug。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/627">#627</a>：在 <code>jiff::fmt::serde</code> 中为可选的 Serde 辅助工具使用 <code>serialize_some</code>。</li>
+</ul>
+<h2 id="0235-2026-07-25"><a class="doc-anchor" href="#0235-2026-07-25">§</a>0.2.35 (2026-07-25)</h2>
+<p>此版本修复了时长解析中的一个 bug，在此前版本中，例如 <code>-PT0.5S</code> 会被解析得就像 <code>-</code> 符号不存在一样。此 bug 同样影响诸如 <code>-0.5s</code> 之类的友好格式时长。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/613">#613</a>：修复了一个在解析时长时可能会忽略符号的 bug。</li>
+</ul>
+<h2 id="0234-2026-07-19"><a class="doc-anchor" href="#0234-2026-07-19">§</a>0.2.34 (2026-07-19)</h2>
+<p>此版本包含几项小改进。具体而言，通过移除一些冗余信息，改进了部分解析日期时间值的错误消息。此外，日期时间值上的 <code>strftime</code> API 不再会 panic，而是会静默透传无效的格式化指令。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/519">#519</a>：通过消除冗余来改进部分解析错误消息。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/585">#585</a>：修改 <code>Timestamp::strftime</code>（及类似方法），使其永不 panic。</li>
+</ul>
+<h2 id="0233-2026-07-18"><a class="doc-anchor" href="#0233-2026-07-18">§</a>0.2.33 (2026-07-18)</h2>
+<p>此版本允许在仅 <code>alloc</code> 环境中使用全局时区数据库。它还包含一次大规模的内部重构，引入了一个新的 <code>jiff-core</code> crate 以更好地共享代码。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/285">#285</a>：将时区命名与其 TZif 数据解耦。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/373">#373</a>：新增 <code>jiff-core</code> crate 以更好地共享代码。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/533">#533</a>：现在在仅启用 <code>alloc</code> 时也可使用内置的 <code>TimeZoneDatabase</code>。</li>
+</ul>
+<h2 id="0232-2026-07-08"><a class="doc-anchor" href="#0232-2026-07-08">§</a>0.2.32 (2026-07-08)</h2>
+<p>此版本将 Jiff 内置的 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a>副本更新至 <code>2026c</code>。更多详情请参阅 <a href="https://lists.iana.org//hyperkitty/list/tz-announce@iana.org/thread/NVHSX2PAQIT44U5FCCEVNJJYXQMMTJSA/"><code>2026c</code> 发布公告</a>。</p>
+<h2 id="0231-2026-06-29"><a class="doc-anchor" href="#0231-2026-06-29">§</a>0.2.31 (2026-06-29)</h2>
+<p>此版本修复了测试中的一个小 bug，该 bug 会阻止此 crate 在下游 Linux 发行版中通过标准构建流程运行。</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/591">#594</a>：修复最近新增测试中的导入语句。</li>
+</ul>
+<h2 id="0230-2026-06-29"><a class="doc-anchor" href="#0230-2026-06-29">§</a>0.2.30 (2026-06-29)</h2>
+<p>此版本修复了 Jiff 底层打印 API 中的一个安全健全性（safety soundness）bug。此外还显著提升了 <code>civil::Date::weekday</code> 的性能，在某些情况下也顺带改进了 <code>civil::Date::nth_weekday</code> 等下游例程以及日期时间与时间戳之间的转换&lt;–&gt;。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/591">#591</a>：将基于公历日期计算星期几的性能提升 30% 至 50%。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/592">#592</a>：修复在 <code>jiff::fmt</code> 内的底层打印 API 中使用非空 <code>String</code> 目标缓冲区时的安全健全性（safety soundness）bug。</li>
+</ul>
+<h2 id="0229-2026-06-20"><a class="doc-anchor" href="#0229-2026-06-20">§</a>0.2.29 (2026-06-20)</h2>
+<p>此版本新增了对 <a href="https://github.com/BurntSushi/jiff/issues/587"><code>defmt</code></a> 的支持，它是一个面向微控制器等资源受限设备的高效日志框架。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/505">#505</a>：通过在 Jiff 的主要公开类型上实现 <code>defmt::Format</code>，新增对 <code>defmt</code> crate 的支持。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/584">#584</a>：将 <code>Zoned::UNIX_EPOCH</code> 添加为常量。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/587">#587</a>：将 <code>civil::ISOWeekDate</code> 的 <code>Debug</code> 输出修改为与其他基础日期时间类型的 <code>Debug</code> 输出风格保持一致。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/525">#525</a>：修复在 Windows 上使用磁盘上的时区数据库时导致无法进行时区查找的 bug。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/539">#539</a>：修复在错误消息中呈现日期时间时会遗漏 <code>T</code> 分隔符的 bug。</li>
+</ul>
+<h2 id="0228-2026-05-28"><a class="doc-anchor" href="#0228-2026-05-28">§</a>0.2.28 (2026-05-28)</h2>
+<p>这是一个小版本，修复了 <code>no-alloc</code> 环境下 32 位目标平台的测试失败问题。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/573">#573</a>：修复 <code>no-alloc</code> 环境下 32 位目标平台的测试失败问题。</li>
+</ul>
+<h2 id="0227-2026-05-26"><a class="doc-anchor" href="#0227-2026-05-26">§</a>0.2.27 (2026-05-26)</h2>
+<p>这是一个小版本，修复了在极旧版本的 Rust 下 Windows 平台上的构建错误 bug。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/566">#566</a>：修复极旧版本 Rust（例如 1.71）在 Windows 上的构建错误。</li>
+</ul>
+<h2 id="0226-2026-05-25"><a class="doc-anchor" href="#0226-2026-05-25">§</a>0.2.26 (2026-05-25)</h2>
+<p>此版本包含两项改进。</p>
+<p>首先，Jiff 现在在 Windows 上调用 FFI 例程时改用 <code>windows-link</code> 而非 <code>windows-sys</code>。使用 <code>windows-link</code> 意味着依赖图中的变动更少、重复项更少。</p>
+<p>其次，发布了新的 <code>jiff-sqlx 0.2.0</code> 版本以支持 <code>sqlx 0.9.0</code>。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/538">#538</a>：将 <code>windows-sys</code> 的使用替换为 <code>windows-link</code> 和内联绑定。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/561">#561</a>：更新 <code>jiff-sqlx</code> 以使用 <code>sqlx 0.9.0</code>，并发布 <code>jiff-sqlx 0.2.0</code>。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/548">#548</a>：将 <code>RoundMode</code> 文档中不正确的相对尺寸表述改为绝对数值。</li>
+</ul>
+<h2 id="0225-2026-05-24"><a class="doc-anchor" href="#0225-2026-05-24">§</a>0.2.25 (2026-05-24)</h2>
+<p>此版本将 Jiff 内置的 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a>副本更新至 <code>2026b</code>。更多详情请参阅 <a href="https://lists.iana.org//hyperkitty/list/tz-announce@iana.org/thread/VX2Z3CBO6KHTYZNBBKFFWM7ZCI6TVCXP/"><code>2026b</code> 发布公告</a>。</p>
+<h2 id="0224-2026-04-23"><a class="doc-anchor" href="#0224-2026-04-23">§</a>0.2.24 (2026-04-23)</h2>
+<p>此版本主要新增了一个 <code>memory_usage</code> 例程，用于报告 <code>TimeZone</code> 和 <code>Zoned</code> 类型的堆内存分配大小。此版本还在 <code>README.md</code> 中说明并更新了对 Jiff 1.0 发布的时间线预期。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/520">#520</a>：为 <code>TimeZone</code> 和 <code>Zoned</code> 类型添加 <code>memory_usage</code>。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/535">#535</a>：改进 <code>Span::checked_add</code> 示例中的注释。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/541">#541</a>：更新 Jiff 1.0 时间线。</li>
+</ul>
+<h2 id="0223-2026-03-03"><a class="doc-anchor" href="#0223-2026-03-03">§</a>0.2.23 (2026-03-03)</h2>
+<p>此版本将 Jiff 内置的 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a>副本更新至 <code>2026a</code>。更多详情请参阅 <a href="https://lists.iana.org/hyperkitty/list/tz-announce@iana.org/thread/ASPLBE3A4BAEXIOQ3KZ6EJSJWBU6L53G/"><code>2026a</code> 发布公告</a>。</p>
+<h2 id="0222-2026-02-28"><a class="doc-anchor" href="#0222-2026-02-28">§</a>0.2.22 (2026-02-28)</h2>
+<p>此版本包含一项 bug 修复，解决了在某些情况下从有符号时长到无符号时长的可失败转换可能会 panic 的问题。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/526">#526</a>：修复在 <code>std::time::Duration::try_from(SignedDuration::new(0, -1))</code> 上发生 panic 的 bug。</li>
+</ul>
+<h2 id="0221-2026-02-22"><a class="doc-anchor" href="#0221-2026-02-22">§</a>0.2.21 (2026-02-22)</h2>
+<p>此版本包含一项性能改进以及一项针对 <code>civil::Date::new</code> 在某些输入下可能 panic 的 bug 修复。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/523">#523</a>：修复 <code>Date::new</code> 可能 panic 的 bug。这是在 <code>jiff 0.2.20</code> 中引入的一个回归问题。</li>
+</ul>
+<p>性能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/518">#518</a>：将 <code>Timestamp</code> 到 <code>civil::DateTime</code> 的转换性能提升约 15%。</li>
+</ul>
+<h2 id="0220-2026-02-11"><a class="doc-anchor" href="#0220-2026-02-11">§</a>0.2.20 (2026-02-11)</h2>
+<p>此版本包含一次重大内部重构，不再在内部使用范围受限整数（ranged integers）。此外还包含一些小 bug 修复，并新增了在 Emscripten 目标平台上查找系统时区的支持。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/11">#11</a>：停止在内部使用范围受限整数。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/490">#490</a>：新增在 Emscripten 目标平台上获取系统时区的支持。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/500">#500</a>：更新 Jiff 文档中与 <code>time</code> crate 的对比内容。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/502">#502</a>：为 Rust Playground 部署启用部分非默认 feature。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/485">#485</a>：修复 <code>strftime</code> 中负整数填充的 bug。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/486">#486</a>：使 <code>%^c</code> 在适当情况下生成大写字符串。</li>
+</ul>
+<h2 id="0219-2026-02-05"><a class="doc-anchor" href="#0219-2026-02-05">§</a>0.2.19 (2026-02-05)</h2>
+<p>这是一个小版本，包含一项性能优化（针对在 <code>Zoned</code> 值上进行高竞争算术运算的场景），以及一项在 <code>strftime</code> 中使用 <code>%2s</code> 时可能发生 panic 的 bug 修复。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/491">#491</a>：在针对 <code>Zoned</code> 的消耗性操作中避免克隆 <code>TimeZone</code>。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/497">#497</a>：修复 <code>timestamp.strftime("%2s")</code> 中的 panic。</li>
+</ul>
+<h2 id="0218-2026-01-05"><a class="doc-anchor" href="#0218-2026-01-05">§</a>0.2.18 (2026-01-05)</h2>
+<p>此版本对 RFC 2822、RFC 9110、RC 3339、RFC 9557、ISO 8601 以及友好格式的打印器进行了大规模重构。具体来说，它们现在在内部全部采用单态化实现（而不再针对 <code>jiff::fmt::Write</code> 泛型化），并直接写入未初始化缓冲区。这不仅提升了运行时性能（有时提升非常显著），也在一定程度上减小了二进制体积并缩短了编译时间。</p>
+<p>此版本还包含一项修复 <code>DateTime::MIN.to_zoned(..)</code> 可能 panic 的 bug 修复。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/460">#460</a>：改进 RFC 2822 打印器的运行时性能与二进制体积。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/461">#461</a>：微调 RFC 2822 和 Temporal 打印器在打印最小/最大偏移量时的行为。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/462">#462</a>：导出 <code>jiff::SignedDuration</code> 的可失败构造函数。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/465">#465</a>：改进“友好”时长打印器的运行时性能与二进制体积。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/468">#468</a>：改进 Temporal ISO 8601 时长打印器的运行时性能与二进制体积。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/470">#470</a>：改进 Temporal ISO 8601 日期时间打印器的运行时性能与二进制体积。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/474">#474</a>：改进 Jiff 的 <code>strftime</code> 实现的运行时性能与二进制体积。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/477">#477</a>：修复对 <code>civil::DateTime::MIN</code> 进行时区查找时可能 panic 的 bug。</li>
+</ul>
+<h2 id="0217-2025-12-24"><a class="doc-anchor" href="#0217-2025-12-24">§</a>0.2.17 (2025-12-24)</h2>
+<p>此版本减小了 Jiff 的二进制体积，精简了错误消息，并新增了一些小型 API。</p>
+<p>虽然 Jiff 1.0 已经延期，但我一直在就优化 Jiff 的二进制体积和编译时间进行大量实验。尤其是，我希望在 Jiff 1.0 之前花时间完成这些工作，以免把自己逼入绝境。（例如，某些二进制体积优化可能需要较小的破坏性 API 变更。）</p>
+<p>在此版本中，Jiff 内部切换到了结构化错误处理，旨在提供错误判定谓词，同时也希望能够改善二进制体积和编译时间。总体而言，这对二进制体积和编译时间的改善没有达到我预期的幅度。不过我借此机会让 Jiff 的错误消息变得更加简洁。在许多情况下，这涉及对错误消息的部分内容进行去重，并在消息中省略用户提供的输入。如果你觉得错误消息的质量出现了明显下降，且无法通过调用者自行补充额外上下文来轻松弥补，请提交一个 issue。</p>
+<p>此版本还将 Jiff 内置的 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a>副本更新至 <code>2025c</code>。更多详情请参阅 <a href="https://lists.iana.org/hyperkitty/list/tz-announce@iana.org/thread/TAGXKYLMAQRZRFTERQ33CEKOW7KRJVAK/"><code>2025c</code> 发布公告</a>。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/412">#412</a>：为 <code>jiff::civil::ISOWeekDate</code> 添加 <code>Display</code>、<code>FromStr</code>、<code>Serialize</code> 和 <code>Deserialize</code> Trait 实现。它们均采用 ISO 8601 周日期格式。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/418">#418</a>：为 <code>jiff::Error</code> 添加一些基础谓词，用于基本的错误内省。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/453">#453</a>、<a href="https://github.com/BurntSushi/jiff/pull/454">#454</a>：内部切换为结构化错误处理。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/456">#456</a>、<a href="https://github.com/BurntSushi/jiff/pull/457">#457</a>、<a href="https://github.com/BurntSushi/jiff/pull/458">#458</a>：对二进制体积的多项改进。</li>
+</ul>
+<h2 id="0216-2025-11-07"><a class="doc-anchor" href="#0216-2025-11-07">§</a>0.2.16 (2025-11-07)</h2>
+<p>此版本包含了过去几个月积累的多项改进和 bug 修复，其中大部分是细节打磨。有两项 bug 修复涉及解析无效 <code>TZ</code> 字符串或无效 <code>strptime</code> 格式字符串时可能发生的 panic。</p>
+<p>此外，解析为 <code>Span</code> 的速度现在也大幅提升了（适用于 ISO 8601 和“友好”时长格式）。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/298">#298</a>：添加用于对 <code>std::time::Duration</code> 值进行（反）序列化的 Serde 辅助工具。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/396">#396</a>：为 <code>Zoned</code> 添加 <code>Sub</code> 和 <code>Add</code> Trait 实现（除已有的针对 <code>&amp;Zoned</code> 的 Trait 实现之外）。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/397">#397</a>：添加 <code>BrokenDownTime::set_meridiem</code>，并确保其在格式化时覆盖小时值。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/409">#409</a>：将依赖从 <code>serde</code> 切换为 <code>serde_core</code>。这在某些情况下应有助于加快编译速度。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/430">#430</a>：新增 <code>Zoned::series</code> API，使其与其他日期时间类型上的同名 API 保持一致。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/432">#432</a>：当为 <code>strftime</code> 启用 <code>lenient</code> 模式时，即使格式化字符串包含无效的 UTF-8，Jiff 也不再报错。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/432">#432</a>：<code>%y</code> 和 <code>%g</code> 的格式化不再因特定年份值而失败。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/432">#432</a>：<code>%s</code> 的解析现在与其他字段更加一致。此外，<code>BrokenDownTime::{to_timestamp,to_zoned}</code> 现在会优先采用通过 <code>%s</code> 解析出的时间戳，而非其他已解析的字段。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/433">#433</a>：允许通过 <code>Etc/Unknown</code> 时区仅将一个 <code>%s</code> 解析为 <code>Zoned</code>。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/386">#386</a>：修复位于 <code>Africa/Casablanca</code> 时区中的 <code>2087-12-31T23:00:00Z</code> 无法进行往返转换的 bug（原因是未处理“永久夏令时”POSIX 时区，导致其偏移量计算错误）。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/407">#407</a>：修复将空字符串解析为 POSIX 时区时发生的 panic。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/410">#410</a>：修复通过 <code>strptime</code> API 解析 <code>%:</code> 时可能发生的 panic。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/414">#414</a>：更新文档的部分内容，明确指出 <code>TimeZone::unknown()</code> 是 <code>TimeZone::system()</code> 的回退方案（而不是像 <code>jiff 0.1</code> 行为那样使用 <code>TimeZone::UTC</code>）。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/423">#423</a>：修复读取格式错误的 TZif 数据时发生 panic 的 bug。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/426">#426</a>：修复通过 <code>strptime</code> 解析世纪（<code>%C</code>）时发生 panic 的 bug。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/445">#445</a>：修复了解析类似 <code>-9223372036854775808s</code> 和 <code>-PT9223372036854775808S</code> 的时长时的 bug。</li>
+</ul>
+<p>性能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/445">#445</a>：在某些情况下，解析为 <code>Span</code> 或 <code>SignedDuration</code> 的速度现在快了不少。</li>
+</ul>
+<h2 id="0215-2025-06-13"><a class="doc-anchor" href="#0215-2025-06-13">§</a>0.2.15 (2025-06-13)</h2>
+<p>此版本修复了一个在解析过程中即便成功也会构造错误值的 bug。这是在 <code>0.2.14</code> 中为了改进编译时间而引入的回归问题。所幸的是，修复此回归问题似乎并不会对编译 Jiff 时生成的 IR 数量造成显著影响。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/385">#385</a>：修复解析时的性能回归问题。</li>
+</ul>
+<h2 id="0214-2025-05-20"><a class="doc-anchor" href="#0214-2025-05-20">§</a>0.2.14 (2025-05-20)</h2>
+<p>此版本包含若干零散的 bug 修复，并希望能略微缩短编译 Jiff 所需的时间。此外，在此版本中，当 <code>TZ</code> 被设为非空但无效的值时，使用 <code>TimeZone::system()</code> 的 Jiff 将始终回退到 <code>Etc/Unknown</code>。这与之前的行为不同，此前在这种情况下 Jiff 会尝试读取系统的默认时区。这一变更使 Jiff 与 <code>date</code> 等现有 Unix 工具保持一致，而且可以说是一种更好的失败模式。也就是说，当设置了 <code>TZ</code> 但其值无效时，我们不应静默回退到系统默认时区，而应当做出某种提示，表明可能已经出现问题。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/364">#364</a>：当 <code>TZ</code> 无效时，Jiff 现在会回退到 <code>Etc/Unknown</code>。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/379">#379</a>：缩短编译时间。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/365">#365</a>：修复仅启用 <code>tzdb-concatenated</code> feature 时 Jiff 中的编译错误。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/366">#366</a>：修复在 <code>/usr/share/zoneinfo</code> 位于极慢文件系统（例如 CI 环境）中时初始 <code>Zoned::now()</code> 缓慢的问题。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/376">#376</a>：避免在 Windows 上于 <code>/usr/share/zoneinfo</code> 路径下搜索 tzdb。</li>
+</ul>
+<h2 id="0213-2025-05-05"><a class="doc-anchor" href="#0213-2025-05-05">§</a>0.2.13 (2025-05-05)</h2>
+<p>此版本修复了一个边界情况中的 bug，在该情况下 <code>TimeZone::following</code> 有时会遗漏最后一次时区切换。这只可能发生在曾经实行但后来取消了夏令时的时区中。这并未影响 Jiff 中其他处理夏令时的 API。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/362">#362</a>：修复 <code>TimeZone::following</code> 可能会遗漏历史上最后一次时区切换的 bug。</li>
+</ul>
+<h2 id="0212-2025-05-03"><a class="doc-anchor" href="#0212-2025-05-03">§</a>0.2.12 (2025-05-03)</h2>
+<p>此版本修复了 Jiff 解析器中的两个 bug。特别是在 <code>jiff 0.2.11</code> 中引入了一个回归问题，导致其 RFC 2822 解析器在某些输入下可能 panic。Jiff 的早期版本不受影响。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/357">#357</a>：修复解析 <code>1970-06-01T00-00:45:00[Africa/Monrovia]</code> 本应失败却成功的 bug。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/359">#359</a>：修复 RFC 2822 解析器在某些输入下可能 panic 的 bug。</li>
+</ul>
+<h2 id="0211-2025-05-01"><a class="doc-anchor" href="#0211-2025-05-01">§</a>0.2.11 (2025-05-01)</h2>
+<p>此版本新增了用于自定义 Jiff 的 <code>strtime</code> 行为的 API 以及若干小 bug 修复。Jiff 的 <code>strtime</code> 格式化 API 也得到了优化，速度约为原来的两倍。</p>
+<p>此版本同时也恰逢 <code>jiff-icu 0.2.0-beta.2</code> 发布，它提供了对 <code>icu 2.0.0-beta.2</code> 的支持。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/338">#338</a>：新增对 <code>%c</code>、<code>%r</code>、<code>%X</code> 和 <code>%x</code> 转换说明符的支持。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/341">#341</a>：在 <code>jiff::fmt::strtime</code> 中新增对 <code>%q</code> 的支持（打印一年中的季度）。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/342">#342</a>：在 <code>jiff::fmt::strtime</code> 中新增对 <code>%::z</code> 和 <code>%:::z</code> 的支持。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/344">#344</a>：在 <code>jiff::fmt::strtime</code> 中新增对 <code>%N</code> 的支持（<code>%9f</code> 的别名）。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/350">#350</a>：为 <code>strtime</code> 格式化 API 添加一种会忽略大多数错误的“宽松”模式。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/328">#328</a>：记录日期时间类型上 <code>Display</code> 实现的默认精度行为。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/340">#340</a>：允许 RFC 2822 解析器在更多位置接受空白字符（提高对规范的合规性）。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/346">#346</a>：<code>TimeZone::get("UTC")</code> 现在应始终返回 <code>TimeZone::UTC</code>。</li>
+</ul>
+<p>性能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/338">#338</a>：Jiff 的 <code>strftime</code> API 现在速度约为原来的两倍，性能应与 <code>chrono</code> 和 <code>time</code> 的预构建 API 相当。</li>
+</ul>
+<h2 id="0210-2025-04-21"><a class="doc-anchor" href="#0210-2025-04-21">§</a>0.2.10 (2025-04-21)</h2>
+<p>此版本包含一项 bug 修复，解决了通过 Jiff 的 <code>strptime</code> API 使用 <code>%A</code> 解析 <code>Tuesday</code> 时的问题。具体而言，它原本会识别出 <code>Tueday</code> 而不是 <code>Tuesday</code>。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/333">#333</a>：修复从 <code>Tueday</code> 到 <code>Tuesday</code> 的 <code>strptime</code> 解析中的拼写错误。</li>
+</ul>
+<h2 id="029-2025-04-19"><a class="doc-anchor" href="#029-2025-04-19">§</a>0.2.9 (2025-04-19)</h2>
+<p>此版本包含一项 bug 修复，该 bug 会导致在调试模式下相同的日期时间值产生不同的哈希值。例如，如果你在哈希映射中将日期时间用作键，就可能会因此出现问题。在以发布模式编译 Jiff 时不存在此问题。</p>
+<p>此版本还改进了在未启用 <code>js</code> feature 且在 <code>wasm32-unknown-unknown</code> 目标平台上请求当前时间时显示的 panic 消息。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/296">#296</a>：改进 <code>Zoned::now()</code> 在 WASM 上失败时的 panic 消息。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/330">#330</a>：修复日期时间类型上的 <code>Hash</code> 可能为相同的底层日期/时间产生不同哈希值的 bug。</li>
+</ul>
+<h2 id="028-2025-04-13"><a class="doc-anchor" href="#028-2025-04-13">§</a>0.2.8 (2025-04-13)</h2>
+<p>此版本修复了一个 bug，该 bug 会导致 <code>SignedDuration</code> 上针对浮点数时长的构造函数发生 panic（调试模式下）或产生错误结果（发布模式下）。此 bug 仅影响使用 <code>SignedDuration</code> 上 <code>try_from_secs_{f32,f64}</code> 和 <code>from_secs_{f32,f64}</code> 方法的用户。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/326">#326</a>：为 <code>SignedDuration</code> 添加一种替代的 <code>Debug</code> 实现，仅显示其秒和纳秒分量（当其中一个为零时，仅显示另一个分量）。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/324">#324</a>：修复 <code>SignedDuration::(try_)?from_secs_{f32,f64}</code> 中可能导致 panic 或产生错误结果的 bug。</li>
+</ul>
+<h2 id="027-2025-04-13"><a class="doc-anchor" href="#027-2025-04-13">§</a>0.2.7 (2025-04-13)</h2>
+<p>此版本包含一项 bug 修复，更改了对已设置为空值的 <code>TZ</code> 环境变量的解释方式（使其与 <code>TZ=UTC</code> 无法区分）。同时新增了一个默认启用的 crate feature <code>perf-inline</code>，用于切换 Jiff 对 <code>inline(always)</code> 的使用。这有助于缩短编译时间或减小二进制体积。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/320">#320</a>：移除部分内部泛型用法，以小幅缩短编译时间。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/321">#321</a>：添加 <code>perf-inline</code> crate feature，用于控制 <code>inline(always)</code> 注解。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/311">#311</a>：使 <code>TZ=</code> 与 <code>TZ=UTC</code> 无法区分。</li>
+</ul>
+<h2 id="026-2025-04-07"><a class="doc-anchor" href="#026-2025-04-07">§</a>0.2.6 (2025-04-07)</h2>
+<p>此版本包含几项 bug 修复，并新增了在 Illumos 上自动发现 IANA 时区数据库的支持。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/315">#315</a>：新增在 Illumos 上自动查找 tzdb 的支持。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/305">#305</a>：修复了在发生 DST（夏令时）时区切换的日期上进行 <code>Zoned</code> 舍入的问题。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/309">#309</a>：修复了 <code>TimeZone::preceding</code> 对于目前已取消夏令时的时区可能会遗漏历史时区切换的 bug。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/312">#312</a>：修复了 <code>nth_weekday_in_month</code> 有时会错误返回错误的问题。</li>
+</ul>
+<h2 id="025-2025-03-22"><a class="doc-anchor" href="#025-2025-03-22">§</a>0.2.5 (2025-03-22)</h2>
+<p>此版本将 Jiff 内置的 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a>副本更新至 <code>2025b</code>。更多详情请参阅 <a href="https://lists.iana.org/hyperkitty/list/tz-announce@iana.org/thread/6JVHNHLB6I2WAYTQ75L6KEPEQHFXAJK3/"><code>2025b</code> 发布公告</a>。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/300">#300</a>：将 <code>jiff-tzdb</code> 更新至 <code>2025b</code>。</li>
+</ul>
+<h2 id="024-2025-03-10"><a class="doc-anchor" href="#024-2025-03-10">§</a>0.2.4 (2025-03-10)</h2>
+<p>这是另一个小版本，修复了如果构建依赖整数比较的类型推断，Jiff 可能导致构建失败的问题。具体而言，Jiff 使用内部 Trait 实现来方便对其内部范围受限整数进行比较。但 Rust 语言本身没有“内部”Trait 实现的概念，因此这可能会影响类型推断。如果代码的编写方式依赖于某个当前可用的唯一 Trait 实现，那么将 Jiff 添加到项目中可能会导致编译中断。</p>
+<p>严格来说这其实未必算是 Jiff 本身的过错，但由于这些 Trait 实现只是为了内部方便、并非 Jiff 设计所必需，我们采取了务实的做法，直接将其移除。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/293">#293</a>：移除可能因类型推断失败而导致编译中断的内部 Trait 实现。</li>
+</ul>
+<h2 id="023-2025-03-07"><a class="doc-anchor" href="#023-2025-03-07">§</a>0.2.3 (2025-03-07)</h2>
+<p>这是一个小版本，修复了在某些情况下处理 POSIX 时区时的一个 bug。具体而言，当日期为每月 1 号时，<code>Date::yesterday</code> 的实现存在错误。这是在 <code>0.2.2</code> 中引入的回归问题，早期版本并不存在。现已补充了更多测试覆盖。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/290">#290</a>：修复 <code>Date::yesterday</code> 实现中的 bug。</li>
+</ul>
+<h2 id="022-2025-03-06"><a class="doc-anchor" href="#022-2025-03-06">§</a>0.2.2 (2025-03-06)</h2>
+<p>此版本的 Jiff 新增了一个可选启用的过程宏，用于将 <code>TimeZone</code> 嵌入到你的二进制文件中。只需启用 Jiff 的 <code>static</code> feature，下面这段代码就会以 <code>America/New_York</code> 时区打印当前时间：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{
+    tz::{<span class="self">self</span>, TimeZone},
+    Timestamp,
+};
+
+<span class="kw">fn </span>main() {
+    <span class="kw">static </span>TZ: TimeZone = <span class="macro">tz::get!</span>(<span class="string">"America/New_York"</span>);
+    <span class="kw">let </span>zdt = Timestamp::now().to_zoned(TZ.clone());
+    <span class="macro">println!</span>(<span class="string">"{zdt}"</span>);
+}</code></pre></div>
+<p>这使得 <code>TimeZone</code> 即使在动态内存分配不可用的仅 core（core-only）环境中也能得到有意义的使用。</p>
+<p>此版本还在时区查找方面带来了多项性能改进。在某些情况下，提升非常显著（可达一个数量级）。</p>
+<p>此外，嵌入到 <code>jiff-tzdb</code> 中的 IANA 时区数据库现在采用“rearguard”语义。这意味着用于指示夏令时是否生效的布尔标志（仅可通过 <code>TimeZone::to_offset_info</code> 访问）将遵循夏令时的实际定义。（例如，对于像 <code>Europe/Dublin</code> 这样的时区，这很有意义：在当地其夏季时间<em>在法律上</em>被称为标准时间，但实际上就是夏令时。）</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/256">#256</a>：添加 <code>tz::{get,include}</code> 宏，以在仅 core 环境中提供时区支持。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/258">#258</a>：在 <code>jiff-tzdb</code> 中切换为 <code>rearguard</code> tzdb 数据并记录这一变更。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/259">#259</a>：对 <code>jiff-tzdb</code> 中的 TZif 数据进行去重。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/273">#273</a>：为 <code>jiff-sqlx</code> 和 <code>jiff-diesel</code> 添加“crate features”文档。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/277">#277</a>：记录 <code>Timestamp</code> 构造函数的错误条件之 semver 保证。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/287">#277</a>：大幅优化时区查找（适用于时间戳和民用日期时间）。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/261">#261</a>：改进 <code>ZonedWith::nanosecond</code> 和 <code>ZonedWith::subsec_nanosecond</code> 的文档。</li>
+</ul>
+<h2 id="021-2025-02-16"><a class="doc-anchor" href="#021-2025-02-16">§</a>0.2.1 (2025-02-16)</h2>
+<p>此版本包含大量优化，在某些情况下显著提升了性能。如果你此前在使用 Jiff 时某些工作负载的表现不尽如人意，请再试一次。欢迎通过 <a href="https://github.com/BurntSushi/jiff/discussions">GitHub Discussions</a> 提出问题。</p>
+<p>此版本还提供了一个新 API <code>Timestamp::constant</code>，用于在 <code>const</code> 上下文中构造 <code>Timestamp</code> 值。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/discussions/235">#235</a>、<a href="https://github.com/BurntSushi/jiff/discussions/255">#255</a>、<a href="https://github.com/BurntSushi/jiff/pull/266">#266</a>：大量性能改进。Jiff 现在通常应比 <code>chrono</code> 和 <code>time</code> 更快。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/263">#263</a>：添加 <code>Timestamp::constant</code>，用于在 <code>const</code> 上下文中构造时间戳。</li>
+</ul>
+<h2 id="020-2025-02-10"><a class="doc-anchor" href="#020-2025-02-10">§</a>0.2.0 (2025-02-10)</h2>
+<p>这是 Jiff 的一个新的不兼容 semver 的版本，包含若干破坏性变更。我预计大多数 Jiff 用户都可以在不做任何修改的情况下完成升级。Jiff 的基础 API 组织方式没有发生变化。</p>
+<p>此版本的一些亮点包括减少容易踩坑的误用陷阱（footguns）以及更好的生态系统集成。</p>
+<p>在减少易误用陷阱（footguns）方面，<code>Span</code> 上的 API 不再隐式假定一天始终为 24 小时。并且 <code>Span</code> 不再实现 <code>PartialEq</code> 或 <code>Eq</code>（改为推荐使用 <code>span.fieldwise()</code> 来创建支持朴素逐字段比较的值）。此外，在使用 <code>TimeZone::system()</code>（或通过 <code>Zoned::now()</code>）时，如果无法检测到系统时区，则会改用一个特殊的 <code>Etc/Unknown</code> 时区。这既能避免报错，又能将其显现出来，从而更清楚地表明可能出了问题。</p>
+<p>在生态系统集成方面，此版本恰逢 <a href="https://docs.rs/jiff-icu"><code>jiff-icu</code></a>、<a href="https://docs.rs/jiff-sqlx"><code>jiff-sqlx</code></a> 和 <a href="https://docs.rs/jiff-diesel"><code>jiff-diesel</code></a> crate 的发布。<code>jiff-icu</code> 集成了 <a href="https://github.com/unicode-org/icu4x">ICU4X 项目</a>，现已成为使用 Jiff 处理非公历历法或为最终用户本地化日期时间的推荐方式。<code>jiff-sqlx</code> 和 <code>jiff-diesel</code> 分别提供了包装类型，实现了在数据库中通过 <a href="https://github.com/launchbadge/sqlx">SQLx</a> 或 <a href="https://github.com/diesel-rs/diesel">Diesel</a> 存储和检索 Jiff 值所需的 Trait，使操作更加顺手。</p>
+<p>除非出现意外情况，我的计划是在大约 6 个月后发布下一个破坏性变更版本，即 Jiff 1.0。Jiff 1.0 发布之后，我计划对其做出长期稳定的维护承诺。</p>
+<p><strong>破坏性变更</strong>：</p>
+<p>以下是破坏性变更的完整列表。带有加粗 <strong>RUNTIME</strong> 前缀的变更不会被 Rust 编译器捕获，也就是说，它们是运行时行为上的变更。</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/28">#28</a>：移除了 <code>Zoned</code>、<code>Timestamp</code>、<code>civil::DateTime</code> 和 <code>civil::Date</code> 上已弃用的 <code>intz</code> 例程。你可以改用 <code>in_tz</code>。做出此变更是因为许多人认为 <code>intz</code> 这个名称不够清晰。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/32">#32</a>：移除了 <code>Span</code> 上的 <code>PartialEq</code> 和 <code>Eq</code> Trait 实现。理想情况下不应使用它们，但如果你确实需要，请使用 <code>Span::fieldwise</code> 创建一个 <code>SpanFieldwise</code>，它实现了 <code>PartialEq</code> 和 <code>Eq</code> Trait。之所以从 <code>Span</code> 自身移除这些实现，是因为它们极易导致引入隐蔽的 bug。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/36">#36</a>：将 <code>Timestamp::saturing_add</code> 期间的 panic 改为返回错误。如果调用者所加的时间跨度已知仅包含小时或更小的单位，则保证不会返回错误。</li>
+<li><strong>RUNTIME</strong> <a href="https://github.com/BurntSushi/jiff/issues/48">#48</a>：在 <code>Span</code> API 中，未提供相对日期时间时，不再静默假定一天始终为 24 小时。相反，若要对天或更大的单位执行运算，调用者必须提供相对日期，或通过 <code>SpanRelativeTo::days_are_24_hours</code> 显式启用固定不变的 24 小时天。时间跨度构建器中也新增了快捷方法，例如 <code>SpanTotal::days_are_24_hours</code>。</li>
+<li><strong>RUNTIME</strong> <a href="https://github.com/BurntSushi/jiff/issues/147">#147</a>：将 <code>jiff::fmt::strtime</code> 中已弃用的 <code>%V</code> 转换说明符的行为从格式化 IANA 时区标识符更改为格式化 ISO 8601 周数。要格式化 IANA 时区标识符，请使用 <code>%Q</code> 或 <code>%:Q</code>（它们是在 <code>jiff 0.1</code> 中引入的）。</li>
+<li><strong>RUNTIME</strong> <a href="https://github.com/BurntSushi/jiff/issues/212">#212</a>：当解析为 <code>Zoned</code> 且民用时间落入间隙时，我们将所有偏移量视为无效并返回错误。此前，我们会照原样接受给定的偏移量。这使我们与 Temporal 的行为保持一致。例如，此前 Jiff 会接受 <code>2006-04-02T02:30-05[America/Indiana/Vevay]</code>，但现在会返回错误。在夏令时规则发生变化之前序列化了某个未来日期时间的场景下，这种行为是更理想的。更多示例及如何更改 Jiff 默认行为的详情，请参阅 <code>jiff::fmt::temporal::DateTimeParser::offset_conflict</code>。此行为变更同样适用于 <code>tz::OffsetConflict::PreferOffset</code>。</li>
+<li><strong>RUNTIME</strong> <a href="https://github.com/BurntSushi/jiff/issues/213">#213</a>：调整 <code>tz::TimeZoneDatabase</code> 的语义，使其仅初始化一个内部 tzdb，而不是尝试查找尽可能多的 tzdb。你不太可能受到此变更的影响，这样调整是为了让语义更加合理。（在 <code>jiff 0.1</code> 中，理论上可能出现某次时区查找在系统 zoneinfo 中成功，而另一次时区查找在 zoneinfo 中失败却自动通过内置副本成功的情况。但这看起来令人困惑且可能并不符合预期，因此做出了这一变更。）</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/218">#218</a>：为了使 <code>Zoned</code> 和 <code>civil::Date</code> 之间的命名更加一致，<code>civil::Date::to_iso_week_date</code> 和 <code>civil::ISOWeekDate::to_date</code> API 已分别重命名为 <code>civil::Date::iso_week_date</code> 和 <code>civil::ISOWeekDate::date</code>。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/220">#220</a>：移除用于将 <code>Span</code> 转换为 <code>std::time::Duration</code> 的 <code>Span::to_duration</code>，并将 <code>Span::to_jiff_duration</code> 重命名为 <code>Span::to_duration</code>。这确立了 <code>SignedDuration</code> 作为 Jiff 中“主要”非日历时长类型的优先地位，并使其与 <code>Zoned::duration_since</code> 等 API 更加一致。对于非日历时间跨度，<code>TryFrom&lt;Span&gt; for std::time::Duration</code> 仍然存在。对于日历时长，请使用 <code>Span::to_duration</code>，然后将 <code>SignedDuration</code> 转换为 <code>std::time::Duration</code>。此外，<code>Timestamp::from_jiff_duration</code> 和 <code>Timestamp::as_jiff_duration</code> 已分别重命名为 <code>Timestamp::from_duration</code> 和 <code>Timestamp::as_duration</code>。无符号 <code>std::time::Duration</code> 上旧的已弃用例程已被移除。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/221">#221</a>：将 <code>jiff::tz::TimeZoneNameIter</code> 迭代器生成的值的类型从 <code>String</code> 更改为 <code>jiff::tz::TimeZoneName</code>。这种不透明类型更有利于 API 的长期演进。要访问字符串，可以使用 <code>TimeZoneName</code> 的 <code>Display</code> Trait 实现，或使用其 <code>as_str</code> 方法。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/222">#222</a>：将 <code>TimeZone::to_offset</code> 拆分为两个方法。一个仅返回偏移量，另一个 <code>TimeZone::to_offset_info</code> 则同时包含偏移量、DST 状态和时区缩写。额外信息很少被用到，而且有时计算开销更大。此外，使 <code>TimeZoneTransition::abbreviation</code> 返回的时区缩写的生命周期绑定到切换而非时区本身（以增强未来的 API 灵活性，尤其是在仅 core 环境中）。这一变更总体上是为了在常见情况（只需要偏移量）下减少工作量，并大幅减小仅 core 环境中 <code>TimeZone</code> 的大小。此前使用 <code>TimeZone::to_offset</code> 获取 DST 状态和时区缩写的调用者，现在应改用 <code>TimeZone::to_offset_info</code>。</li>
+<li><strong>RUNTIME</strong> <a href="https://github.com/BurntSushi/jiff/issues/230">#230</a>：当 <code>TimeZone::system()</code> 无法找到系统配置的时区时，<code>jiff 0.1</code> 原本会自动回退到 <code>TimeZone::UTC</code>（并输出一条 WARN 级别日志消息）。在 <code>jiff 0.2</code> 中，现在改为回退到 <code>TimeZone::unknown()</code>，它具有一个特殊的 <code>Etc/Unknown</code> 标识符（由 Unicode 规定并由 IANA 时区数据库保留）。除此之外，该回退时区的其他行为仍与 <code>TimeZone::UTC</code> 相同。这有助于在不引发不可恢复错误的情况下，清晰暴露查找系统时区相关的错误状况。</li>
+</ul>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/136">#136</a>：当使用特殊的 <code>SpanRelativeTo::days_are_24_hours()</code> 标记时，周也将被视为固定不变的，即 7 个 24 小时的天。在所有情况下，处理年和月仍然需要相对日期。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/228">#228</a>：现在无需依赖禁用 crate feature 即可强制使用内置副本的 IANA 时区数据库。只需启用 <code>tzdb-bundle-always</code> crate feature 并显式创建一个 <code>jiff::tz::TimeZoneDatabase::bundled()</code> 数据库即可实现。创建好之后，你必须使用 <code>TimeZoneDatabase::get</code> 之类的 API 来创建 <code>TimeZone</code>，并避免使用任何隐式使用全局时区数据库的 API（例如 <code>Timestamp::in_tz</code> 甚至 <code>Zoned::from_str</code>）。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/238">#238</a>：通过 <a href="https://docs.rs/jiff-icu"><code>jiff-icu</code></a> crate 新增与 ICU4X 项目的集成。<code>jiff-icu</code> 提供了便捷的 Trait，用于在 Jiff 定义的日期时间类型与 ICU4X 定义的日期时间类型之间进行转换。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/240">#240</a>：通过 <a href="https://docs.rs/jiff-sqlx"><code>jiff-sqlx</code></a> crate 新增与 SQLx 项目的集成。<code>jiff-sqlx</code> 提供了包装类型，实现了 SQLx 中所需的 Trait，以实现相当顺手的集成。这包含对 PostgreSQL 和 SQLite 的支持，但暂不支持 MySQL。（目前尚不清楚是否可能为 SQLx 本身之外的日期时间类型提供 MySQL 支持。）</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/241">#241</a>：通过 <a href="https://docs.rs/jiff-diesel"><code>jiff-diesel</code></a> crate 新增与 Diesel 项目的集成。<code>jiff-diesel</code> 提供了包装类型，实现了 Diesel 中所需的 Trait，以实现相当顺手的集成。这包含对 MySQL、PostgreSQL 和 SQLite 的支持。</li>
+</ul>
+<h2 id="0129-2025-02-02"><a class="doc-anchor" href="#0129-2025-02-02">§</a>0.1.29 (2025-02-02)</h2>
+<p>此版本包含几项小改进和一项 bug 修复。尤其是，现在为 <code>TimeZone</code> 提供了 Serde 支持，并且进一步完善了 <code>ISOWeekDate</code> API。</p>
+<p>除非发现严重问题，我的计划是这将是 <code>jiff 0.2</code> 之前的最后一个版本。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/89">#89</a>：新增了在 <code>jiff::tz::TimeZone</code> 中使用 Serde 的可选支持。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/227">#227</a>：为 <code>civil::ISOWeekDate</code> API 补充了若干便捷方法，使其更加完善。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/233">#233</a>：添加 <code>tz::Offset::round</code> 用于对时区偏移量进行舍入。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/231">#231</a>：在解析带小数分钟的偏移量时采用更灵活的偏移量相等性判定。</li>
+</ul>
+<h2 id="0128-2025-01-27"><a class="doc-anchor" href="#0128-2025-01-27">§</a>0.1.28 (2025-01-27)</h2>
+<p>这是一个小版本，仅移除了对 <code>serde_yml</code> 的开发依赖（dev-dependency），并将其替换为已弃用的 <code>serde_yaml</code>。有关这样做的原因，请参阅 <a href="https://x.com/davidtolnay/status/1883906113428676938">这篇关于 <code>serde_yml</code> 荒唐行径的帖子</a>。请注意，这只是一个开发依赖，因此不会影响使用 Jiff 的用户。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/225">#225</a>：移除对 <code>serde_yml</code> 的依赖，改用 <code>serde_yaml</code>。</li>
+</ul>
+<h2 id="0127-2025-01-25"><a class="doc-anchor" href="#0127-2025-01-25">§</a>0.1.27 (2025-01-25)</h2>
+<p>这是一个小版本，修复了对 <code>Timestamp</code> 或 <code>Zoned</code> 进行算术运算时在某些情况下精度丢失的 bug。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/223">#223</a>：修复进入快速路径前对小数秒的检查。</li>
+</ul>
+<h2 id="0126-2025-01-23"><a class="doc-anchor" href="#0126-2025-01-23">§</a>0.1.26 (2025-01-23)</h2>
+<p>这是一个小版本，包含另一项弃用，以及一个通过 <code>strptime</code> 进行前缀解析的新 API。此外还修复了使用 <code>Zoned::with</code> API 处理夏令时间隙时的一个边界情况 bug。</p>
+<p>弃用项：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/210">#210</a>：弃用 <code>ISOWeekDate::to_date</code>，改用 <code>ISOWeekDate::date</code>。</li>
+</ul>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/209">#209</a>：添加 <code>fmt::strtime::BrokenDownTime::parse_prefix</code>，用于仅解析前缀。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/211">#211</a>：修复时间落入 DST 间隙时 <code>Zoned::with</code> 的反直觉行为。</li>
+</ul>
+<h2 id="0125-2025-01-21"><a class="doc-anchor" href="#0125-2025-01-21">§</a>0.1.25 (2025-01-21)</h2>
+<p>此版本包含若干为准备 <code>jiff 0.2</code> 版本而引入的弃用项，旨在实现更平滑的过渡。在可能的情况下，这些弃用项都伴随有新的 API，允许用户编写向前兼容的代码，使其在 <code>jiff 0.1</code> 和 <code>jiff 0.2</code> 中都能正常工作。</p>
+<p>此版本还在 Jiff 的 <code>strftime</code> 和 <code>strptime</code> API 中新增了若干转换说明符，提高了与 GNU libc 中类似实现的兼容性。</p>
+<p>弃用项：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/28">#28</a>：<code>Zoned</code>、<code>Timestamp</code>、<code>civil::DateTime</code> 和 <code>civil::Date</code> 上的 <code>intz</code> 方法已弃用，改用 <code>in_tz</code>。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/32">#32</a>：<code>Span</code> 上的 <code>Eq</code> 和 <code>PartialEq</code> Trait 实现已弃用，改用新的 <code>SpanFieldwise</code> 类型。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/48">#48</a>：在某些 <code>Span</code> API 中静默假定一天始终为 24 小时的做法现已弃用，这在 <code>jiff 0.2</code> 中将成为错误。若要在没有相对参考日期的情况下继续假定一天为 24 小时，可以使用新的 <code>SpanRelativeTo::days_are_24_hours</code> API。在 <code>jiff 0.1</code> 中，如果你的代码会在 <code>jiff 0.2</code> 中失效，你将看到输出一条 WARN 级别的日志消息。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/147">#147</a>：<code>%V</code> 和 <code>%:V</code> 均已弃用，改用 <code>%Q</code> 和 <code>%:Q</code>。在 <code>jiff 0.2</code> 中，<code>%V</code> 将对应于 ISO 8601 周数，而 <code>%:V</code> 将导致错误。做出此变更是为了提高与其他 <code>strtime</code> 实现的兼容性。在 <code>jiff 0.1</code> 中，<code>%V</code> 和 <code>%:V</code> 仍继续对应 IANA 时区标识符，但将其用于解析或格式化时将输出一条 WARN 级别的弃用提示。</li>
+</ul>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/147">#147</a>：向 Jiff 的 <code>strftime</code> 和 <code>strptime</code> API 新增了多个转换说明符，具体包括 <code>%C</code>、<code>%G</code>、<code>%g</code>、<code>%j</code>、<code>%k</code>、<code>%l</code>、<code>%n</code>、<code>%R</code>、<code>%s</code>、<code>%t</code>、<code>%U</code>、<code>%u</code>、<code>%W</code>、<code>%w</code>。它们的行为应与 GNU libc 中对应的说明符保持一致。</li>
+</ul>
+<h2 id="0124-2025-01-16"><a class="doc-anchor" href="#0124-2025-01-16">§</a>0.1.24 (2025-01-16)</h2>
+<p>此版本将 Jiff 内置的 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a>副本更新至 <code>2025a</code>。更多详情请参阅 <a href="https://lists.iana.org/hyperkitty/list/tz-announce@iana.org/thread/MWII7R3HMCEDNUCIYQKSSTYYR7UWK4OQ/"><code>2025a</code> 发布公告</a>。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/206">#206</a>：将 <code>jiff-tzdb</code> 更新至 <code>2025a</code>。</li>
+</ul>
+<h2 id="0123-2025-01-13"><a class="doc-anchor" href="#0123-2025-01-13">§</a>0.1.23 (2025-01-13)</h2>
+<p>此版本包含一些 bug 修复，尤其是针对在 <code>aarch64-linux-android</code> 上的编译问题。此外还有一些小改进，例如与类似函数保持一致，将 <code>Zoned::iso_week_date</code> 设为 <code>civil::Date::iso_week_date</code> 的便捷函数。</p>
+<p>我目前的计划是带着几项待定的破坏性变更较快地过渡到 <code>jiff 0.2</code>。我会先发布若干包含弃用项的 <code>jiff 0.1</code> 版本，以便让过渡尽可能平稳。如果 <code>jiff 0.2</code> 一切顺利，我的计划仍是在 2025 年夏季发布 Jiff 1.0。</p>
+<p>弃用项：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/discussions/197">#197</a>：<code>Date::to_iso_week_date</code> 已弃用，改用 <code>Date::iso_week_date</code>。</li>
+</ul>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/discussions/196">#196</a>：改进有关工作日偏移量的 ISO 周日期文档。</li>
+<li><a href="https://github.com/BurntSushi/jiff/discussions/197">#197</a>：新增 <code>Zoned::iso_week_date</code>、<code>DateTime::iso_week_date</code> 和 <code>Date::iso_week_date</code>。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/200">#200</a>：修复在 Android 的 Termux shell 中的编译失败问题。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/202">#202</a>：将许可证文件重新添加回 crate 制品中。</li>
+</ul>
+<h2 id="0122-2025-01-12"><a class="doc-anchor" href="#0122-2025-01-12">§</a>0.1.22 (2025-01-12)</h2>
+<p>此版本新增了对 Android 的支持。这意味着 Jiff 会自动读取其特殊的拼接时区数据库，并读取 <code>persist.sys.timezone</code> 属性来确定系统的当前时区。</p>
+<p>有关 Android 支持的更详细信息，请参阅 <a href="PLATFORM.md">PLATFORM</a>。</p>
+<p>请注意，此版本在上传到 crates.io 的制品中也移除了所有非必需文件（包括测试和测试数据）。如果你需要或希望保留这些文件，请提交一个新的 issue。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/140">#140</a>：新增对 Android 平台的支持。</li>
+</ul>
+<h2 id="0121-2025-01-04"><a class="doc-anchor" href="#0121-2025-01-04">§</a>0.1.21 (2025-01-04)</h2>
+<p>此版本包含一个新 API，用于在零时长的友好格式化时长中设置单位标识符标签。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/192">#192</a>：在友好格式打印器中新增选项，用于在输出零时长时设置单位。</li>
+</ul>
+<h2 id="0120-2025-01-03"><a class="doc-anchor" href="#0120-2025-01-03">§</a>0.1.20 (2025-01-03)</h2>
+<p>此版本在 <code>jiff::fmt::temporal</code> 子模块中引入了一个新类型 <code>Pieces</code>。它暴露了已解析的 Temporal ISO 8601 日期时间字符串的各个独立分量，使 Jiff 用户可以绕过高层解析例程中用于防止误用踩坑的各项检查。</p>
+<p>例如，将 <code>2025-01-03T22:03-05</code> 这类原始 RFC 3339 时间戳解析为 <code>Zoned</code> 时会返回错误，因为它没有时区注解。没有时区，Jiff 就无法执行感知时区的算术运算和舍入。相反，这样的日期时间只能被解析为 <code>Timestamp</code>。而这一更底层的 <code>Pieces</code> API 现在允许 Jiff 用户按需将该字符串解析为各个组成部分，并自行组装为 <code>Zoned</code>。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/188">#188</a>：添加 <code>fmt::temporal::Pieces</code>，用于细粒度的日期时间解析与格式化。</li>
+</ul>
+<h2 id="0119-2025-01-02"><a class="doc-anchor" href="#0119-2025-01-02">§</a>0.1.19 (2025-01-02)</h2>
+<p>此版本包含一项与 UTF-8 相关的 bug 修复以及几项改进。</p>
+<p>首先，<code>Span</code> 的默认 <code>Display</code> 实现现在会输出大写的单位标识符标签。这意味着默认情况下你会得到 <code>P1Y2M3DT4H5M6S</code> 而不是 <code>P1y2m3dT4h5m6s</code>。你可以通过 <code>jiff::fmt::temporal::SpanPrinter::lowercase</code> 恢复之前的行为。做出此变更是为了提高互操作性。</p>
+<p>其次，<code>SignedDuration</code> 现在支持通过 <code>SignedDuration::round</code> 进行舍入。请注意，它仅支持对时间单位（小时或更小单位）进行舍入。若要使用日历单位进行舍入，你仍需要使用 <code>Span</code>。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/130">#130</a>：记录 <code>year</code>、<code>day</code>、<code>hour</code> 等方法的值范围。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/187">#187</a>：在 <code>SignedDuration</code> 上新增舍入 API（仅支持时间单位）。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/190">#190</a>：<code>Span</code> 和 <code>SignedDuration</code> 在其默认的 ISO 8601 <code>Display</code> 实现中现在使用大写的单位标识符标签。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/155">#155</a>：将 <code>strftime</code> 格式字符串的限制从仅限 ASCII 放宽至完整的 UTF-8。</li>
+</ul>
+<h2 id="0118-2024-12-31"><a class="doc-anchor" href="#0118-2024-12-31">§</a>0.1.18 (2024-12-31)</h2>
+<p>此版本包含几项小改进，即遍历时区切换（未来或过去）的能力，以及当 <code>Timestamp</code> 和 <code>Span</code> 算术运算失败时对失败处理的若干改进。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/144">#144</a>：新增用于遍历时区切换的 API。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/145">#145</a>：改进有关可失败的 <code>Timestamp</code> 算术运算的文档和错误消息。</li>
+</ul>
+<h2 id="0117-2024-12-31"><a class="doc-anchor" href="#0117-2024-12-31">§</a>0.1.17 (2024-12-31)</h2>
+<p>此版本通过将 <code>alloc</code> feature 设为可选，增强了 Jiff 对 <code>no_std</code> 环境的支持。当禁用 <code>alloc</code> 时，仅支持固定偏移量时区，且错误消息会大幅降级。如果你有 Jiff 的仅 core 使用场景，欢迎在 issue 追踪器中告诉我。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/162">#162</a>：在 <code>std</code> 中支持没有原子操作（atomics）的平台。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/168">#168</a>：Jiff 现在支持禁用 <code>alloc</code> feature，从而启用仅 core 模式。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/169">#169</a>：添加 <code>TimeZone::to_fixed_offset</code>，用于在可能时访问固定不变的偏移量。</li>
+</ul>
+<h2 id="0116-2024-12-26"><a class="doc-anchor" href="#0116-2024-12-26">§</a>0.1.16 (2024-12-26)</h2>
+<p>此版本新增了一个 <code>jiff::fmt::friendly</code> 模块，用于以比 ISO 8601 更符合人类阅读习惯的格式对时长进行格式化和解析。由于 ISO 8601 的广泛支持，它仍是 Jiff 中“默认”的时长格式。以下是一些示例：</p>
+<div class="example-wrap"><pre class="language-text"><code>40d
+40 days
+1y1d
+1yr 1d
+3d4h59m
+3 days, 4 hours, 59 minutes
+3d 4h 59m
+2h30m
+2h 30m
+1mo
+1w
+1 week
+1w4d
+1 wk 4 days
+1m
+0.0021s
+0s
+0d
+0 days
+3 mins 34s 123ms
+3 mins 34.123 secs
+3 mins 34,123s
+1y1mo1d1h1m1.1s
+1yr 1mo 1day 1hr 1min 1.1sec
+1 year, 1 month, 1 day, 1 hour, 1 minute 1.1 seconds
+1 year, 1 month, 1 day, 01:01:01.1</code></pre></div>
+<p>为了快速演示这项新特性，下面是一个使用 Clap 的简单 CLI 程序：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>clap::Parser;
+<span class="kw">use </span>jiff::{Span, Zoned};
+
+<span class="attr">#[derive(Parser, Debug)]
+#[command(version, about, long_about = <span class="prelude-val">None</span>)]
+</span><span class="kw">struct </span>Args {
+    duration: Span,
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>args = Args::parse();
+    <span class="macro">println!</span>(<span class="string">"adding duration to now: {}"</span>, <span class="kw-2">&amp;</span>Zoned::now() + args.duration);
+}</code></pre></div>
+<p>运行该程序：</p>
+<div class="example-wrap"><pre class="language-text"><code>$ cargo run -q -- &#39;1 year, 2 months, 5 hours&#39;
+adding duration to now: 2026-02-26T18:58:22-05:00[America/New_York]
+$ cargo run -q -- &#39;P1Y2MT5H&#39;  # ISO 8601 durations are supported too!
+adding duration to now: 2026-02-26T19:00:57-05:00[America/New_York]</code></pre></div>
+<p>使用 Jiff，你不再需要引入 <a href="https://docs.rs/humantime"><code>humantime</code></a> 和 <a href="https://docs.rs/humantime-serde"><code>humantime-serde</code></a> 之类的 crate 来完成类似的任务。</p>
+<p>虽然这种新格式不支持任何形式的国际化，但 <code>humantime</code> crate 的流行表明人们对此类功能存在需求。“友好”格式旨在覆盖与 <code>humantime</code> 处理时长时相同的所有使用场景，同时避免用户误用踩坑。</p>
+<p>新的“友好”格式现已成为 <code>Span</code> 和 <code>SignedDuration</code> 的 <code>Debug</code> 实现的默认格式。它也同样可通过 <code>Span</code> 和 <code>SignedDuration</code> 的“替代” <code>Display</code> 实现来使用。此外，<code>Span</code> 和 <code>SignedDuration</code> 的 <code>FromStr</code> Trait 实现将<em>同时</em>支持解析 ISO 8601 时长和这种新的“友好”格式。最后，在启用 <code>serde</code> 集成时，<code>SignedDuration</code> 和 <code>Span</code> 的 <code>Deserialize</code> 实现也会自动解析 ISO 8601 或友好格式二者之一。对于序列化，ISO 8601 仍为默认格式，但 <code>jiff::fmt::serde</code> 模块提供了易于使用的辅助工具，可随时切换为友好格式。</p>
+<p><code>jiff::fmt::friendly</code> 模块文档提供了更多细节，包括该格式的完整文法。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/143">#143</a>：为 <code>Zoned</code> 和 <code>Timestamp</code> 添加 <code>Hash</code> 实现。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/60">#60</a>：为 <code>SignedDuration</code> 和 <code>Span</code> 采用更好的 <code>Debug</code> 输出格式。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/111">#111</a>：新增一种“友好”时长格式。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/138">#138</a>：修复 <code>serde_yml</code> 和 <code>serde_yaml</code> crate 中的反序列化问题。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/161">#161</a>：修复 <code>serde</code> 的依赖配置，使其能在 no-std 模式下构建。</li>
+</ul>
+<h2 id="0115-2024-11-30"><a class="doc-anchor" href="#0115-2024-11-30">§</a>0.1.15 (2024-11-30)</h2>
+<p>此版本修复了一个 bug，该 bug 会导致 Jiff 有时无法解析 TZif 文件（通常位于 Unix 系统的 <code>/usr/share/zoneinfo</code> 中）。当 TZif 文件包含超出 Jiff 的 <code>Timestamp</code> 类型范围（即从 <code>-9999-01-01</code> 到 <code>9999-12-31</code>）的时区切换时，就会发生此问题。该 bug 修复通过将超出范围的切换钳制到 Jiff 支持的范围内来解决。</p>
+<p>此 bug 似乎仅在某些环境中出现，即其 TZif 文件包含比通常更极端的数值时。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/163">#163</a>：修复 Jiff 无法解析某些 TZif 文件的 bug。</li>
+</ul>
+<h2 id="0114-2024-11-01"><a class="doc-anchor" href="#0114-2024-11-01">§</a>0.1.14 (2024-11-01)</h2>
+<p>此版本为 RFC 2822 打印器引入了新 API，可显式以严格兼容 <a href="https://datatracker.ietf.org/doc/html/rfc9110#section-5.6.7-15">RFC 9110</a> 的格式打印时间戳。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/151">#151</a>：添加 <code>rfc2822::DateTimePrinter::timestamp_to_rfc9110_string</code> 方法。</li>
+</ul>
+<h2 id="0113-2024-09-07"><a class="doc-anchor" href="#0113-2024-09-07">§</a>0.1.13 (2024-09-07)</h2>
+<p>此版本引入了一个新的 <code>jiff::tz::TimeZone::try_system</code> API。它与 <code>TimeZone::system</code> 类似，但当无法发现系统时区时会返回错误，而不是自动回退到 UTC。</p>
+<p>此版本还将 <code>jiff-tzdb</code> crate 中内置的 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a>更新至 <code>2024b</code> 版本。提醒一下，在 Unix 平台上默认不使用也不包含内置数据库。更多详情请参阅 <a href="PLATFORM.md">PLATFORM</a>。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/65">#65</a>：添加 <code>TimeZone::try_system</code>，用于以可失败的方式确定系统时区。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/125">#125</a>：更新至 <a href="https://www.iana.org/time-zones">IANA 时区数据库</a>的 <code>2024b</code> 版本。</li>
+</ul>
+<h2 id="0112-2024-08-31"><a class="doc-anchor" href="#0112-2024-08-31">§</a>0.1.12 (2024-08-31)</h2>
+<p>此版本引入了一些新的小型 API，支持将 <code>Timestamp</code> 值格式化为带有特定偏移量的 RFC 3339 字符串。</p>
+<p>此前，使用 Jiff 提供的标准格式化例程时，只能以 Zulu 时间（UTC）格式化 <code>Timestamp</code>。例如：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Timestamp;
+
+<span class="macro">assert_eq!</span>(
+    Timestamp::UNIX_EPOCH.to_string(),
+    <span class="string">"1970-01-01T00:00:00Z"</span>,
+);</code></pre></div>
+<p>这在大多数使用场景下都够用，但偶尔以特定偏移量格式化 <code>Timestamp</code> 会很有用。虽然这不如将日期时间与时区一起格式化（例如附带 IANA 时区标识符）那样表达丰富，但在你只想“暗示”用户所在本地时间的场景下可能会很有用。为此，新增了一个 <code>Timestamp::display_with_offset</code> 方法来实现这一点：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{tz, Timestamp};
+
+<span class="macro">assert_eq!</span>(
+    Timestamp::UNIX_EPOCH.display_with_offset(tz::offset(-<span class="number">5</span>)).to_string(),
+    <span class="string">"1969-12-31T19:00:00-05:00"</span>,
+);</code></pre></div>
+<p>同时在 <code>jiff::fmt::temporal::DateTimePrinter</code> 中添加了对应的 API，供底层使用。</p>
+<p>此外，此版本还在 Temporal 和 RFC 2822 打印器类型上新增了返回字符串的便捷 API。例如，此前如果你使用 RFC 2822 打印器来格式化 <code>Timestamp</code>，必须这样写：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::rfc2822::DateTimePrinter, Timestamp};
+
+<span class="kw">let </span><span class="kw-2">mut </span>buf = String::new();
+DateTimePrinter::new().print_timestamp(<span class="kw-2">&amp;</span>Timestamp::UNIX_EPOCH, <span class="kw-2">&amp;mut </span>buf).unwrap();
+<span class="macro">assert_eq!</span>(buf, <span class="string">"Thu, 1 Jan 1970 00:00:00 -0000"</span>);</code></pre></div>
+<p>但现在你只需这样写：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::rfc2822::DateTimePrinter, Timestamp};
+
+<span class="macro">assert_eq!</span>(
+    DateTimePrinter::new().timestamp_to_string(<span class="kw-2">&amp;</span>Timestamp::UNIX_EPOCH).unwrap(),
+    <span class="string">"Thu, 1 Jan 1970 00:00:00 -0000"</span>,
+);</code></pre></div>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/122">#122</a>：支持将 <code>Timestamp</code> 格式化为带有特定偏移量的 RFC 3339 字符串。</li>
+</ul>
+<h2 id="0111-2024-08-28"><a class="doc-anchor" href="#0111-2024-08-28">§</a>0.1.11 (2024-08-28)</h2>
+<p>此版本包含了过去几周内用户请求的一些小改进。其中最大的改进是新增了 <code>jiff::fmt::serde</code> 子模块。它提供了类似于 Chrono 的 <code>chrono::serde</code> 子模块的便捷例程，用于在 <code>jiff::Timestamp</code> 与以整数表示的秒、毫秒、微秒或纳秒之间进行序列化与反序列化。例如：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Timestamp;
+
+<span class="attr">#[derive(serde::Serialize, serde::Deserialize)]
+</span><span class="kw">struct </span>Record {
+    <span class="attr">#[serde(with = <span class="string">"jiff::fmt::serde::timestamp::second::required"</span>)]
+    </span>timestamp: Timestamp,
+}
+
+<span class="kw">let </span>json = <span class="string">r#"{"timestamp":1517644800}"#</span>;
+<span class="kw">let </span>got: Record = serde_json::from_str(<span class="kw-2">&amp;</span>json).unwrap();
+<span class="macro">assert_eq!</span>(got.timestamp, Timestamp::from_second(<span class="number">1517644800</span>).unwrap());
+<span class="macro">assert_eq!</span>(serde_json::to_string(<span class="kw-2">&amp;</span>got).unwrap(), json);</code></pre></div>
+<p>如果你需要通过 <code>Option&lt;Timestamp&gt;</code> 支持可选时间戳，请改用 <code>jiff::fmt::serde::timestamp::second::optional</code>。同样，如果你需要支持毫秒而非秒，只需在模块路径中将 <code>second</code> 替换为 <code>millisecond</code> 即可。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/78">#78</a>：添加 <code>BrokenDownTime::set_{offset,iana_time_zone}</code> API。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/93">#93</a>：添加有关使用 <code>Timestamp::now().to_zoned()</code> 而非 <code>Zoned::now().with_time_zone()</code> 的说明。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/101">#101</a>：新增 <code>jiff::fmt::serde</code> 模块，用于集成整数时间戳。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/117">#117</a>：移除 <code>libm</code> 函数中对 <code>unsafe</code> 的使用（仅适用于 no-std 用户）。</li>
+</ul>
+<h2 id="0110-2024-08-23"><a class="doc-anchor" href="#0110-2024-08-23">§</a>0.1.10 (2024-08-23)</h2>
+<p>此版本包含一项小 bug 修复，使 Jiff 在之前无法识别 IANA 时区标识符的某些情况下现在能够成功检测。此前在 Unix 系统上，Jiff 默认会读取 <code>/etc/localtime</code> 上的符号链接元数据以发现系统配置的时区，但在 <code>TZ=/etc/localtime</code> 时却<em>不会</em>这样做。其实没有理由不这么做，因此此版本的 Jiff 已修复为会对 <code>TZ</code> 环境变量提供的文件路径进行符号链接探测。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/113">#113</a>：在 <code>TZ=/etc/localtime</code> 时，使用符号链接元数据检测 IANA 标识符。</li>
+</ul>
+<h2 id="019-2024-08-23"><a class="doc-anchor" href="#019-2024-08-23">§</a>0.1.9 (2024-08-23)</h2>
+<p>此版本引入了新选项，用于在打印 <code>Zoned</code>、<code>Timestamp</code>、<code>civil::DateTime</code> 或 <code>civil::Time</code> 值时控制小数秒的精度。这主要通过 <code>jiff::fmt::temporal::DateTimePrinter::precision</code> 暴露，但也可以通过标准库的格式化机制使用。例如，如果 <code>zdt</code> 是一个 <code>jiff::Zoned</code>，那么即使其小数部分为零，<code>format!("{zdt:.6}")</code> 也会将其格式化为微秒精度的字符串。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/92">#92</a>：支持在打印日期时间时设置小数秒的精度。</li>
+</ul>
+<h2 id="018-2024-08-19"><a class="doc-anchor" href="#018-2024-08-19">§</a>0.1.8 (2024-08-19)</h2>
+<p>此版本修复了 Jiff 在仅 <code>alloc</code> 配置下的构建错误。该回归问题是在 <code>jiff 0.1.6</code> 中引入的。</p>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/108">#108</a>：在所有地方使用 <code>core::time::Duration</code> 而非 <code>std::time::Duration</code>。</li>
+</ul>
+<h2 id="017-2024-08-18"><a class="doc-anchor" href="#017-2024-08-18">§</a>0.1.7 (2024-08-18)</h2>
+<p>此版本放宽了 Jiff 对 <code>windows-sys</code> 的依赖约束，以兼容多个不兼容 semver 的版本。放宽约束的目的是使 Jiff 能够与不同版本的 <code>windows-sys</code> 协同工作，从而尽量降低你的依赖树中包含多份 <code>windows-sys</code> 副本的可能性。</p>
+<p>依赖项：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/106">#106</a>：将对 <code>windows-sys</code> 的依赖约束放宽至 <code>&gt;=0.52.0, &lt;=0.59.*</code>。</li>
+</ul>
+<h2 id="016-2024-08-18"><a class="doc-anchor" href="#016-2024-08-18">§</a>0.1.6 (2024-08-18)</h2>
+<p>此版本引入了一个新的顶层类型 <code>SignedDuration</code>，它几乎是 <code>std::time::Duration</code> 的精确复刻，但带有符号。它旨在提供比 <code>Span</code> 更底层的操作时长替代 API，并方便与标准库进行更好的集成。</p>
+<p><code>SignedDuration</code> 也已集成到 Jiff 的所有日期时间类型中。例如，此前 <code>Zoned::checked_add</code> 仅接受具体的 <code>jiff::Span</code>，但现在它接受 <code>jiff::Span</code>、<code>jiff::SignedDuration</code> 甚至 <code>std::time::Duration</code>。此外，日期时间类型上所有的 <code>until</code> 和 <code>since</code> API 均已移植并复制，分别以 <code>duration_until</code> 和 <code>duration_since</code> 的名称返回 <code>SignedDuration</code>。</p>
+<p>这标志着与 <code>SignedDuration</code> 初步集成的开始。后续计划将其与日期时间类型进行更深入的集成。目前已在 <code>Timestamp</code> 和 <code>Span</code> 上完成集成，未来还会添加更多。</p>
+<p>总体而言，大家仍应使用 <code>Span</code>。它是 Jiff 预期的默认时长类型，并且未来也将继续保持这一地位。在对速度要求较高或需要与标准库集成的场景中，Jiff 用户可能会觉得 <code>SignedDuration</code> 很有用。</p>
+<p>此版本还包含几项相关的弃用项，因为涉及 <code>std::time::Duration</code> 的 API 正在逐步淘汰并改用 <code>SignedDuration</code>。</p>
+<p>弃用项：</p>
+<ul>
+<li><code>Timestamp::as_duration</code>：由 <code>as_jiff_duration</code> 替代，后者将在 <code>jiff 0.2</code> 中重命名为 <code>as_duration</code>。</li>
+<li><code>Timestamp::from_duration</code>：由 <code>from_jiff_duration</code> 替代，后者将在 <code>jiff 0.2</code> 中重命名为 <code>from_duration</code>。</li>
+<li><code>Timestamp::from_signed_duration</code>：由 <code>from_jiff_duration</code> 替代。</li>
+<li><code>Span::to_duration</code>：由 <code>to_jiff_duration</code> 替代，后者将在 <code>jiff 0.2</code> 中重命名为 <code>to_duration</code>。</li>
+</ul>
+<p>基本上，上述所有 API 都会接受或返回 <code>std::time::Duration</code>。为避免在当前阶段引入破坏性变更，我们为 <code>SignedDuration</code> 新增了方法，例如 <code>Timestamp::as_jiff_duration</code>。在 <code>jiff 0.2</code> 中，上述已弃用的方法将被移除，并替换为接受或返回 <code>SignedDuration</code> 的等效方法。届时调用者可以使用相应的 <code>TryFrom</code> Trait 实现在 <code>SignedDuration</code> 和 <code>std::time::Duration</code> 之间进行转换。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/21">#21</a>：新增顶层 <code>SignedDuration</code> 类型。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/90">#90</a>：改进将 <code>Span</code> 与天及更大单位（&gt;=天）配合 <code>Timestamp</code> 使用时的错误消息。</li>
+</ul>
+<p>性能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/104">#104</a>：优化无夏令时时区中的偏移量计算。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/105">#105</a>：优化在最后一次夏令时规则变更之后的时间戳偏移量计算。</li>
+</ul>
+<h2 id="015-2024-08-09"><a class="doc-anchor" href="#015-2024-08-09">§</a>0.1.5 (2024-08-09)</h2>
+<p>此版本包含一些改进和 bug 修复，尤其是针对 Jiff 的 <code>strtime</code> API。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/63">#63</a>：在 <code>DESIGN.md</code> 中添加指向原 Chrono 维护者评论的链接。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/75">#75</a>：新增对 <code>%V</code> 的支持，用于格式化<em>以及</em>解析 IANA 时区标识符。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/79">#79</a>：添加 <code>devcontainer.json</code> 以支持 GitHub Codespaces。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/85">#85</a>：为 <code>days_in_month</code> 返回值中的内部跟踪设置正确的范围。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/59">#59</a>：修复某些 <code>Span</code> 无法通过 ISO 8601 进行往返转换的 bug。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/71">#71</a>：微调“printf”风格 API 文档中的措辞。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/73">#73</a>：使 <code>%.Nf</code> 仅格式化到 <code>N</code> 位小数。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/77">#77</a>：运行测试时禁用优化。</li>
+</ul>
+<h2 id="014-2024-08-01"><a class="doc-anchor" href="#014-2024-08-01">§</a>0.1.4 (2024-08-01)</h2>
+<p>此版本对 <code>strptime</code> 进行了一项小改进，使 <code>%Y%m%d</code> 能够正确解析 <code>20240730</code>。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/62">#62</a>：微调 <code>strptime</code>，使类似 <code>%Y</code> 的内容不会毫无节制地贪婪匹配。</li>
+</ul>
+<h2 id="013-2024-07-30"><a class="doc-anchor" href="#013-2024-07-30">§</a>0.1.3 (2024-07-30)</h2>
+<p>此版本新增了对 <code>wasm32-unknown-unknown</code> 的支持。也就是说，当启用 Jiff 的新 crate feature <code>js</code> 时，Jiff 会自动使用 JavaScript API 来确定当前时间和时区。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/58">#58</a>：添加 WASM 支持以及一份新的 <code>PLATFORM.md</code> 指南。</li>
+</ul>
+<h2 id="012-2024-07-28"><a class="doc-anchor" href="#012-2024-07-28">§</a>0.1.2 (2024-07-28)</h2>
+<p>此版本新增了几个在实际项目中试用 Jiff 时产生需求的新 API。具体来说，<code>jiff::fmt::strtime</code> 模块现在提供了用于解析和格式化小数秒的 <code>%f</code> 和 <code>%.f</code> 指令，并且 <code>jiff::fmt::rfc2822</code> 和 <code>jiff::fmt::strtime</code> 现在都支持在解析期间跳过星期检查。（此前，Jiff 要求英文星期必须与解析出的日期一致，且无法选择退出。虽然这仍是默认行为，但调用方现在可以禁用此检查。）</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/52">#52</a>：改进 <code>Span</code> getter 方法的文档。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/53">#53</a>：添加解析日期时间时跳过星期检查的支持。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/55">#55</a>：在 <code>jiff::fmt::strtime</code> 中添加对小数秒的支持。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/pull/49">#49</a>：修复描述 ISO 8601 格式的说明性正则表达式。</li>
+<li><a href="https://github.com/BurntSushi/jiff/pull/51">#51</a>：显式允许新的默认拒绝（deny-by-default）lint <code>ambiguous_negative_literals</code>。</li>
+</ul>
+<h2 id="011-2024-07-25"><a class="doc-anchor" href="#011-2024-07-25">§</a>0.1.1 (2024-07-25)</h2>
+<p>这是一个新的语义化版本兼容发布。主要新增内容是用于在 <code>jiff::Span</code> 和 <code>std::time::Duration</code> 之间相互转换的 API。具体而言，现在提供了 <code>TryFrom&lt;Span&gt; for Duration</code> 和 <code>TryFrom&lt;Duration&gt; for Span</code> Trait 实现。此外还提供了 <code>Span::to_duration</code>，它需要一个相对日期，用于将包含非均匀单位（例如月）的时间跨度转换为 <code>Duration</code>。</p>
+<p>增强功能：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/21">#21</a>、<a href="https://github.com/BurntSushi/jiff/issues/40">#40</a>：添加用于在 <code>Span</code> 和 <code>std::time::Duration</code> 之间相互转换的 API。</li>
+</ul>
+<p>缺陷修复：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/36">#36</a>：<code>Timestamp</code> 的饱和算术在使用“天”或更大单位时会 panic。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/38">#38</a>：修复微基准测试中的几个 bug。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/39">#39</a>：说明 RFC 2822 解析器严格来说并非完全符合规范。</li>
+</ul>
+<h2 id="010-2024-07-21"><a class="doc-anchor" href="#010-2024-07-21">§</a>0.1.0 (2024-07-21)</h2>
+<p>Jiff 的首个发布版本。</p>
+</div></details></section></div></main></body></html>

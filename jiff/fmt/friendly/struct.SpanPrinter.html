@@ -1,0 +1,497 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Jiff“友好”时长格式的打印器。"><title>SpanPrinter 位于 jiff::fmt::friendly - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="jiff" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc struct"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">SpanPrinter</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../jiff/index.html">jiff</a><span class="version">0.2.46</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Span<wbr>Printer</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#example-automatic-use-through-display" title="Example: automatic use through `Display`">Example: automatic use through <code>Display</code></a></li><li><a href="#example-variety-of-formatting-configurations" title="Example: variety of formatting configurations">Example: variety of formatting configurations</a></li><li><a href="#example-negative-durations" title="Example: negative durations">Example: negative durations</a></li></ul><h3><a href="#implementations">关联函数</a></h3><ul class="block method"><li><a href="#method.new" title="new">new</a></li></ul><h3><a href="#implementations">方法</a></h3><ul class="block method"><li><a href="#method.comma_after_designator" title="comma_after_designator">comma_after_designator</a></li><li><a href="#method.designator" title="designator">designator</a></li><li><a href="#method.direction" title="direction">direction</a></li><li><a href="#method.duration_to_string" title="duration_to_string">duration_to_string</a></li><li><a href="#method.fractional" title="fractional">fractional</a></li><li><a href="#method.hours_minutes_seconds" title="hours_minutes_seconds">hours_minutes_seconds</a></li><li><a href="#method.padding" title="padding">padding</a></li><li><a href="#method.precision" title="precision">precision</a></li><li><a href="#method.print_duration" title="print_duration">print_duration</a></li><li><a href="#method.print_span" title="print_span">print_span</a></li><li><a href="#method.print_unsigned_duration" title="print_unsigned_duration">print_unsigned_duration</a></li><li><a href="#method.spacing" title="spacing">spacing</a></li><li><a href="#method.span_to_string" title="span_to_string">span_to_string</a></li><li><a href="#method.unsigned_duration_to_string" title="unsigned_duration_to_string">unsigned_duration_to_string</a></li><li><a href="#method.zero_unit" title="zero_unit">zero_unit</a></li></ul><h3><a href="#trait-implementations">Trait 实现</a></h3><ul class="block trait-implementation"><li><a href="#impl-Clone-for-SpanPrinter" title="Clone">Clone</a></li><li><a href="#impl-Debug-for-SpanPrinter" title="Debug">Debug</a></li><li><a href="#impl-Default-for-SpanPrinter" title="Default">Default</a></li></ul><h3><a href="#synthetic-implementations">自动 Trait 实现</a></h3><ul class="block synthetic-implementation"><li><a href="#impl-Forget-for-SpanPrinter" title="Forget">Forget</a></li><li><a href="#impl-Freeze-for-SpanPrinter" title="Freeze">Freeze</a></li><li><a href="#impl-RefUnwindSafe-for-SpanPrinter" title="RefUnwindSafe">RefUnwindSafe</a></li><li><a href="#impl-Send-for-SpanPrinter" title="Send">Send</a></li><li><a href="#impl-Sync-for-SpanPrinter" title="Sync">Sync</a></li><li><a href="#impl-Unpin-for-SpanPrinter" title="Unpin">Unpin</a></li><li><a href="#impl-UnsafeUnpin-for-SpanPrinter" title="UnsafeUnpin">UnsafeUnpin</a></li><li><a href="#impl-UnwindSafe-for-SpanPrinter" title="UnwindSafe">UnwindSafe</a></li></ul><h3><a href="#blanket-implementations">通用实现</a></h3><ul class="block blanket-implementation"><li><a href="#impl-Any-for-T" title="Any">Any</a></li><li><a href="#impl-Borrow%3CT%3E-for-T" title="Borrow&#60;T&#62;">Borrow&#60;T&#62;</a></li><li><a href="#impl-BorrowMut%3CT%3E-for-T" title="BorrowMut&#60;T&#62;">BorrowMut&#60;T&#62;</a></li><li><a href="#impl-CloneToUninit-for-T" title="CloneToUninit">CloneToUninit</a></li><li><a href="#impl-From%3CT%3E-for-T" title="From&#60;T&#62;">From&#60;T&#62;</a></li><li><a href="#impl-Into%3CU%3E-for-T" title="Into&#60;U&#62;">Into&#60;U&#62;</a></li><li><a href="#impl-ToOwned-for-T" title="ToOwned">ToOwned</a></li><li><a href="#impl-TryFrom%3CU%3E-for-T" title="TryFrom&#60;U&#62;">TryFrom&#60;U&#62;</a></li><li><a href="#impl-TryInto%3CU%3E-for-T" title="TryInto&#60;U&#62;">TryInto&#60;U&#62;</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In jiff::<wbr>fmt::<wbr>friendly</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">jiff</a>::<wbr><a href="../index.html">fmt</a>::<wbr><a href="index.html">friendly</a></div><h1>结构体 <span class="struct">Span<wbr>Printer</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/jiff/fmt/friendly/printer.rs.html#498-508">源码</a> </span></div><pre class="rust item-decl"><code>pub struct SpanPrinter { <span class="comment">/* private fields */</span> }</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>Jiff“友好”时长格式的打印器。</p>
+<p>此打印器提供了大量不同的配置项来控制时长的格式化方式。它同时支持格式化 <a href="../../struct.SignedDuration.html" title="struct jiff::SignedDuration"><code>SignedDuration</code></a>（有符号时长）和 <a href="../../struct.Span.html" title="struct jiff::Span"><code>Span</code></a>（时间跨度）。</p>
+<h2 id="example-automatic-use-through-display"><a class="doc-anchor" href="#example-automatic-use-through-display">§</a>示例：通过 <code>Display</code> 自动使用</h2>
+<p>对于 <a href="../../struct.SignedDuration.html" title="struct jiff::SignedDuration"><code>SignedDuration</code></a>（有符号时长）和 <a href="../../struct.Span.html" title="struct jiff::Span"><code>Span</code></a>（时间跨度），其“替代”显示格式化均使用此打印器的默认配置：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{SignedDuration, ToSpan};
+
+<span class="kw">let </span>span = <span class="number">1</span>.year().months(<span class="number">2</span>).hours(<span class="number">15</span>).seconds(<span class="number">30</span>).nanoseconds(<span class="number">1</span>);
+<span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{span:#}"</span>), <span class="string">"1y 2mo 15h 30s 1ns"</span>);
+
+<span class="kw">let </span>sdur = SignedDuration::new(<span class="number">15 </span>* <span class="number">60 </span>* <span class="number">60 </span>+ <span class="number">30</span>, <span class="number">1</span>);
+<span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{sdur:#}"</span>), <span class="string">"15h 30s 1ns"</span>);</code></pre></div><h2 id="example-variety-of-formatting-configurations"><a class="doc-anchor" href="#example-variety-of-formatting-configurations">§</a>示例：多种格式化配置</h2>
+<p>此示例展示了格式化同一个 <code>Span</code> 的几种不同方式：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{
+    fmt::friendly::{Designator, Spacing, SpanPrinter},
+    ToSpan,
+};
+
+<span class="kw">let </span>span = <span class="number">1</span>.year().months(<span class="number">2</span>).hours(<span class="number">15</span>).seconds(<span class="number">30</span>).nanoseconds(<span class="number">1</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new();
+<span class="macro">assert_eq!</span>(
+    printer.span_to_string(<span class="kw-2">&amp;</span>span),
+    <span class="string">"1y 2mo 15h 30s 1ns"</span>,
+);
+
+<span class="kw">let </span>printer = SpanPrinter::new()
+    .designator(Designator::Short);
+<span class="macro">assert_eq!</span>(
+    printer.span_to_string(<span class="kw-2">&amp;</span>span),
+    <span class="string">"1yr 2mos 15hrs 30secs 1nsec"</span>,
+);
+
+<span class="kw">let </span>printer = SpanPrinter::new()
+    .spacing(Spacing::None)
+    .designator(Designator::Compact);
+<span class="macro">assert_eq!</span>(
+    printer.span_to_string(<span class="kw-2">&amp;</span>span),
+    <span class="string">"1y2mo15h30s1ns"</span>,
+);
+
+<span class="kw">let </span>printer = SpanPrinter::new()
+    .spacing(Spacing::BetweenUnitsAndDesignators)
+    .comma_after_designator(<span class="bool-val">true</span>)
+    .designator(Designator::Verbose);
+<span class="macro">assert_eq!</span>(
+    printer.span_to_string(<span class="kw-2">&amp;</span>span),
+    <span class="string">"1 year, 2 months, 15 hours, 30 seconds, 1 nanosecond"</span>,
+);
+
+<span class="kw">let </span>printer = SpanPrinter::new()
+    .hours_minutes_seconds(<span class="bool-val">true</span>)
+    .spacing(Spacing::BetweenUnitsAndDesignators)
+    .comma_after_designator(<span class="bool-val">true</span>)
+    .designator(Designator::Verbose);
+<span class="macro">assert_eq!</span>(
+    printer.span_to_string(<span class="kw-2">&amp;</span>span),
+    <span class="string">"1 year, 2 months, 15:00:30.000000001"</span>,
+);</code></pre></div><h2 id="example-negative-durations"><a class="doc-anchor" href="#example-negative-durations">§</a>示例：负时长</h2>
+<p>默认情况下，负时长会带有 <code> ago</code> 后缀：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::SpanPrinter, ToSpan};
+
+<span class="kw">let </span>span = -<span class="number">1</span>.year().months(<span class="number">2</span>).hours(<span class="number">15</span>).seconds(<span class="number">30</span>).nanoseconds(<span class="number">1</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new();
+<span class="macro">assert_eq!</span>(
+    printer.span_to_string(<span class="kw-2">&amp;</span>span),
+    <span class="string">"1y 2mo 15h 30s 1ns ago"</span>,
+);</code></pre></div>
+<p>但也可以改用前缀 <code>-</code> 符号。通常，在不使用任何空白间隔并搭配紧凑单位标识时效果更好：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::{Designator, Spacing, SpanPrinter}, ToSpan};
+
+<span class="kw">let </span>span = -<span class="number">1</span>.year().months(<span class="number">2</span>).hours(<span class="number">15</span>).seconds(<span class="number">30</span>).nanoseconds(<span class="number">1</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new()
+    .spacing(Spacing::None)
+    .designator(Designator::Compact);
+<span class="macro">assert_eq!</span>(
+    printer.span_to_string(<span class="kw-2">&amp;</span>span),
+    <span class="string">"-1y2mo15h30s1ns"</span>,
+);</code></pre></div></div></details><h2 id="implementations" class="section-header">实现<a href="#implementations" class="anchor">§</a></h2><div id="implementations-list"><details class="toggle implementors-toggle" open><summary><section id="impl-SpanPrinter" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#510-1561">源码</a><a href="#impl-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.new" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#533-545">源码</a><h4 class="code-header">pub const fn <a href="#method.new" class="fn">new</a>() -&gt; <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h4></section></summary><div class="docblock"><p>创建一个用于“友好”时长格式的新打印器。</p>
+<p>返回的打印器使用默认配置。这与 <code>SpanPrinter::default</code> 相同，但可以在 <code>const</code> 上下文中使用。</p>
+<h5 id="example"><a class="doc-anchor" href="#example">§</a>示例</h5>
+<p>此示例展示如何将时长直接格式化到 <code>Vec&lt;u8&gt;</code> 中。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::SpanPrinter, ToSpan};
+
+<span class="kw">static </span>PRINTER: SpanPrinter = SpanPrinter::new();
+
+<span class="kw">let </span>span = <span class="number">1</span>.year().months(<span class="number">2</span>);
+<span class="kw">let </span><span class="kw-2">mut </span>buf = <span class="macro">vec!</span>[];
+<span class="comment">// Writing to a `Vec&lt;u8&gt;` never fails (aside from OOM).
+</span>PRINTER.print_span(<span class="kw-2">&amp;</span>span, <span class="kw-2">&amp;mut </span>buf).unwrap();
+<span class="macro">assert_eq!</span>(buf, <span class="string">b"1y 2mo"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.designator" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#576-578">源码</a><h4 class="code-header">pub const fn <a href="#method.designator" class="fn">designator</a>(self, designator: <a class="enum" href="enum.Designator.html" title="enum jiff::fmt::friendly::Designator">Designator</a>) -&gt; <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h4></section></summary><div class="docblock"><p>配置要使用的单位标识类型。</p>
+<p>选择哪种单位标识并无明确的优劣之分，主要取决于审美偏好。较短的单位标识在解析和打印时通常也更快。</p>
+<p>默认值为 <a href="enum.Designator.html#variant.Compact" title="variant jiff::fmt::friendly::Designator::Compact"><code>Designator::Compact</code></a>，它使用如 <code>yr</code> 这样的形式，而不是 <code>year</code>（详细）或 <code>y</code>（紧凑）。</p>
+<h5 id="example-1"><a class="doc-anchor" href="#example-1">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{
+    fmt::friendly::{Designator, SpanPrinter},
+    ToSpan,
+};
+
+<span class="kw">let </span>span = <span class="number">1</span>.year().months(<span class="number">2</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new();
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"1y 2mo"</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new().designator(Designator::Short);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"1yr 2mos"</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new().designator(Designator::Verbose);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"1year 2months"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.spacing" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#640-642">源码</a><h4 class="code-header">pub const fn <a href="#method.spacing" class="fn">spacing</a>(self, spacing: <a class="enum" href="enum.Spacing.html" title="enum jiff::fmt::friendly::Spacing">Spacing</a>) -&gt; <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h4></section></summary><div class="docblock"><p>配置各单位与单位标识标签之间的空白间距。</p>
+<p>默认值为 <a href="enum.Spacing.html#variant.BetweenUnits" title="variant jiff::fmt::friendly::Spacing::BetweenUnits"><code>Spacing::BetweenUnits</code></a>，它会产生如 <code>1y 2mo</code> 这样的时长格式。<code>Spacing::None</code> 会产生 <code>1y2mo</code>，而 <code>Spacing::BetweenUnitsAndDesignators</code> 会产生 <code>1 y 2 mo</code>。</p>
+<h5 id="example-2"><a class="doc-anchor" href="#example-2">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{
+    fmt::friendly::{Designator, Spacing, SpanPrinter},
+    ToSpan,
+};
+
+<span class="kw">let </span>span = <span class="number">1</span>.year().months(<span class="number">2</span>);
+
+<span class="comment">// The default tries to balance spacing with compact
+// unit designators.
+</span><span class="kw">let </span>printer = SpanPrinter::new();
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"1y 2mo"</span>);
+
+<span class="comment">// But you can use slightly more descriptive
+// designators without being too verbose.
+</span><span class="kw">let </span>printer = SpanPrinter::new()
+    .designator(Designator::Short);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"1yr 2mos"</span>);
+
+<span class="comment">// When spacing is removed, it usually looks nicer
+// to use compact unit designators.
+</span><span class="kw">let </span>printer = SpanPrinter::new()
+    .spacing(Spacing::None)
+    .designator(Designator::Compact);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"1y2mo"</span>);
+
+<span class="comment">// Conversely, when using more spacing, it usually
+// looks nicer to use verbose unit designators.
+</span><span class="kw">let </span>printer = SpanPrinter::new()
+    .spacing(Spacing::BetweenUnitsAndDesignators)
+    .designator(Designator::Verbose);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"1 year 2 months"</span>);</code></pre></div><h5 id="example-spacingnone-can-still-result-in-whitespace"><a class="doc-anchor" href="#example-spacingnone-can-still-result-in-whitespace">§</a>示例：<code>Spacing::None</code> 仍可能产生空白字符</h5>
+<p>如果启用了 <a href="struct.SpanPrinter.html#method.hours_minutes_seconds" title="method jiff::fmt::friendly::SpanPrinter::hours_minutes_seconds"><code>SpanPrinter::hours_minutes_seconds</code></a> 且正在格式化包含非零日历单位的时间跨度，则即使使用了 <code>Spacing::None</code>，也会在日历单位与非日历单位之间插入一个 ASCII 空白字符：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::{Spacing, SpanPrinter}, ToSpan};
+
+<span class="kw">let </span>span = <span class="number">1</span>.year().months(<span class="number">2</span>).hours(<span class="number">15</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new()
+    .spacing(Spacing::None)
+    .hours_minutes_seconds(<span class="bool-val">true</span>);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"1y2mo 15:00:00"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.direction" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#667-669">源码</a><h4 class="code-header">pub const fn <a href="#method.direction" class="fn">direction</a>(self, direction: <a class="enum" href="enum.Direction.html" title="enum jiff::fmt::friendly::Direction">Direction</a>) -&gt; <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h4></section></summary><div class="docblock"><p>配置时长符号的写入方式与写入时机。</p>
+<p>默认值为 <a href="enum.Direction.html#variant.Auto" title="variant jiff::fmt::friendly::Direction::Auto"><code>Direction::Auto</code></a>。在大多数情况下，当时长的符号为负时，这会在打印时长单位之后写入后缀 <code> ago</code>；而当符号为正时，则不写入后缀。不过，具体行为可能因其他设置而异。例如，当 <a href="struct.SpanPrinter.html#method.spacing" title="method jiff::fmt::friendly::SpanPrinter::spacing"><code>SpanPrinter::spacing</code></a> 设为 <a href="enum.Spacing.html#variant.None" title="variant jiff::fmt::friendly::Spacing::None"><code>Spacing::None</code></a> 时，<code>Direction::Auto</code> 会被视为等同于 <a href="enum.Direction.html#variant.Sign" title="variant jiff::fmt::friendly::Direction::Sign"><code>Direction::Sign</code></a>。</p>
+<h5 id="example-3"><a class="doc-anchor" href="#example-3">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::{Direction, SpanPrinter}, SignedDuration};
+
+<span class="kw">let </span>duration = SignedDuration::from_secs(-<span class="number">1</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new();
+<span class="macro">assert_eq!</span>(printer.duration_to_string(<span class="kw-2">&amp;</span>duration), <span class="string">"1s ago"</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new().direction(Direction::Sign);
+<span class="macro">assert_eq!</span>(printer.duration_to_string(<span class="kw-2">&amp;</span>duration), <span class="string">"-1s"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.fractional" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#721-726">源码</a><h4 class="code-header">pub const fn <a href="#method.fractional" class="fn">fractional</a>(self, unit: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="enum" href="enum.FractionalUnit.html" title="enum jiff::fmt::friendly::FractionalUnit">FractionalUnit</a>&gt;) -&gt; <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h4></section></summary><div class="docblock"><p>为给定单位启用小数格式化。</p>
+<p>当启用 <a href="struct.SpanPrinter.html#method.hours_minutes_seconds" title="method jiff::fmt::friendly::SpanPrinter::hours_minutes_seconds"><code>SpanPrinter::hours_minutes_seconds</code></a> 时，此设置会自动设为 <a href="enum.FractionalUnit.html#variant.Second" title="variant jiff::fmt::friendly::FractionalUnit::Second"><code>FractionalUnit::Second</code></a>。否则，默认为 <code>None</code>，这意味着永远不会写出小数部分。</p>
+<h5 id="example-4"><a class="doc-anchor" href="#example-4">§</a>示例</h5>
+<p>此示例展示如何使用不同的小数设置写出同一时长：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::{FractionalUnit, SpanPrinter}, SignedDuration};
+
+<span class="kw">let </span>duration = SignedDuration::from_secs(<span class="number">3663</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new()
+    .fractional(<span class="prelude-val">Some</span>(FractionalUnit::Hour));
+<span class="macro">assert_eq!</span>(printer.duration_to_string(<span class="kw-2">&amp;</span>duration), <span class="string">"1.0175h"</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new()
+    .fractional(<span class="prelude-val">Some</span>(FractionalUnit::Minute));
+<span class="macro">assert_eq!</span>(printer.duration_to_string(<span class="kw-2">&amp;</span>duration), <span class="string">"1h 1.05m"</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new()
+    .fractional(<span class="prelude-val">Some</span>(FractionalUnit::Second));
+<span class="macro">assert_eq!</span>(printer.duration_to_string(<span class="kw-2">&amp;</span>duration), <span class="string">"1h 1m 3s"</span>);</code></pre></div><h5 id="example-precision-loss"><a class="doc-anchor" href="#example-precision-loss">§</a>示例：精度损失</h5>
+<p>由于“友好”格式最多保留 9 位小数，在使用 <code>FractionalUnit::Hour</code> 或 <code>FractionalUnit::Minute</code> 时可能会发生精度损失。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::{FractionalUnit, SpanPrinter}, SignedDuration};
+
+<span class="comment">// one nanosecond
+</span><span class="kw">let </span>duration = SignedDuration::new(<span class="number">0</span>, <span class="number">1</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new()
+    .fractional(<span class="prelude-val">Some</span>(FractionalUnit::Hour));
+<span class="macro">assert_eq!</span>(printer.duration_to_string(<span class="kw-2">&amp;</span>duration), <span class="string">"0h"</span>);
+
+<span class="kw">let </span>printer = SpanPrinter::new()
+    .fractional(<span class="prelude-val">Some</span>(FractionalUnit::Minute));
+<span class="macro">assert_eq!</span>(printer.duration_to_string(<span class="kw-2">&amp;</span>duration), <span class="string">"0m"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.comma_after_designator" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#749-751">源码</a><h4 class="code-header">pub const fn <a href="#method.comma_after_designator" class="fn">comma_after_designator</a>(self, yes: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>) -&gt; <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h4></section></summary><div class="docblock"><p>启用后，会在单位标识后写入逗号。</p>
+<p>默认情况下禁用此选项。</p>
+<h5 id="example-5"><a class="doc-anchor" href="#example-5">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::{Designator, Spacing, SpanPrinter}, ToSpan};
+
+<span class="kw">static </span>PRINTER: SpanPrinter = SpanPrinter::new()
+    .designator(Designator::Verbose)
+    .spacing(Spacing::BetweenUnitsAndDesignators)
+    .comma_after_designator(<span class="bool-val">true</span>);
+
+<span class="kw">let </span>span = <span class="number">5</span>.years().months(<span class="number">3</span>).milliseconds(<span class="number">123</span>);
+<span class="macro">assert_eq!</span>(
+    PRINTER.span_to_string(<span class="kw-2">&amp;</span>span),
+    <span class="string">"5 years, 3 months, 123 milliseconds"</span>,
+);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.hours_minutes_seconds" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#852-854">源码</a><h4 class="code-header">pub const fn <a href="#method.hours_minutes_seconds" class="fn">hours_minutes_seconds</a>(self, yes: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a>) -&gt; <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h4></section></summary><div class="docblock"><p>将时间跨度或时长格式化为 <code>HH:MM:SS[.fffffffff]</code> 格式。</p>
+<p>在格式化包含非零日历单位（天或更大单位）的 <code>Span</code> 时，日历单位会按常规方式连同其对应的单位标识一起格式化。例如，<code>1d 01:00:00</code>。请注意，在格式化 <code>SignedDuration</code> 时，永远不会使用日历单位。</p>
+<p>启用此选项后，许多其他选项将被忽略或固定为特定设置：</p>
+<ul>
+<li>由于此格式对小时及更小单位不使用任何单位标识，因此对于小时及更小单位，<a href="struct.SpanPrinter.html#method.designator" title="method jiff::fmt::friendly::SpanPrinter::designator"><code>SpanPrinter::designator</code></a> 设置将被忽略。但在格式化包含非零日历单位的 <code>Span</code> 时，仍会使用该设置。</li>
+<li>对于小时及更小的单位，<a href="struct.SpanPrinter.html#method.spacing" title="method jiff::fmt::friendly::SpanPrinter::spacing"><code>SpanPrinter::spacing</code></a> 设置将被忽略。</li>
+<li><a href="struct.SpanPrinter.html#method.fractional" title="method jiff::fmt::friendly::SpanPrinter::fractional"><code>SpanPrinter::fractional</code></a> 设置会被强制设为 <a href="enum.FractionalUnit.html#variant.Second" title="variant jiff::fmt::friendly::FractionalUnit::Second"><code>FractionalUnit::Second</code></a>，且无法更改。</li>
+<li>对于小时及更小的单位，<a href="struct.SpanPrinter.html#method.comma_after_designator" title="method jiff::fmt::friendly::SpanPrinter::comma_after_designator"><code>SpanPrinter::comma_after_designator</code></a> 设置将被忽略。</li>
+<li>未指定填充宽度时，小时、分钟和秒默认为 <code>2</code>，存在的任何日历单位默认为 <code>0</code>。</li>
+<li>精度设置将按文档所述生效。</li>
+</ul>
+<p>在需要与要求此类格式风格的现有系统对接的场景下，或者如果你普遍更偏好 <code>HH:MM:SS</code>，此格式会非常有用。</p>
+<h5 id="loss-of-fidelity"><a class="doc-anchor" href="#loss-of-fidelity">§</a>保真度损失</h5>
+<p>对 <code>Span</code> 使用此格式时，亚秒单位会被格式化为小数秒。这意味着 <code>1000 milliseconds</code> 和 <code>1 second</code> 会格式化成完全相同的字符串。这类似于使用 <a href="../temporal/index.html" title="mod jiff::fmt::temporal"><code>fmt::temporal</code></a> 按 ISO 8601 时长格式格式化时间跨度时所产生的保真度损失。</p>
+<h5 id="example-6"><a class="doc-anchor" href="#example-6">§</a>示例</h5>
+<p>这展示了如何按 <code>HH:MM:SS</code> 格式格式化 <code>Span</code>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::SpanPrinter, ToSpan};
+
+<span class="kw">static </span>PRINTER: SpanPrinter =
+    SpanPrinter::new().hours_minutes_seconds(<span class="bool-val">true</span>);
+
+<span class="kw">let </span>span = <span class="number">2</span>.hours().minutes(<span class="number">59</span>).seconds(<span class="number">15</span>).milliseconds(<span class="number">123</span>);
+<span class="macro">assert_eq!</span>(PRINTER.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"02:59:15.123"</span>);
+<span class="macro">assert_eq!</span>(PRINTER.span_to_string(<span class="kw-2">&amp;</span>-span), <span class="string">"-02:59:15.123"</span>);
+
+<span class="comment">// This shows what happens with calendar units.
+</span><span class="kw">let </span>span = <span class="number">15</span>.days().hours(<span class="number">2</span>).minutes(<span class="number">59</span>).seconds(<span class="number">15</span>).milliseconds(<span class="number">123</span>);
+<span class="macro">assert_eq!</span>(PRINTER.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"15d 02:59:15.123"</span>);
+<span class="comment">// Notice that because calendar units are specified and the sign
+// setting is set to "auto" by default, it has switched to a suffix.
+</span><span class="macro">assert_eq!</span>(PRINTER.span_to_string(<span class="kw-2">&amp;</span>-span), <span class="string">"15d 02:59:15.123 ago"</span>);</code></pre></div>
+<p>下面展示对 <a href="../../struct.SignedDuration.html" title="struct jiff::SignedDuration"><code>SignedDuration</code></a>（有符号时长）的相同操作：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::SpanPrinter, SignedDuration};
+
+<span class="kw">static </span>PRINTER: SpanPrinter =
+    SpanPrinter::new().hours_minutes_seconds(<span class="bool-val">true</span>);
+
+<span class="kw">let </span>duration = SignedDuration::new(
+    <span class="number">2 </span>* <span class="number">60 </span>* <span class="number">60 </span>+ <span class="number">59 </span>* <span class="number">60 </span>+ <span class="number">15</span>,
+    <span class="number">123_000_000</span>,
+);
+<span class="macro">assert_eq!</span>(PRINTER.duration_to_string(<span class="kw-2">&amp;</span>duration), <span class="string">"02:59:15.123"</span>);
+<span class="macro">assert_eq!</span>(PRINTER.duration_to_string(<span class="kw-2">&amp;</span>-duration), <span class="string">"-02:59:15.123"</span>);</code></pre></div><h5 id="example-span-versus-signedduration"><a class="doc-anchor" href="#example-span-versus-signedduration">§</a>示例：<code>Span</code> 与 <code>SignedDuration</code> 的对比</h5>
+<p><code>Span</code> 的主要优势在于，除小数部分外，所输出的各单位值都与 <code>Span</code> 中的值精确对应。而对于 <code>SignedDuration</code>，各单位值始终是从单个绝对时长计算得出的，且始终处于平衡状态：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::SpanPrinter, SignedDuration, ToSpan};
+
+<span class="kw">static </span>PRINTER: SpanPrinter =
+    SpanPrinter::new().hours_minutes_seconds(<span class="bool-val">true</span>);
+
+<span class="kw">let </span>span = <span class="number">120</span>.minutes();
+<span class="macro">assert_eq!</span>(PRINTER.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"00:120:00"</span>);
+
+<span class="kw">let </span>duration = SignedDuration::from_mins(<span class="number">120</span>);
+<span class="macro">assert_eq!</span>(PRINTER.duration_to_string(<span class="kw-2">&amp;</span>duration), <span class="string">"02:00:00"</span>);</code></pre></div>
+<p>当然，有时你想要的正是平衡后的时长。但 <code>Span</code> 提供了精确控制各单位具体取值的灵活性。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.padding" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#900-902">源码</a><h4 class="code-header">pub const fn <a href="#method.padding" class="fn">padding</a>(self, digits: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>) -&gt; <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h4></section></summary><div class="docblock"><p>写出单位值时使用的填充宽度。</p>
+<p>如果某个单位值的位数少于此处指定的宽度，则会在左侧用零补齐。（要控制精度，即写出小数值时的右侧补零，请使用 <a href="struct.SpanPrinter.html#method.precision" title="method jiff::fmt::friendly::SpanPrinter::precision"><code>SpanPrinter::precision</code></a>。）</p>
+<p>默认情况下，按“时-分-秒”格式写出时，小时、分钟和秒单位使用宽度为 <code>2</code> 的填充。其他情况下，使用宽度为 <code>0</code> 的填充。</p>
+<p>填充宽度会被钳制到最大值 <code>20</code>（对应 <code>u64::MAX</code> 的位数）。</p>
+<h5 id="example-7"><a class="doc-anchor" href="#example-7">§</a>示例</h5>
+<p>这展示了在带单位标识的默认格式下配置填充的几个示例：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::SpanPrinter, ToSpan};
+
+<span class="kw">let </span>printer = SpanPrinter::new();
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span><span class="number">1</span>.hour()), <span class="string">"1h"</span>);
+<span class="kw">let </span>printer = SpanPrinter::new().padding(<span class="number">3</span>);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span><span class="number">1</span>.hour()), <span class="string">"001h"</span>);</code></pre></div>
+<p>下面展示使用“时-分-秒”格式时的几个示例。请注意默认已启用填充。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::SpanPrinter, ToSpan};
+
+<span class="kw">let </span>printer = SpanPrinter::new().hours_minutes_seconds(<span class="bool-val">true</span>);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span><span class="number">1</span>.hour()), <span class="string">"01:00:00"</span>);
+<span class="kw">let </span>printer = SpanPrinter::new().hours_minutes_seconds(<span class="bool-val">true</span>).padding(<span class="number">0</span>);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span><span class="number">1</span>.hour()), <span class="string">"1:0:0"</span>);
+
+<span class="comment">// In this case, under the default configuration, the padding
+// for calendar units is 0 but the padding for time units is 2.
+</span><span class="kw">let </span>printer = SpanPrinter::new().hours_minutes_seconds(<span class="bool-val">true</span>);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span><span class="number">1</span>.day().hours(<span class="number">1</span>)), <span class="string">"1d 01:00:00"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.precision" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#956-958">源码</a><h4 class="code-header">pub const fn <a href="#method.precision" class="fn">precision</a>(self, precision: <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>&gt;) -&gt; <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h4></section></summary><div class="docblock"><p>写出小数单位值时使用的精度。</p>
+<p>如果未启用小数格式化，此设置不会产生任何效果。只有在设置了 <a href="struct.SpanPrinter.html#method.fractional" title="method jiff::fmt::friendly::SpanPrinter::fractional"><code>SpanPrinter::fractional</code></a> 或启用了 <a href="struct.SpanPrinter.html#method.hours_minutes_seconds" title="method jiff::fmt::friendly::SpanPrinter::hours_minutes_seconds"><code>SpanPrinter::hours_minutes_seconds</code></a> 时，小数格式化才会启用。两者默认均未启用。</p>
+<p>精度为 <code>Some(0)</code> 意味着任何小数分量都会被截断。</p>
+<p>默认值为 <code>None</code>，这意味着精度会根据数值自动确定。如果不需要小数分量，则不会打印任何小数部分。</p>
+<p>精度上限被限制为最大值 <code>9</code>（对应 Jiff 支持的最大精度）。</p>
+<h5 id="example-8"><a class="doc-anchor" href="#example-8">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::{FractionalUnit, SpanPrinter}, ToSpan};
+
+<span class="comment">// No effect, because fractions aren't enabled.
+</span><span class="kw">let </span>printer = SpanPrinter::new().precision(<span class="prelude-val">Some</span>(<span class="number">2</span>));
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span><span class="number">1</span>.hour()), <span class="string">"1h"</span>);
+
+<span class="comment">// Precision setting takes effect!
+</span><span class="kw">let </span>printer = SpanPrinter::new()
+    .precision(<span class="prelude-val">Some</span>(<span class="number">2</span>))
+    .fractional(<span class="prelude-val">Some</span>(FractionalUnit::Hour));
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span><span class="number">1</span>.hour()), <span class="string">"1.00h"</span>);
+
+<span class="comment">// The HH:MM:SS format automatically enables fractional
+// second values.
+</span><span class="kw">let </span>printer = SpanPrinter::new()
+    <span class="comment">// Truncate to millisecond precision.
+    </span>.precision(<span class="prelude-val">Some</span>(<span class="number">3</span>))
+    .hours_minutes_seconds(<span class="bool-val">true</span>);
+<span class="kw">let </span>span = <span class="number">1</span>.second().milliseconds(<span class="number">1</span>).microseconds(<span class="number">1</span>).nanoseconds(<span class="number">1</span>);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"00:00:01.001"</span>);
+
+<span class="comment">// Same as above, but with the designator or "expanded"
+// format. This requires explicitly enabling fractional
+// units.
+</span><span class="kw">let </span>printer = SpanPrinter::new()
+    <span class="comment">// Truncate to millisecond precision.
+    </span>.precision(<span class="prelude-val">Some</span>(<span class="number">3</span>))
+    .fractional(<span class="prelude-val">Some</span>(FractionalUnit::Second));
+<span class="kw">let </span>span = <span class="number">1</span>.second().milliseconds(<span class="number">1</span>).microseconds(<span class="number">1</span>).nanoseconds(<span class="number">1</span>);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"1.001s"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.zero_unit" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#1015-1017">源码</a><h4 class="code-header">pub const fn <a href="#method.zero_unit" class="fn">zero_unit</a>(self, unit: <a class="enum" href="../../enum.Unit.html" title="enum jiff::Unit">Unit</a>) -&gt; <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h4></section></summary><div class="docblock"><p>设置打印零时长时使用的时间单位。</p>
+<p>当设置了 <a href="struct.SpanPrinter.html#method.fractional" title="method jiff::fmt::friendly::SpanPrinter::fractional"><code>SpanPrinter::fractional</code></a> 时，此设置将被忽略，零时间单位将对应所指定的小数时间单位。</p>
+<p>其默认值为 <a href="../../enum.Unit.html#variant.Second" title="variant jiff::Unit::Second"><code>Unit::Second</code></a>。</p>
+<h5 id="example-9"><a class="doc-anchor" href="#example-9">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::{FractionalUnit, SpanPrinter}, ToSpan, Unit};
+
+<span class="comment">// The default just always uses seconds.
+</span><span class="kw">let </span>printer = SpanPrinter::new();
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span><span class="number">0</span>.years()), <span class="string">"0s"</span>);
+
+<span class="comment">// We can set our own unit.
+</span><span class="kw">let </span>printer = SpanPrinter::new().zero_unit(Unit::Year);
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span><span class="number">0</span>.years()), <span class="string">"0y"</span>);
+
+<span class="comment">// But it's overridden if fractional units are set.
+</span><span class="kw">let </span>printer = SpanPrinter::new()
+    .zero_unit(Unit::Year)
+    .fractional(<span class="prelude-val">Some</span>(FractionalUnit::Minute));
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span><span class="number">0</span>.years()), <span class="string">"0m"</span>);
+
+<span class="comment">// One use case for this option is if you're rounding
+// spans and want the zero unit to reflect the smallest
+// unit you're using.
+</span><span class="kw">let </span>printer = SpanPrinter::new().zero_unit(Unit::Minute);
+<span class="kw">let </span>span = <span class="number">5</span>.hours().minutes(<span class="number">30</span>).seconds(<span class="number">59</span>);
+<span class="kw">let </span>rounded = span.round(Unit::Minute)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>rounded), <span class="string">"5h 31m"</span>);
+
+<span class="kw">let </span>span = <span class="number">5</span>.seconds();
+<span class="kw">let </span>rounded = span.round(Unit::Minute)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(printer.span_to_string(<span class="kw-2">&amp;</span>rounded), <span class="string">"0m"</span>);
+</code></pre></div>
+<p><code>SignedDuration</code> 同样适用：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::SpanPrinter, SignedDuration, Unit};
+
+<span class="comment">// The default just always uses seconds.
+</span><span class="kw">let </span>printer = SpanPrinter::new();
+<span class="macro">assert_eq!</span>(printer.duration_to_string(<span class="kw-2">&amp;</span>SignedDuration::ZERO), <span class="string">"0s"</span>);
+
+<span class="comment">// We can set our own unit.
+</span><span class="kw">let </span>printer = SpanPrinter::new().zero_unit(Unit::Minute);
+<span class="macro">assert_eq!</span>(printer.duration_to_string(<span class="kw-2">&amp;</span>SignedDuration::ZERO), <span class="string">"0m"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.span_to_string" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#1035-1040">源码</a><h4 class="code-header">pub fn <a href="#method.span_to_string" class="fn">span_to_string</a>(&amp;self, span: &amp;<a class="struct" href="../../struct.Span.html" title="struct jiff::Span">Span</a>) -&gt; <a class="struct" href="https://doc.rust-lang.org/1.101.0/alloc/string/struct.String.html" title="struct alloc::string::String">String</a></h4></section></summary><div class="docblock"><p>使用“friendly”（友好）格式将 <code>Span</code> 格式化为字符串。</p>
+<p>这是带有 <code>String</code> 的 <a href="struct.SpanPrinter.html#method.print_span" title="method jiff::fmt::friendly::SpanPrinter::print_span"><code>SpanPrinter::print_span</code></a> 的便捷方法。</p>
+<h5 id="example-10"><a class="doc-anchor" href="#example-10">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::SpanPrinter, ToSpan};
+
+<span class="kw">static </span>PRINTER: SpanPrinter = SpanPrinter::new();
+
+<span class="kw">let </span>span = <span class="number">3</span>.years().months(<span class="number">5</span>);
+<span class="macro">assert_eq!</span>(PRINTER.span_to_string(<span class="kw-2">&amp;</span>span), <span class="string">"3y 5mo"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.duration_to_string" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#1076-1084">源码</a><h4 class="code-header">pub fn <a href="#method.duration_to_string" class="fn">duration_to_string</a>(&amp;self, duration: &amp;<a class="struct" href="../../struct.SignedDuration.html" title="struct jiff::SignedDuration">SignedDuration</a>) -&gt; <a class="struct" href="https://doc.rust-lang.org/1.101.0/alloc/string/struct.String.html" title="struct alloc::string::String">String</a></h4></section></summary><div class="docblock"><p>使用“friendly”（友好）格式将 <code>SignedDuration</code> 格式化为字符串。</p>
+<p>这会自动对时长的时间单位进行均衡，最多保留到小时。</p>
+<p>这是带有 <code>String</code> 的 <a href="struct.SpanPrinter.html#method.print_duration" title="method jiff::fmt::friendly::SpanPrinter::print_duration"><code>SpanPrinter::print_duration</code></a> 的便捷方法。</p>
+<h5 id="example-11"><a class="doc-anchor" href="#example-11">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::{FractionalUnit, SpanPrinter}, SignedDuration};
+
+<span class="kw">static </span>PRINTER: SpanPrinter = SpanPrinter::new();
+
+<span class="kw">let </span>dur = SignedDuration::new(<span class="number">86_525</span>, <span class="number">123_000_789</span>);
+<span class="macro">assert_eq!</span>(
+    PRINTER.duration_to_string(<span class="kw-2">&amp;</span>dur),
+    <span class="string">"24h 2m 5s 123ms 789ns"</span>,
+);
+<span class="macro">assert_eq!</span>(
+    PRINTER.duration_to_string(<span class="kw-2">&amp;</span>-dur),
+    <span class="string">"24h 2m 5s 123ms 789ns ago"</span>,
+);
+
+<span class="comment">// Or, if you prefer fractional seconds:
+</span><span class="kw">static </span>PRINTER_FRACTIONAL: SpanPrinter = SpanPrinter::new()
+    .fractional(<span class="prelude-val">Some</span>(FractionalUnit::Second));
+<span class="macro">assert_eq!</span>(
+    PRINTER_FRACTIONAL.duration_to_string(<span class="kw-2">&amp;</span>-dur),
+    <span class="string">"24h 2m 5.123000789s ago"</span>,
+);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.unsigned_duration_to_string" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#1119-1127">源码</a><h4 class="code-header">pub fn <a href="#method.unsigned_duration_to_string" class="fn">unsigned_duration_to_string</a>(&amp;self, duration: &amp;<a class="struct" href="https://doc.rust-lang.org/1.101.0/core/time/struct.Duration.html" title="struct core::time::Duration">Duration</a>) -&gt; <a class="struct" href="https://doc.rust-lang.org/1.101.0/alloc/string/struct.String.html" title="struct alloc::string::String">String</a></h4></section></summary><div class="docblock"><p>使用“friendly”（友好）格式将 <code>std::time::Duration</code> 格式化为字符串。</p>
+<p>这会自动对时长的时间单位进行均衡，最多保留到小时。</p>
+<p>这是带有 <code>String</code> 的 <a href="struct.SpanPrinter.html#method.print_unsigned_duration" title="method jiff::fmt::friendly::SpanPrinter::print_unsigned_duration"><code>SpanPrinter::print_unsigned_duration</code></a> 的便捷方法。</p>
+<h5 id="example-12"><a class="doc-anchor" href="#example-12">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::time::Duration;
+
+<span class="kw">use </span>jiff::fmt::friendly::{FractionalUnit, SpanPrinter};
+
+<span class="kw">static </span>PRINTER: SpanPrinter = SpanPrinter::new();
+
+<span class="kw">let </span>dur = Duration::new(<span class="number">86_525</span>, <span class="number">123_000_789</span>);
+<span class="macro">assert_eq!</span>(
+    PRINTER.unsigned_duration_to_string(<span class="kw-2">&amp;</span>dur),
+    <span class="string">"24h 2m 5s 123ms 789ns"</span>,
+);
+
+<span class="comment">// Or, if you prefer fractional seconds:
+</span><span class="kw">static </span>PRINTER_FRACTIONAL: SpanPrinter = SpanPrinter::new()
+    .fractional(<span class="prelude-val">Some</span>(FractionalUnit::Second));
+<span class="macro">assert_eq!</span>(
+    PRINTER_FRACTIONAL.unsigned_duration_to_string(<span class="kw-2">&amp;</span>dur),
+    <span class="string">"24h 2m 5.123000789s"</span>,
+);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.print_span" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#1152-1165">源码</a><h4 class="code-header">pub fn <a href="#method.print_span" class="fn">print_span</a>&lt;W: <a class="trait" href="../trait.Write.html" title="trait jiff::fmt::Write">Write</a>&gt;(&amp;self, span: &amp;<a class="struct" href="../../struct.Span.html" title="struct jiff::Span">Span</a>, wtr: W) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt;</h4></section></summary><div class="docblock"><p>使用“friendly”（友好）格式将 <code>Span</code> 打印到给定的写入器。</p>
+<h5 id="errors"><a class="doc-anchor" href="#errors">§</a>错误</h5>
+<p>仅当写入给定的 <a href="../trait.Write.html" title="trait jiff::fmt::Write"><code>Write</code></a> 实现会失败时，此函数才会返回错误。某些此类实现（例如 <code>String</code> 和 <code>Vec&lt;u8&gt;</code>）永远不会失败（除非内存分配失败）。在这种情况下，对结果调用 <code>unwrap()</code> 是合适的。</p>
+<h5 id="example-13"><a class="doc-anchor" href="#example-13">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::SpanPrinter, ToSpan};
+
+<span class="kw">static </span>PRINTER: SpanPrinter = SpanPrinter::new();
+
+<span class="kw">let </span>span = <span class="number">3</span>.years().months(<span class="number">5</span>);
+
+<span class="kw">let </span><span class="kw-2">mut </span>buf = String::new();
+<span class="comment">// Printing to a `String` can never fail.
+</span>PRINTER.print_span(<span class="kw-2">&amp;</span>span, <span class="kw-2">&amp;mut </span>buf).unwrap();
+<span class="macro">assert_eq!</span>(buf, <span class="string">"3y 5mo"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.print_duration" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#1199-1212">源码</a><h4 class="code-header">pub fn <a href="#method.print_duration" class="fn">print_duration</a>&lt;W: <a class="trait" href="../trait.Write.html" title="trait jiff::fmt::Write">Write</a>&gt;(
+    &amp;self,
+    duration: &amp;<a class="struct" href="../../struct.SignedDuration.html" title="struct jiff::SignedDuration">SignedDuration</a>,
+    wtr: W,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt;</h4></section></summary><div class="docblock"><p>使用“friendly”（友好）格式将 <code>SignedDuration</code> 打印到给定的写入器。</p>
+<p>这会自动对时长的时间单位进行均衡，最多保留到小时。</p>
+<h5 id="errors-1"><a class="doc-anchor" href="#errors-1">§</a>错误</h5>
+<p>仅当写入给定的 <a href="../trait.Write.html" title="trait jiff::fmt::Write"><code>Write</code></a> 实现会失败时，此函数才会返回错误。某些此类实现（例如 <code>String</code> 和 <code>Vec&lt;u8&gt;</code>）永远不会失败（除非内存分配失败）。在这种情况下，对结果调用 <code>unwrap()</code> 是合适的。</p>
+<h5 id="example-14"><a class="doc-anchor" href="#example-14">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{fmt::friendly::SpanPrinter, SignedDuration};
+
+<span class="kw">static </span>PRINTER: SpanPrinter = SpanPrinter::new();
+
+<span class="kw">let </span>dur = SignedDuration::new(<span class="number">86_525</span>, <span class="number">123_000_789</span>);
+
+<span class="kw">let </span><span class="kw-2">mut </span>buf = String::new();
+<span class="comment">// Printing to a `String` can never fail.
+</span>PRINTER.print_duration(<span class="kw-2">&amp;</span>dur, <span class="kw-2">&amp;mut </span>buf).unwrap();
+<span class="macro">assert_eq!</span>(buf, <span class="string">"24h 2m 5s 123ms 789ns"</span>);
+
+<span class="comment">// Negative durations are supported.
+</span>buf.clear();
+PRINTER.print_duration(<span class="kw-2">&amp;</span>-dur, <span class="kw-2">&amp;mut </span>buf).unwrap();
+<span class="macro">assert_eq!</span>(buf, <span class="string">"24h 2m 5s 123ms 789ns ago"</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.print_unsigned_duration" class="method"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#1243-1256">源码</a><h4 class="code-header">pub fn <a href="#method.print_unsigned_duration" class="fn">print_unsigned_duration</a>&lt;W: <a class="trait" href="../trait.Write.html" title="trait jiff::fmt::Write">Write</a>&gt;(
+    &amp;self,
+    duration: &amp;<a class="struct" href="https://doc.rust-lang.org/1.101.0/core/time/struct.Duration.html" title="struct core::time::Duration">Duration</a>,
+    wtr: W,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.Error.html" title="struct jiff::Error">Error</a>&gt;</h4></section></summary><div class="docblock"><p>使用“friendly”（友好）格式将 <code>std::time::Duration</code> 打印到给定的写入器。</p>
+<p>这会自动对时长的时间单位进行均衡，最多保留到小时。</p>
+<h5 id="errors-2"><a class="doc-anchor" href="#errors-2">§</a>错误</h5>
+<p>仅当写入给定的 <a href="../trait.Write.html" title="trait jiff::fmt::Write"><code>Write</code></a> 实现会失败时，此函数才会返回错误。某些此类实现（例如 <code>String</code> 和 <code>Vec&lt;u8&gt;</code>）永远不会失败（除非内存分配失败）。在这种情况下，对结果调用 <code>unwrap()</code> 是合适的。</p>
+<h5 id="example-15"><a class="doc-anchor" href="#example-15">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::time::Duration;
+
+<span class="kw">use </span>jiff::fmt::friendly::SpanPrinter;
+
+<span class="kw">static </span>PRINTER: SpanPrinter = SpanPrinter::new();
+
+<span class="kw">let </span>dur = Duration::new(<span class="number">86_525</span>, <span class="number">123_000_789</span>);
+
+<span class="kw">let </span><span class="kw-2">mut </span>buf = String::new();
+<span class="comment">// Printing to a `String` can never fail.
+</span>PRINTER.print_unsigned_duration(<span class="kw-2">&amp;</span>dur, <span class="kw-2">&amp;mut </span>buf).unwrap();
+<span class="macro">assert_eq!</span>(buf, <span class="string">"24h 2m 5s 123ms 789ns"</span>);</code></pre></div></div></details></div></details></div><h2 id="trait-implementations" class="section-header">Trait 实现<a href="#trait-implementations" class="anchor">§</a></h2><div id="trait-implementations-list"><details class="toggle implementors-toggle" open><summary><section id="impl-Clone-for-SpanPrinter" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#497">源码</a><a href="#impl-Clone-for-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html" title="trait core::clone::Clone">Clone</a> for <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.clone" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#497">源码</a><a href="#method.clone" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#tymethod.clone" class="fn">clone</a>(&amp;self) -&gt; Self</h4></section></summary><div class='docblock'>Returns a duplicate of the value. <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#tymethod.clone">Read more</a></div></details><details class="toggle method-toggle" open><summary><section id="method.clone_from" class="method trait-impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.0.0, const unstable">1.0.0 (const: <a href="https://github.com/rust-lang/rust/issues/142757" title="Tracking issue for const_clone">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#245-247">源码</a></span><a href="#method.clone_from" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#method.clone_from" class="fn">clone_from</a>(&amp;mut self, source: &amp;Self)</h4></section></summary><div class='docblock'>Performs copy-assignment from <code>source</code>. <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#method.clone_from">Read more</a></div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-Debug-for-SpanPrinter" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#497">源码</a><a href="#impl-Debug-for-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Debug.html" title="trait core::fmt::Debug">Debug</a> for <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.fmt" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#497">源码</a><a href="#method.fmt" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Debug.html#tymethod.fmt" class="fn">fmt</a>(&amp;self, f: &amp;mut <a class="struct" href="https://doc.rust-lang.org/1.101.0/core/fmt/struct.Formatter.html" title="struct core::fmt::Formatter">Formatter</a>&lt;'_&gt;) -&gt; <a class="type" href="https://doc.rust-lang.org/1.101.0/core/fmt/type.Result.html" title="type core::fmt::Result">Result</a></h4></section></summary><div class='docblock'>Formats the value using the given formatter. <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Debug.html#tymethod.fmt">Read more</a></div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-Default-for-SpanPrinter" class="impl"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#1563-1567">源码</a><a href="#impl-Default-for-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/default/trait.Default.html" title="trait core::default::Default">Default</a> for <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.default" class="method trait-impl"><a class="src rightside" href="../../../src/jiff/fmt/friendly/printer.rs.html#1564-1566">源码</a><a href="#method.default" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/default/trait.Default.html#tymethod.default" class="fn">default</a>() -&gt; <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h4></section></summary><div class='docblock'>Returns the “default value” for a type. <a href="https://doc.rust-lang.org/1.101.0/core/default/trait.Default.html#tymethod.default">Read more</a></div></details></div></details></div><h2 id="synthetic-implementations" class="section-header">自动 Trait 实现<a href="#synthetic-implementations" class="anchor">§</a></h2><div id="synthetic-implementations-list"><section id="impl-Forget-for-SpanPrinter" class="impl"><a href="#impl-Forget-for-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Forget.html" title="trait core::marker::Forget">Forget</a> for <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section><section id="impl-Freeze-for-SpanPrinter" class="impl"><a href="#impl-Freeze-for-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Freeze.html" title="trait core::marker::Freeze">Freeze</a> for <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section><section id="impl-RefUnwindSafe-for-SpanPrinter" class="impl"><a href="#impl-RefUnwindSafe-for-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/panic/unwind_safe/trait.RefUnwindSafe.html" title="trait core::panic::unwind_safe::RefUnwindSafe">RefUnwindSafe</a> for <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section><section id="impl-Send-for-SpanPrinter" class="impl"><a href="#impl-Send-for-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> for <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section><section id="impl-Sync-for-SpanPrinter" class="impl"><a href="#impl-Sync-for-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> for <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section><section id="impl-Unpin-for-SpanPrinter" class="impl"><a href="#impl-Unpin-for-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Unpin.html" title="trait core::marker::Unpin">Unpin</a> for <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section><section id="impl-UnsafeUnpin-for-SpanPrinter" class="impl"><a href="#impl-UnsafeUnpin-for-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.UnsafeUnpin.html" title="trait core::marker::UnsafeUnpin">UnsafeUnpin</a> for <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section><section id="impl-UnwindSafe-for-SpanPrinter" class="impl"><a href="#impl-UnwindSafe-for-SpanPrinter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/panic/unwind_safe/trait.UnwindSafe.html" title="trait core::panic::unwind_safe::UnwindSafe">UnwindSafe</a> for <a class="struct" href="struct.SpanPrinter.html" title="struct jiff::fmt::friendly::SpanPrinter">SpanPrinter</a></h3></section></div><h2 id="blanket-implementations" class="section-header">通用实现<a href="#blanket-implementations" class="anchor">§</a></h2><div id="blanket-implementations-list"><details class="toggle implementors-toggle"><summary><section id="impl-Any-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/any.rs.html#142">源码</a><a href="#impl-Any-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/any/trait.Any.html" title="trait core::any::Any">Any</a> for T<div class="where">where
+    T: 'static + ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.type_id" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/any.rs.html#143">源码</a><a href="#method.type_id" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/any/trait.Any.html#tymethod.type_id" class="fn">type_id</a>(&amp;self) -&gt; <a class="struct" href="https://doc.rust-lang.org/1.101.0/core/any/struct.TypeId.html" title="struct core::any::TypeId">TypeId</a></h4></section></summary><div class='docblock'>Gets the <code>TypeId</code> of <code>self</code>. <a href="https://doc.rust-lang.org/1.101.0/core/any/trait.Any.html#tymethod.type_id">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-Borrow%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#212">源码</a><a href="#impl-Borrow%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.Borrow.html" title="trait core::borrow::Borrow">Borrow</a>&lt;T&gt; for T<div class="where">where
+    T: ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.borrow" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#214">源码</a><a href="#method.borrow" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.Borrow.html#tymethod.borrow" class="fn">borrow</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;T</a></h4></section></summary><div class='docblock'>Immutably borrows from an owned value. <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.Borrow.html#tymethod.borrow">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-BorrowMut%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#221">源码</a><a href="#impl-BorrowMut%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.BorrowMut.html" title="trait core::borrow::BorrowMut">BorrowMut</a>&lt;T&gt; for T<div class="where">where
+    T: ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.borrow_mut" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#222">源码</a><a href="#method.borrow_mut" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.BorrowMut.html#tymethod.borrow_mut" class="fn">borrow_mut</a>(&amp;mut self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut T</a></h4></section></summary><div class='docblock'>Mutably borrows from an owned value. <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.BorrowMut.html#tymethod.borrow_mut">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-CloneToUninit-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#648">源码</a><a href="#impl-CloneToUninit-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.CloneToUninit.html" title="trait core::clone::CloneToUninit">CloneToUninit</a> for T<div class="where">where
+    T: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html" title="trait core::clone::Clone">Clone</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.clone_to_uninit" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#650">源码</a><a href="#method.clone_to_uninit" class="anchor">§</a><h4 class="code-header">unsafe fn <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.CloneToUninit.html#tymethod.clone_to_uninit" class="fn">clone_to_uninit</a>(&amp;self, dest: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>)</h4></section></summary><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>clone_to_uninit</code>)</span></div></span><div class='docblock'>Performs copy-assignment from <code>self</code> to <code>dest</code>. <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.CloneToUninit.html#tymethod.clone_to_uninit">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-From%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#787">源码</a><a href="#impl-From%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;T&gt; for T</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#790">源码</a><a href="#method.from" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html#tymethod.from" class="fn">from</a>(t: T) -&gt; T</h4></section></summary><div class="docblock"><p>返回未修改的参数。</p>
+</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-Into%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#769-771">源码</a><a href="#impl-Into%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html" title="trait core::convert::Into">Into</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#779">源码</a><a href="#method.into" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html#tymethod.into" class="fn">into</a>(self) -&gt; U</h4></section></summary><div class="docblock"><p>调用 <code>U::from(self)</code>。</p>
+<p>也就是说，此转换的具体行为取决于 <code><a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;T&gt; for U</code> 的实现。</p>
+</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-ToOwned-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#72-74">源码</a><a href="#impl-ToOwned-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html" title="trait alloc::borrow::ToOwned">ToOwned</a> for T<div class="where">where
+    T: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html" title="trait core::clone::Clone">Clone</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Owned" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#76">源码</a><a href="#associatedtype.Owned" class="anchor">§</a><h4 class="code-header">type <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#associatedtype.Owned" class="associatedtype">Owned</a> = T</h4></section></summary><div class='docblock'>The resulting type after obtaining ownership.</div></details><details class="toggle method-toggle" open><summary><section id="method.to_owned" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#77">源码</a><a href="#method.to_owned" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#tymethod.to_owned" class="fn">to_owned</a>(&amp;self) -&gt; T</h4></section></summary><div class='docblock'>Creates owned data from borrowed data, usually by cloning. <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#tymethod.to_owned">Read more</a></div></details><details class="toggle method-toggle" open><summary><section id="method.clone_into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#81">源码</a><a href="#method.clone_into" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#method.clone_into" class="fn">clone_into</a>(&amp;self, target: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut T</a>)</h4></section></summary><div class='docblock'>Uses borrowed data to replace owned data, usually by cloning. <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#method.clone_into">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-TryFrom%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#814-816">源码</a><a href="#impl-TryFrom%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html" title="trait core::convert::Into">Into</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Error" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#818">源码</a><a href="#associatedtype.Error" class="anchor">§</a><h4 class="code-header">type <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#associatedtype.Error" class="associatedtype">Error</a> = <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a></h4></section></summary><div class='docblock'>The type returned in the event of a conversion error.</div></details><details class="toggle method-toggle" open><summary><section id="method.try_from" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#821">源码</a><a href="#method.try_from" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#tymethod.try_from" class="fn">try_from</a>(value: U) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;T, <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a>&gt;</h4></section></summary><div class='docblock'>Performs the conversion.</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-TryInto%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#798-800">源码</a><a href="#impl-TryInto%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryInto.html" title="trait core::convert::TryInto">TryInto</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Error-1" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#802">源码</a><a href="#associatedtype.Error-1" class="anchor">§</a><h4 class="code-header">type <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryInto.html#associatedtype.Error" class="associatedtype">Error</a> = &lt;U as <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;T&gt;&gt;::<a class="associatedtype" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#associatedtype.Error" title="type core::convert::TryFrom::Error">Error</a></h4></section></summary><div class='docblock'>The type returned in the event of a conversion error.</div></details><details class="toggle method-toggle" open><summary><section id="method.try_into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#805">源码</a><a href="#method.try_into" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryInto.html#tymethod.try_into" class="fn">try_into</a>(self) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;U, &lt;U as <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;T&gt;&gt;::<a class="associatedtype" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#associatedtype.Error" title="type core::convert::TryFrom::Error">Error</a>&gt;</h4></section></summary><div class='docblock'>Performs the conversion.</div></details></div></details></div></section></div></main></body></html>

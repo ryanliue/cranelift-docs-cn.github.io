@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="此 crate 提供了 foldhash，一种快速、非加密、仅具备最低限度抗 DoS 能力的哈希算法，专为哈希映射、布隆过滤器、计数草图等计算用途而设计。"><title>foldhash - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="foldhash" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate foldhash</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../foldhash/index.html">foldhash</a><span class="version">0.2.0</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#usage" title="Usage">Usage</a><ul><li><a href="#seeding" title="Seeding">Seeding</a></li><li><a href="#features" title="Features">Features</a></li></ul></li></ul><h3><a href="#modules">Crate 条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>foldhash</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/foldhash/lib.rs.html#1-350">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>此 crate 提供了 foldhash，一种快速、非加密、仅具备最低限度抗 DoS 能力的哈希算法，专为哈希映射、布隆过滤器、计数草图等计算用途而设计。</p>
+<p>何时<strong>不应</strong>使用 foldhash：</p>
+<ul>
+<li>
+<p>你担心有人研究长期运行的程序行为以逆向推导其内部随机状态，并利用这一知识制造大量冲突输入来发起计算复杂度攻击。</p>
+</li>
+<li>
+<p>你期望 foldhash 在不同版本或不同平台上保持一致的输出，例如用于持久化文件格式或通信协议。</p>
+</li>
+<li>
+<p>你在任何安全场景中依赖 foldhash 的特性。Foldhash <strong>不适用于任何加密用途</strong>。</p>
+</li>
+</ul>
+<p>Foldhash 有两种变体：一种针对速度进行优化，非常适合哈希映射和布隆过滤器等数据结构；另一种针对统计质量进行优化，非常适合 <a href="https://en.wikipedia.org/wiki/HyperLogLog">HyperLogLog</a> 和 <a href="https://en.wikipedia.org/wiki/MinHash">MinHash</a> 等算法。</p>
+<p>通过禁用其默认的 <code>"std"</code> 特性，Foldhash 可在 <code>#![no_std]</code> 环境中使用。</p>
+<h2 id="usage"><a class="doc-anchor" href="#usage">§</a>用法</h2>
+<p>将此 crate 与标准库 [<code>HashMap</code>] 或 [<code>HashSet</code>] 结合使用的最简便方式，是改为从 <code>foldhash</code> 导入它们以及相应的扩展 Trait，从而使 [<code>HashMap::new</code>] 和 [<code>HashMap::with_capacity</code>] 开箱即用：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>foldhash::{HashMap, HashMapExt};
+
+<span class="kw">let </span><span class="kw-2">mut </span>hm = HashMap::new();
+hm.insert(<span class="number">42</span>, <span class="string">"hello"</span>);</code></pre></div>
+<p>你也可以避开便捷类型，通过初始化 <a href="fast/struct.RandomState.html" title="struct foldhash::fast::RandomState"><code>RandomState</code></a> 手动完成此操作，例如当你使用 <a href="https://docs.rs/hashbrown/"><code>hashbrown</code></a> 等其他哈希映射实现时：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::HashMap;
+<span class="kw">use </span>foldhash::fast::RandomState;
+
+<span class="kw">let </span><span class="kw-2">mut </span>hm = HashMap::with_hasher(RandomState::default());
+hm.insert(<span class="string">"foo"</span>, <span class="string">"bar"</span>);</code></pre></div>
+<p>上述方法是使用 foldhash 的推荐方式，它会自动为你生成一个随机初始化的哈希器实例。如果你确实必须保证确定性，可以改用 <a href="fast/struct.FixedState.html" title="struct foldhash::fast::FixedState"><code>FixedState</code></a>，但请注意，这会让你极易受到 HashDoS 攻击，并且在将数据从一个哈希映射/集合迁移到另一个时可能导致二次方级的运行时间：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::collections::HashSet;
+<span class="kw">use </span>foldhash::fast::FixedState;
+
+<span class="kw">let </span><span class="kw-2">mut </span>hm = HashSet::with_hasher(FixedState::with_seed(<span class="number">42</span>));
+hm.insert([<span class="number">1</span>, <span class="number">10</span>, <span class="number">100</span>]);</code></pre></div>
+<p>如果你的算法正确性依赖于哈希的统计特性（例如在 <a href="https://en.wikipedia.org/wiki/HyperLogLog">HyperLogLog</a> 中），建议使用 <a href="quality/index.html" title="mod foldhash::quality"><code>quality</code></a> 模块中的 <a href="quality/struct.RandomState.html" title="struct foldhash::quality::RandomState"><code>RandomState</code></a> 或 <a href="quality/struct.FixedState.html" title="struct foldhash::quality::FixedState"><code>FixedState</code></a>，而不是 <a href="fast/index.html" title="mod foldhash::fast"><code>fast</code></a> 模块。后者仅针对哈希表中的速度进行优化，且存在已知的统计缺陷。</p>
+<p>最后，你还可以直接使用 <a href="quality/struct.RandomState.html" title="struct foldhash::quality::RandomState"><code>RandomState</code></a> 或 <a href="quality/struct.FixedState.html" title="struct foldhash::quality::FixedState"><code>FixedState</code></a>，通过 <a href="std::hash::BuildHasher"><code>BuildHasher</code></a> Trait 手动计算条目的哈希值：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::hash::BuildHasher;
+<span class="kw">use </span>foldhash::quality::RandomState;
+
+<span class="kw">let </span>random_state = RandomState::default();
+<span class="kw">let </span>hash = random_state.hash_one(<span class="string">"hello world"</span>);</code></pre></div><h3 id="seeding"><a class="doc-anchor" href="#seeding">§</a>种子设置</h3>
+<p>Foldhash 依赖于单个 8 字节的哈希器级种子（理想情况下每个实例之间应各不相同），以及一个可由许多不同实例共享的更大的 <a href="struct.SharedSeed.html" title="struct foldhash::SharedSeed"><code>SharedSeed</code></a>。</p>
+<p>为减少开销，此 <a href="struct.SharedSeed.html" title="struct foldhash::SharedSeed"><code>SharedSeed</code></a> 通常只初始化一次并存储起来。为了避免每个哈希映射都无谓地持有对该值的引用，foldhash 提供了三种 <a href="https://doc.rust-lang.org/1.101.0/core/hash/trait.BuildHasher.html" title="trait core::hash::BuildHasher"><code>BuildHasher</code></a>（在 <a href="fast/index.html" title="mod foldhash::fast"><code>fast</code></a> 和 <a href="quality/index.html" title="mod foldhash::quality"><code>quality</code></a> 中均有提供）：</p>
+<ol>
+<li><a href="fast/struct.RandomState.html" title="struct foldhash::fast::RandomState"><code>RandomState</code></a>，它始终生成随机的哈希器级种子，并隐式存储对 <a href="struct.SharedSeed.html#method.global_random" title="associated function foldhash::SharedSeed::global_random"><code>SharedSeed::global_random</code></a> 的引用。</li>
+<li><a href="fast/struct.FixedState.html" title="struct foldhash::fast::FixedState"><code>FixedState</code></a>，它默认使用固定的哈希器级种子，并隐式存储对 <a href="struct.SharedSeed.html#method.global_fixed" title="associated function foldhash::SharedSeed::global_fixed"><code>SharedSeed::global_fixed</code></a> 的引用。</li>
+<li><a href="fast/struct.SeedableRandomState.html" title="struct foldhash::fast::SeedableRandomState"><code>SeedableRandomState</code></a>，默认行为类似于 <a href="fast/struct.RandomState.html" title="struct foldhash::fast::RandomState"><code>RandomState</code></a>，但可以通过任意方式设置种子。此状态必须包含对 <a href="struct.SharedSeed.html" title="struct foldhash::SharedSeed"><code>SharedSeed</code></a> 的显式引用，因此该结构体占 16 字节，而前两者仅占 8 字节。</li>
+</ol>
+<h3 id="features"><a class="doc-anchor" href="#features">§</a>特性</h3>
+<p>此 crate 具有以下特性：</p>
+<ul>
+<li><code>nightly</code>，此特性使用仅限 nightly 版本的 Rust 特性 <a href="https://github.com/rust-lang/rust/issues/96762"><code>hasher_prefixfree_extras</code></a> 来略微提升字符串哈希性能，</li>
+<li><code>std</code>，此默认启用的特性为 <code>std</code> 容器提供了便捷别名，但可以在 <code>#![no_std]</code> crate 中将其关闭。</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="fast/index.html" title="mod foldhash::fast">fast</a></dt><dd>针对速度进行优化的 foldhash 实现。</dd><dt><a class="mod" href="quality/index.html" title="mod foldhash::quality">quality</a></dt><dd>针对质量进行优化的 foldhash 实现。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.SharedSeed.html" title="struct foldhash::SharedSeed">Shared<wbr>Seed</a></dt><dd>旨在由多个不同 foldhash 实例共享的随机种子。</dd></dl></section></div></main></body></html>

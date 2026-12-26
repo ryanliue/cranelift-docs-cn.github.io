@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="接受一个替换字符串，并将捕获组引用替换为其对应值进行插值。"><title>string 位于 regex_automata::util::interpolate - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="regex_automata" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">string</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../regex_automata/index.html">regex_<wbr>automata</a><span class="version">0.4.19</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">string</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#example" title="Example">Example</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In regex_<wbr>automata::<wbr>util::<wbr>interpolate</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">regex_automata</a>::<wbr><a href="../index.html">util</a>::<wbr><a href="index.html">interpolate</a></div><h1>函数 <span class="fn">string</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/regex_automata/util/interpolate.rs.html#94-134">源码</a> </span></div><pre class="rust item-decl"><code>pub fn string(
+    replacement: &amp;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.str.html">str</a>,
+    append: impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/ops/function/trait.FnMut.html" title="trait core::ops::function::FnMut">FnMut</a>(<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a>, &amp;mut <a class="struct" href="https://doc.rust-lang.org/1.101.0/alloc/string/struct.String.html" title="struct alloc::string::String">String</a>),
+    name_to_index: impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/ops/function/trait.FnMut.html" title="trait core::ops::function::FnMut">FnMut</a>(&amp;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.str.html">str</a>) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a>&gt;,
+    dst: &amp;mut <a class="struct" href="https://doc.rust-lang.org/1.101.0/alloc/string/struct.String.html" title="struct alloc::string::String">String</a>,
+)</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>接受一个替换字符串，并将捕获组引用替换为其对应值进行插值。</p>
+<p><code>append</code> 应当是一个函数，用于将特定索引处捕获组的字符串值追加到给定字符串中。如果捕获组索引无效，则不应追加任何内容。</p>
+<p><code>name_to_index</code> 应当是一个函数，用于将捕获组名称映射到捕获组索引。如果给定名称不存在，则应返回 <code>None</code>。</p>
+<p>最后，<code>dst</code> 是应当写入最终插值结果的位置。如果 <code>replacement</code> 不包含任何捕获组引用，则 <code>dst</code> 将与 <code>replacement</code> 等价。</p>
+<p>有关所支持格式的详细信息，请参阅 <a href="index.html" title="mod regex_automata::util::interpolate">module documentation</a>。</p>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::util::interpolate;
+
+<span class="kw">let </span><span class="kw-2">mut </span>dst = String::new();
+interpolate::string(
+    <span class="string">"foo $bar baz"</span>,
+    |index, dst| {
+        <span class="kw">if </span>index == <span class="number">0 </span>{
+            dst.push_str(<span class="string">"BAR"</span>);
+        }
+    },
+    |name| {
+        <span class="kw">if </span>name == <span class="string">"bar" </span>{
+            <span class="prelude-val">Some</span>(<span class="number">0</span>)
+        } <span class="kw">else </span>{
+            <span class="prelude-val">None
+        </span>}
+    },
+    <span class="kw-2">&amp;mut </span>dst,
+);
+<span class="macro">assert_eq!</span>(<span class="string">"foo BAR baz"</span>, dst);</code></pre></div></div></details></section></div></main></body></html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="如果 `T` 可以强制转换为 dyn Trait 类型 `U`，则返回 `Some(&amp;U)`。否则返回 `None`。"><title>try_as_dyn 位于 wasmtime_environ::__core::any - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">try_as_dyn</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">try_<wbr>as_<wbr>dyn</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#examples-of-false-negatives" title="Examples of false negatives">Examples of false negatives</a><ul><li><a href="#lifetime-dependent-impls" title="Lifetime-dependent impls">Lifetime-dependent impls</a></li><li><a href="#builtin-impls" title="Builtin impls">Builtin impls</a></li></ul></li><li><a href="#compile-time-failures" title="Compile-time failures">Compile-time failures</a></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>any</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">any</a></div><h1>函数 <span class="fn">try_<wbr>as_<wbr>dyn</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/any.rs.html#1154-1156">源码</a> </span></div><pre class="rust item-decl"><code>pub const fn try_as_dyn&lt;'a, T, U&gt;(t: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;T</a>) -&gt; <a class="enum" href="../option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option">Option</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;U</a>&gt;<div class="where">where
+    T: 'a + ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,
+    U: <a class="trait" href="trait.TryAsDynCompatible.html" title="trait wasmtime_environ::__core::any::TryAsDynCompatible">TryAsDynCompatible</a>&lt;'a&gt; + ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div></code></pre><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>try_as_dyn</code>)</span></div></span><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>如果 <code>T</code> 可以强制转换为 dyn Trait 类型 <code>U</code>，则返回 <code>Some(&amp;U)</code>。否则返回 <code>None</code>。</p>
+<div class="warning">
+<p>此函数以尽力而为的方式实现。并不总是能够确定某个泛型类型是否实现了特定 Trait；因此，此函数可能出现假阴性（漏报），即使 <code>T</code> 实现了所请求的 Trait 也返回 <code>None</code>。</p>
+<p>如果 <code>T</code> <em>未</em>实现所请求的 Trait，则保证 <code>try_as_dyn</code> 返回 <code>None</code>；但永远不保证它会返回 <code>Some</code>。它旨在用于性能优化和调试，绝不应依赖 <code>try_as_dyn</code> 对特定类型返回成功来保证正确性（即即使 <code>try_as_dyn</code> 意外返回 <code>None</code>，调用者也必须保持行为正确）。</p>
+</div>
+<h2 id="examples-of-false-negatives"><a class="doc-anchor" href="#examples-of-false-negatives">§</a>假阴性示例</h2>
+<p>以下是一些在实际中即使 <code>T</code> 实现了 <code>Trait</code>，<code>try_as_dyn::&lt;T, dyn Trait&gt;</code> 仍返回 <code>None</code> 的场景示例：</p>
+<ul>
+<li><code>T</code> 针对 <code>Trait</code> 的实现依赖于生命周期</li>
+<li><code>T</code> 针对 <code>Trait</code> 的实现是内置实现（例如 <code>dyn Debug</code> 实现了 <code>Debug</code>）</li>
+<li><code>T</code> 针对 <code>Trait</code> 的实现带有一个 Trait 约束，需要传递地推导依赖生命周期的实现或内置实现</li>
+</ul>
+<p>此列表并不详尽。关于这些限制，<a href="https://doc.rust-lang.org/unstable-book/library-features/try-as-dyn.html">https://doc.rust-lang.org/unstable-book/library-features/try-as-dyn.html</a> 提供了详细文档。不过核心要点总结如下：</p>
+<h3 id="lifetime-dependent-impls"><a class="doc-anchor" href="#lifetime-dependent-impls">§</a>依赖生命周期的实现</h3>
+<p><code>try_as_dyn</code> 无法访问生命周期信息，因此无法区分 <code>'static</code> 与其他生命周期，也无法推导实现上的存活期（outlives）约束。因此，它无法推导带有 <code>'static</code> 生命周期或任何形式存活期约束的实现。</p>
+<p>以下实现依赖于生命周期，与 <code>try_as_dyn</code> 配合使用时会产生假阴性：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// impl mentions a 'static lifetime
+</span><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, T: Debug, U: Display&gt; Trait&lt;<span class="lifetime">'a</span>, T&gt; <span class="kw">for </span>Type&lt;<span class="lifetime">'static</span>, U&gt; {}</code></pre></div>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// impl contains an outlives bound
+</span><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="lifetime">'b</span>, T: Debug, U: Display&gt; Trait&lt;<span class="lifetime">'a</span>, T&gt; <span class="kw">for </span>Type&lt;<span class="lifetime">'b</span>, U&gt;
+    <span class="kw">where </span><span class="lifetime">'b</span>: <span class="lifetime">'a </span>{}</code></pre></div>
+<p>多次提及某个泛型参数的实现依赖于生命周期并会产生假阴性，即使它们并未显式提及任何生命周期也是如此：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// impl mentions T more than once, creating an implied lifetime dependence
+</span><span class="kw">impl</span>&lt;T&gt; Trait&lt;T&gt; <span class="kw">for </span>T {}</code></pre></div>
+<p>以下实现与生命周期<strong>无关</strong>（独立于生命周期），因为尽管它<em>提到了</em>生命周期，但 Trait 的实现并<em>不以</em>这些生命周期为条件：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">impl</span>&lt;<span class="lifetime">'a</span>, <span class="lifetime">'b</span>, T: Debug, U: Display&gt; Trait&lt;<span class="lifetime">'a</span>, T&gt; <span class="kw">for </span>Type&lt;<span class="lifetime">'b</span>, U&gt; {}</code></pre></div>
+<p>完全不含泛型参数的实现同样独立于生命周期，只要它们不包含 <code>'static</code> 生命周期即可。</p>
+<h3 id="builtin-impls"><a class="doc-anchor" href="#builtin-impls">§</a>内置实现</h3>
+<p>内置实现（例如 <code>impl Debug for dyn Debug</code>，或 <code>Send</code> 和 <code>Sync</code> 的自动实现）具有各种隐晦的规则，且往往并非完全泛型。为简化对哪些情况允许、哪些不允许的推导，所有内置实现都会被拒绝，既不会直接也不会间接对 <code>Some</code> 结果做出贡献。</p>
+<h2 id="compile-time-failures"><a class="doc-anchor" href="#compile-time-failures">§</a>编译时失败</h2>
+<p>判断 <code>T</code> 是否可以强制转换为 dyn Trait 类型 <code>U</code> 需要编译器进行 Trait 解析。在某些情况下，该解析过程可能会超出递归限制，从而导致编译失败，而不是由此函数返回 <code>None</code>。</p>
+<p>输入类型 <code>T</code> 的存活期必须长于 <code>dyn Trait + 'a</code> 上的生命周期 <code>'a</code>。这基本上与禁止 <code>let x: &amp;dyn Trait + 'static = &amp;&amp;some_local_variable;</code> 的规则相同。因此，如果你在 <code>try_as_dyn</code> 附近看到借用检查错误，请思考：如果使用的是具体类型或对输入类型存在相应约束，普通的不定长强制转换（unsizing 转换）是否原本就可行。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>对某些类型使用 <code>try_as_dyn</code> 以改用逐字节比较而非 PartialEq，类似于标准库对切片的优化：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(try_as_dyn)]
+
+</span><span class="kw">use </span>core::any::try_as_dyn;
+
+<span class="doccomment">/// Compares two objects for equality,
+</span><span class="kw">fn </span>eq&lt;T: PartialEq + <span class="question-mark">?</span>Sized&gt;(x: <span class="kw-2">&amp;</span>T, y: <span class="kw-2">&amp;</span>T) -&gt; bool {
+    <span class="kw">if </span>try_as_dyn::&lt;T, <span class="kw">dyn </span>BytewiseEq&gt;(<span class="kw-2">&amp;</span>x).is_some() {
+        <span class="comment">// T implements BytewiseEq, so we cast the slices to u8 and compare their bytes
+        // instead of calling PartialEq on each individual element.
+        </span><span class="kw">unsafe </span>{
+            <span class="comment">// SAFETY: x and y are valid for reads of size_of::&lt;T&gt;() bytes
+            // BytewiseEq trait guarantees we can interperet these bytes as u8's
+            // and compare them for equality
+            </span><span class="kw">let </span>x = <span class="kw-2">&amp;*</span>core::ptr::slice_from_raw_parts(
+                (<span class="kw-2">&amp;</span><span class="kw">raw const </span><span class="kw-2">*</span>x).cast::&lt;u8&gt;(),
+                core::mem::size_of_val(x),
+            );
+            <span class="kw">let </span>y = <span class="kw-2">&amp;*</span>core::ptr::slice_from_raw_parts(
+                (<span class="kw-2">&amp;</span><span class="kw">raw const </span><span class="kw-2">*</span>y).cast::&lt;u8&gt;(),
+                core::mem::size_of_val(y),
+            );
+
+            x == y
+        }
+    } <span class="kw">else </span>{
+        <span class="comment">// T does not implement BytewiseEq, or try_as_dyn returned a false negative.
+        // Fallback to PartialEq.
+        //
+        // BytewiseEq guarantees bytewise comparison and PartialEq will produce the same
+        // results, so our code behaves correctly if try_as_dyn produces false negatives.
+        </span>x == y
+    }
+}
+
+<span class="doccomment">/// Marker trait for types that can be compared for equality
+/// using a bytewise comparison (i.e. memcmp).
+///
+/// Implementations must ensure the type contains no uninitialized bytes,
+/// and that a bytewise comparison will produce the same result as PartialEq.
+</span><span class="kw">unsafe trait </span>BytewiseEq {}
+
+<span class="kw">unsafe impl </span>BytewiseEq <span class="kw">for </span>u8 {}
+<span class="kw">unsafe impl </span>BytewiseEq <span class="kw">for </span>u16 {}
+<span class="kw">unsafe impl </span>BytewiseEq <span class="kw">for </span>u32 {}
+
+<span class="comment">// u16 implements BytewiseEq, so eq::&lt;u16&gt; will use bytewise comparison
+// (unless try_as_dyn returns a false negative)
+</span><span class="macro">assert!</span>(eq(<span class="kw-2">&amp;</span><span class="number">5u16</span>, <span class="kw-2">&amp;</span><span class="number">5u16</span>));
+
+<span class="comment">// f32 does not implement BytewiseEq, so eq::&lt;f32&gt; will use element-wise comparison
+</span><span class="macro">assert!</span>(eq(<span class="kw-2">&amp;</span><span class="number">5f32</span>, <span class="kw-2">&amp;</span><span class="number">5f32</span>));</code></pre></div>
+<p>将 <code>try_as_dyn</code> 用于调试：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(try_as_dyn)]
+
+</span><span class="kw">use </span>core::any::{try_as_dyn, type_name};
+<span class="kw">use </span>core::fmt::Debug;
+
+<span class="doccomment">/// Prints a value of type T, attempting to use its Debug implementation with try_as_dyn.
+</span><span class="kw">fn </span>debug_println&lt;T: <span class="question-mark">?</span>Sized&gt;(x: <span class="kw-2">&amp;</span>T) {
+    <span class="kw">if let </span><span class="prelude-val">Some</span>(debug) = try_as_dyn::&lt;T, <span class="kw">dyn </span>Debug&gt;(x) {
+        <span class="macro">println!</span>(<span class="string">"{:?}"</span>, debug);
+    } <span class="kw">else </span>{
+        <span class="comment">// T does not implement Debug, or try_as_dyn returned a false negative.
+        // Print the name of the type instead.
+        //
+        // We're not relying on this for correctness; it's just for debugging,
+        // so we can tolerate false negatives.
+        </span><span class="macro">println!</span>(<span class="string">"&lt;{}&gt;"</span>, type_name::&lt;T&gt;());
+    }
+}
+
+<span class="doccomment">/// This type does not implement Debug.
+</span><span class="kw">struct </span>NoDebug;
+
+<span class="comment">// Prints "Hello, world!" unless try_as_dyn returns a false negative.
+</span>debug_println(<span class="kw-2">&amp;</span><span class="string">"Hello, world!"</span>);
+
+<span class="comment">// Prints the name of the type, since it does not have a Debug implementation.
+</span>debug_println(<span class="kw-2">&amp;</span>NoDebug);
+
+<span class="comment">// The current implementation of try_as_dyn gives a false positive in this case!
+</span>debug_println(<span class="kw-2">&amp;</span><span class="string">"Hello, world!" </span><span class="kw">as </span><span class="kw-2">&amp;</span><span class="kw">dyn </span>Debug);</code></pre></div></div></details></section></div></main></body></html>

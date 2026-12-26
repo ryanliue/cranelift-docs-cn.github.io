@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="轻量级日志门面。"><title>log - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="log" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="icon" href="https://prev.rust-lang.org/favicon.ico"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate log</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><a class="logo-container" href="../log/index.html"><img src="https://prev.rust-lang.org/logos/rust-logo-128x128-blk-v2.png" alt="logo"></a><h2><a href="../log/index.html">log</a><span class="version">0.4.35</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#usage" title="Usage">Usage</a><ul><li><a href="#in-libraries" title="In libraries">In libraries</a></li><li><a href="#in-executables" title="In executables">In executables</a></li><li><a href="#structured-logging" title="Structured logging">Structured logging</a></li></ul></li><li><a href="#available-logging-implementations" title="Available logging implementations">Available logging implementations</a></li><li><a href="#implementing-a-logger" title="Implementing a Logger">Implementing a Logger</a></li><li><a href="#use-with-alloc" title="Use with `alloc`">Use with <code>alloc</code></a></li><li><a href="#compile-time-filters" title="Compile time filters">Compile time filters</a></li><li><a href="#crate-feature-flags" title="Crate Feature Flags">Crate Feature Flags</a></li><li><a href="#version-compatibility" title="Version compatibility">Version compatibility</a></li></ul><h3><a href="#macros">Crate 条目</a></h3><ul class="block"><li><a href="#macros" title="Macros">Macros</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li><li><a href="#constants" title="Constants">Constants</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>log</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/log/lib.rs.html#11-2044">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>轻量级日志门面。</p>
+<p><code>log</code> crate 提供了单一的日志 API，对实际的日志实现进行抽象。库可以使用此 crate 提供的日志 API，而这些库的使用者可以选择最适合其用例的日志实现。</p>
+<p>如果未选择任何日志实现，该门面会回退到一个忽略所有日志消息的“空操作”（noop）实现。在这种情况下开销极小——仅需一次整数加载、比较和跳转。</p>
+<p>一条日志请求由 <em>目标</em>、<em>级别</em> 和 <em>消息体</em> 组成。目标是一个字符串，默认值为发出日志请求所在位置的模块路径，不过该默认值可以被覆盖。日志记录器实现通常会根据某些用户配置使用目标来过滤请求。</p>
+<h2 id="usage"><a class="doc-anchor" href="#usage">§</a>用法</h2>
+<p>log crate 的基本用法是通过五个日志宏：<a href="./macro.error.html"><code>error!</code></a>、<a href="./macro.warn.html"><code>warn!</code></a>、<a href="./macro.info.html"><code>info!</code></a>、<a href="./macro.debug.html"><code>debug!</code></a> 和 <a href="./macro.trace.html"><code>trace!</code></a>，其中 <code>error!</code> 表示优先级最高的日志消息，<code>trace!</code> 优先级最低。可以通过配置日志级别来过滤日志消息，从而排除优先级低于该级别的消息。这些宏中的每一个都像 <a href="https://doc.rust-lang.org/stable/std/macro.println.html"><code>println!</code></a> 一样接受格式化字符串。</p>
+<p>避免在日志语句中编写带有副作用的表达式，因为它们可能不会被求值。</p>
+<h3 id="in-libraries"><a class="doc-anchor" href="#in-libraries">§</a>在库中</h3>
+<p>库应仅链接到 <code>log</code> crate，并使用其提供的宏来记录对下游使用者有用的信息。</p>
+<h4 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h4>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>log::{info, warn};
+
+<span class="kw">pub fn </span>shave_the_yak(yak: <span class="kw-2">&amp;mut </span>Yak) {
+    <span class="macro">info!</span>(target: <span class="string">"yak_events"</span>, <span class="string">"Commencing yak shaving for {yak:?}"</span>);
+
+    <span class="kw">loop </span>{
+        <span class="kw">match </span>find_a_razor() {
+            <span class="prelude-val">Ok</span>(razor) =&gt; {
+                <span class="macro">info!</span>(<span class="string">"Razor located: {razor}"</span>);
+                yak.shave(razor);
+                <span class="kw">break</span>;
+            }
+            <span class="prelude-val">Err</span>(err) =&gt; {
+                <span class="macro">warn!</span>(<span class="string">"Unable to locate a razor: {err}, retrying"</span>);
+            }
+        }
+    }
+}</code></pre></div><h3 id="in-executables"><a class="doc-anchor" href="#in-executables">§</a>在可执行程序中</h3>
+<p>可执行程序应选择一种日志实现，并在程序运行的早期对其进行初始化。日志实现通常会提供一个用于完成此操作的函数。在日志实现完成初始化之前生成的任何日志消息都将被忽略。</p>
+<p>可执行程序本身也可以使用 <code>log</code> crate 来记录日志。</p>
+<h4 id="warning"><a class="doc-anchor" href="#warning">§</a>警告</h4>
+<p>日志系统只能被初始化一次。</p>
+<h3 id="structured-logging"><a class="doc-anchor" href="#structured-logging">§</a>结构化日志</h3>
+<p>如果启用 <code>kv</code> 特性，就可以将结构化值与日志记录项关联起来。沿用前面的示例，除了格式化消息中已有的内容外，我们还可以包含一些额外的上下文：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>log::{info, warn};
+
+<span class="kw">pub fn </span>shave_the_yak(yak: <span class="kw-2">&amp;mut </span>Yak) {
+    <span class="macro">info!</span>(target: <span class="string">"yak_events"</span>, yak:serde; <span class="string">"Commencing yak shaving"</span>);
+
+    <span class="kw">loop </span>{
+        <span class="kw">match </span>find_a_razor() {
+            <span class="prelude-val">Ok</span>(razor) =&gt; {
+                <span class="macro">info!</span>(razor; <span class="string">"Razor located"</span>);
+                yak.shave(razor);
+                <span class="kw">break</span>;
+            }
+            <span class="prelude-val">Err</span>(e) =&gt; {
+                <span class="macro">warn!</span>(e:err; <span class="string">"Unable to locate a razor, retrying"</span>);
+            }
+        }
+    }
+}</code></pre></div>
+<p>更多详情请参阅 [<code>kv</code>] 模块文档。</p>
+<h2 id="available-logging-implementations"><a class="doc-anchor" href="#available-logging-implementations">§</a>可用的日志实现</h2>
+<p>为了产生日志输出，可执行程序必须使用与该门面兼容的日志记录器实现。有许多可用的实现可供选择，以下是其中最受欢迎的一些：</p>
+<ul>
+<li>Simple minimal loggers:
+<ul>
+<li><a href="https://docs.rs/env_logger/*/env_logger/">env_logger</a></li>
+<li><a href="https://docs.rs/colog/*/colog/">colog</a></li>
+<li><a href="https://github.com/borntyping/rust-simple_logger">simple_logger</a></li>
+<li><a href="https://github.com/drakulix/simplelog.rs">simplelog</a></li>
+<li><a href="https://docs.rs/pretty_env_logger/*/pretty_env_logger/">pretty_env_logger</a></li>
+<li><a href="https://docs.rs/stderrlog/*/stderrlog/">stderrlog</a></li>
+<li><a href="https://docs.rs/flexi_logger/*/flexi_logger/">flexi_logger</a></li>
+<li><a href="https://docs.rs/call_logger/*/call_logger/">call_logger</a></li>
+<li><a href="https://docs.rs/std-logger/*/std_logger/">std-logger</a></li>
+<li><a href="https://docs.rs/structured-logger/latest/structured_logger/">structured-logger</a></li>
+<li><a href="https://docs.rs/clang_log/latest/clang_log">clang_log</a></li>
+<li><a href="https://docs.rs/ftail/latest/ftail">ftail</a></li>
+</ul>
+</li>
+<li>Complex configurable frameworks:
+<ul>
+<li><a href="https://docs.rs/log4rs/*/log4rs/">log4rs</a></li>
+<li><a href="https://docs.rs/logforth/*/logforth/">logforth</a></li>
+<li><a href="https://docs.rs/fern/*/fern/">fern</a></li>
+<li><a href="https://docs.rs/spdlog-rs/*/spdlog/">spdlog-rs</a></li>
+</ul>
+</li>
+<li>Adaptors for other facilities:
+<ul>
+<li><a href="https://docs.rs/syslog/*/syslog/">syslog</a></li>
+<li><a href="https://docs.rs/slog-stdlog/*/slog_stdlog/">slog-stdlog</a></li>
+<li><a href="https://docs.rs/systemd-journal-logger/*/systemd_journal_logger/">systemd-journal-logger</a></li>
+<li><a href="https://docs.rs/android_log/*/android_log/">android_log</a></li>
+<li><a href="https://docs.rs/win_dbg_logger/*/win_dbg_logger/">win_dbg_logger</a></li>
+<li><a href="https://docs.rs/db_logger/*/db_logger/">db_logger</a></li>
+<li><a href="https://docs.rs/log-to-defmt/*/log_to_defmt/">log-to-defmt</a></li>
+<li><a href="https://docs.rs/logcontrol-log/*/logcontrol_log/">logcontrol-log</a></li>
+</ul>
+</li>
+<li>For WebAssembly binaries:
+<ul>
+<li><a href="https://docs.rs/console_log/*/console_log/">console_log</a></li>
+</ul>
+</li>
+<li>For dynamic libraries:
+<ul>
+<li>你可能需要为 <code>log</code> 构建一个 FFI 安全的封装，以便在你的库中进行初始化</li>
+</ul>
+</li>
+<li>Utilities:
+<ul>
+<li><a href="https://docs.rs/log_err/*/log_err/">log_err</a></li>
+<li><a href="https://docs.rs/log-reload/*/log_reload/">log-reload</a></li>
+<li><a href="https://docs.rs/alterable_logger/*/alterable_logger">alterable_logger</a></li>
+</ul>
+</li>
+</ul>
+<h2 id="implementing-a-logger"><a class="doc-anchor" href="#implementing-a-logger">§</a>实现日志记录器</h2>
+<p>日志记录器通过实现 <a href="trait.Log.html"><code>Log</code></a> Trait 来提供功能。下面是一个非常基础的示例，它只是将所有级别为 <a href="enum.Level.html"><code>Error</code></a>、<a href="enum.Level.html"><code>Warn</code></a> 或 <a href="enum.Level.html"><code>Info</code></a> 的消息记录到标准输出：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>log::{Record, Level, Metadata};
+
+<span class="kw">struct </span>SimpleLogger;
+
+<span class="kw">impl </span>log::Log <span class="kw">for </span>SimpleLogger {
+    <span class="kw">fn </span>enabled(<span class="kw-2">&amp;</span><span class="self">self</span>, metadata: <span class="kw-2">&amp;</span>Metadata) -&gt; bool {
+        metadata.level() &lt;= Level::Info
+    }
+
+    <span class="kw">fn </span>log(<span class="kw-2">&amp;</span><span class="self">self</span>, record: <span class="kw-2">&amp;</span>Record) {
+        <span class="kw">if </span><span class="self">self</span>.enabled(record.metadata()) {
+            <span class="macro">println!</span>(<span class="string">"{} - {}"</span>, record.level(), record.args());
+        }
+    }
+
+    <span class="kw">fn </span>flush(<span class="kw-2">&amp;</span><span class="self">self</span>) {}
+}
+</code></pre></div>
+<p>通过调用 <a href="fn.set_logger.html"><code>set_logger</code></a> 函数来安装日志记录器。同时需要通过 <a href="fn.set_max_level.html"><code>set_max_level</code></a> 函数调整最大日志级别。日志门面会利用这一点作为优化，以提升被禁用级别下日志消息的处理性能。设置该级别非常重要，因为其默认值为 <a href="enum.LevelFilter.html"><code>Off</code></a>，这意味着任何日志消息都不会被捕获！对于我们的示例日志记录器，我们需要将最大日志级别设置为 <a href="enum.LevelFilter.html"><code>Info</code></a>，因为我们会忽略任何 <a href="enum.Level.html"><code>Debug</code></a> 或 <a href="enum.Level.html"><code>Trace</code></a> 级别的日志消息。日志实现应提供一个封装了对 <a href="fn.set_logger.html"><code>set_logger</code></a> 和 <a href="fn.set_max_level.html"><code>set_max_level</code></a> 调用的函数，以处理日志记录器的初始化：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>log::{SetLoggerError, LevelFilter};
+
+<span class="kw">static </span>LOGGER: SimpleLogger = SimpleLogger;
+
+<span class="kw">pub fn </span>init() -&gt; <span class="prelude-ty">Result</span>&lt;(), SetLoggerError&gt; {
+    log::set_logger(<span class="kw-2">&amp;</span>LOGGER)
+        .map(|()| log::set_max_level(LevelFilter::Info))
+}</code></pre></div>
+<p>在运行时调整自身配置的实现也应注意同步调整最大日志级别。</p>
+<h2 id="use-with-alloc"><a class="doc-anchor" href="#use-with-alloc">§</a>与 <code>alloc</code> 配合使用</h2>
+<p><code>set_logger</code> 要求你提供一个 <code>&amp;'static Log</code>，如果你的日志记录器依赖某些运行时配置，这可能很难获取。<code>set_boxed_logger</code> 函数在启用 <code>alloc</code> Cargo 特性时可用。它与 <code>set_logger</code> 相同，不同之处在于它接受 <code>Box&lt;Log&gt;</code> 而非 <code>&amp;'static Log</code>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">pub fn </span>init() -&gt; <span class="prelude-ty">Result</span>&lt;(), SetLoggerError&gt; {
+    log::set_boxed_logger(Box::new(SimpleLogger))
+        .map(|()| log::set_max_level(LevelFilter::Info))
+}</code></pre></div><h2 id="compile-time-filters"><a class="doc-anchor" href="#compile-time-filters">§</a>编译期过滤器</h2>
+<p>通过启用以下任一 Cargo 特性，可以在编译期静态禁用相应的日志级别：</p>
+<ul>
+<li><code>max_level_off</code></li>
+<li><code>max_level_error</code></li>
+<li><code>max_level_warn</code></li>
+<li><code>max_level_info</code></li>
+<li><code>max_level_debug</code></li>
+<li><code>max_level_trace</code></li>
+</ul>
+<p>对已禁用级别的日志调用将被跳过，甚至不会出现在最终生成的二进制文件中。这些特性控制 <code>STATIC_MAX_LEVEL</code> 常量的值。日志宏在记录消息之前会检查此值。默认情况下，不会禁用任何级别。</p>
+<p>可以通过以下特性仅针对 release 构建覆盖此级别：</p>
+<ul>
+<li><code>release_max_level_off</code></li>
+<li><code>release_max_level_error</code></li>
+<li><code>release_max_level_warn</code></li>
+<li><code>release_max_level_info</code></li>
+<li><code>release_max_level_debug</code></li>
+<li><code>release_max_level_trace</code></li>
+</ul>
+<p>库应避免使用最大级别特性，因为它们是全局性的，一旦设置便无法更改。</p>
+<p>例如，一个 crate 可以通过以下配置在 debug 构建中禁用 trace 级别日志，并在 release 构建中禁用 trace、debug 和 info 级别日志：</p>
+<div class="example-wrap"><pre class="language-toml"><code>[dependencies]
+log = { version = &quot;0.4&quot;, features = [&quot;max_level_debug&quot;, &quot;release_max_level_warn&quot;] }</code></pre></div><h2 id="crate-feature-flags"><a class="doc-anchor" href="#crate-feature-flags">§</a>Crate 特性标志</h2>
+<p>除过滤器外，还提供以下 crate 特性标志。它们在你的 <code>Cargo.toml</code> 中进行配置。</p>
+<ul>
+<li><code>alloc</code> 启用对 <code>alloc::boxed::Box</code> 和 <code>set_boxed_logger</code> 的使用。</li>
+<li><code>std</code> 启用 <code>alloc</code>，并允许使用 <code>std</code> crate 替代默认的 <code>core</code>。它同时也会启用对 <code>std::error</code> 的使用。</li>
+<li><code>serde</code> 启用对 <code>Level</code> 和 <code>LevelFilter</code> 的序列化与反序列化支持。</li>
+</ul>
+<div class="example-wrap"><pre class="language-toml"><code>[dependencies]
+log = { version = &quot;0.4&quot;, features = [&quot;std&quot;, &quot;serde&quot;] }</code></pre></div><h2 id="version-compatibility"><a class="doc-anchor" href="#version-compatibility">§</a>版本兼容性</h2>
+<p><code>log</code> crate 的 0.3 和 0.4 版本几乎完全兼容。使用 <code>log</code> 0.3 记录的日志消息会透明地转发给使用 <code>log</code> 0.4 的日志记录器实现。使用 <code>log</code> 0.4 记录的日志消息也能转发给使用 <code>log</code> 0.3 的日志记录器实现，但遗憾的是与该消息关联的模块路径和文件名信息将会丢失。</p>
+</div></details><h2 id="macros" class="section-header">宏<a href="#macros" class="anchor">§</a></h2><dl class="item-table"><dt><a class="macro" href="macro.debug.html" title="macro log::debug">debug</a></dt><dd>以 debug 级别记录一条消息。</dd><dt><a class="macro" href="macro.error.html" title="macro log::error">error</a></dt><dd>以 error 级别记录一条消息。</dd><dt><a class="macro" href="macro.info.html" title="macro log::info">info</a></dt><dd>以 info 级别记录一条消息。</dd><dt><a class="macro" href="macro.log.html" title="macro log::log">log</a></dt><dd>标准日志宏。</dd><dt><a class="macro" href="macro.log_enabled.html" title="macro log::log_enabled">log_<wbr>enabled</a></dt><dd>判断在该模块中以指定级别记录的消息是否会被实际记录。</dd><dt><a class="macro" href="macro.trace.html" title="macro log::trace">trace</a></dt><dd>以 trace 级别记录一条消息。</dd><dt><a class="macro" href="macro.warn.html" title="macro log::warn">warn</a></dt><dd>以 warn 级别记录一条消息。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Metadata.html" title="struct log::Metadata">Metadata</a></dt><dd>关于日志消息的元数据。</dd><dt><a class="struct" href="struct.MetadataBuilder.html" title="struct log::MetadataBuilder">Metadata<wbr>Builder</a></dt><dd><a href="struct.Metadata.html"><code>Metadata</code></a> 的构建器。</dd><dt><a class="struct" href="struct.ParseLevelError.html" title="struct log::ParseLevelError">Parse<wbr>Level<wbr>Error</a></dt><dd>当字符串不匹配任何日志级别时，由 <a href="https://doc.rust-lang.org/std/str/trait.FromStr.html#tymethod.from_str"><code>from_str</code></a> 返回的类型。</dd><dt><a class="struct" href="struct.Record.html" title="struct log::Record">Record</a></dt><dd>日志消息的“载荷”。</dd><dt><a class="struct" href="struct.RecordBuilder.html" title="struct log::RecordBuilder">Record<wbr>Builder</a></dt><dd><a href="struct.Record.html"><code>Record</code></a> 的构建器。</dd><dt><a class="struct" href="struct.SetLoggerError.html" title="struct log::SetLoggerError">SetLogger<wbr>Error</a></dt><dd>如果 <a href="fn.set_logger.html"><code>set_logger</code></a> 已被调用过，则由 <a href="fn.set_logger.html"><code>set_logger</code></a> 返回的类型。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.Level.html" title="enum log::Level">Level</a></dt><dd>表示日志记录器可用详细程度的枚举。</dd><dt><a class="enum" href="enum.LevelFilter.html" title="enum log::LevelFilter">Level<wbr>Filter</a></dt><dd>表示日志记录器可用详细级别过滤器的枚举。</dd></dl><h2 id="constants" class="section-header">常量<a href="#constants" class="anchor">§</a></h2><dl class="item-table"><dt><a class="constant" href="constant.STATIC_MAX_LEVEL.html" title="constant log::STATIC_MAX_LEVEL">STATIC_<wbr>MAX_<wbr>LEVEL</a></dt><dd>静态解析的最大日志级别。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.Log.html" title="trait log::Log">Log</a></dt><dd>封装日志记录器所需操作的 Trait。</dd></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.logger.html" title="fn log::logger">logger</a></dt><dd>返回指向日志记录器的引用。</dd><dt><a class="fn" href="fn.max_level.html" title="fn log::max_level">max_<wbr>level</a></dt><dd>返回当前的最大日志级别。</dd><dt><a class="fn" href="fn.set_boxed_logger.html" title="fn log::set_boxed_logger">set_<wbr>boxed_<wbr>logger</a></dt><dd>将全局日志记录器设置为 <code>Box&lt;Log&gt;</code>。</dd><dt><a class="fn" href="fn.set_logger.html" title="fn log::set_logger">set_<wbr>logger</a></dt><dd>将全局日志记录器设置为 <code>&amp;'static Log</code>。</dd><dt><a class="fn" href="fn.set_logger_racy.html" title="fn log::set_logger_racy">set_<wbr>logger_<wbr>racy</a><sup title="unsafe 函数">⚠</sup></dt><dd><a href="fn.set_logger.html"><code>set_logger</code></a> 的非线程安全版本。</dd><dt><a class="fn" href="fn.set_max_level.html" title="fn log::set_max_level">set_<wbr>max_<wbr>level</a></dt><dd>设置全局最大日志级别。</dd><dt><a class="fn" href="fn.set_max_level_racy.html" title="fn log::set_max_level_racy">set_<wbr>max_<wbr>level_<wbr>racy</a><sup title="unsafe 函数">⚠</sup></dt><dd><a href="fn.set_max_level.html"><code>set_max_level</code></a> 的非线程安全版本。</dd></dl></section></div></main></body></html>

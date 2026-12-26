@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="以字节为单位返回类型的大小。"><title>size_of 位于 wasmtime_environ::__core::mem - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">size_of</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">size_of</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#size-of-reprc-items" title="Size of `#[repr(C)]` items">Size of <code>#[repr(C)]</code> items</a><ul><li><a href="#size-of-structs" title="Size of Structs">Size of Structs</a></li><li><a href="#size-of-enums" title="Size of Enums">Size of Enums</a></li><li><a href="#size-of-unions" title="Size of Unions">Size of Unions</a></li></ul></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>mem</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">mem</a></div><h1>函数 <span class="fn">size_of</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0, const since 1.24.0">1.6.0 (const: 1.24.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/mod.rs.html#375">源码</a> </span></div><pre class="rust item-decl"><code>pub const fn size_of&lt;T&gt;() -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>以字节为单位返回类型的大小。</p>
+<p>更具体地说，这是包含对齐填充在内的、以该元素类型构成的数组中连续元素之间的字节偏移量。因此，对于任意类型 <code>T</code> 和长度 <code>n</code>，<code>[T; n]</code> 的大小为 <code>n * size_of::&lt;T&gt;()</code>。</p>
+<p>一般而言，类型的大小在不同编译之间并不稳定，但原生类型等特定类型是稳定的。</p>
+<p>下表给出了原生类型的大小。</p>
+<div class="table"><table><thead><tr><th>类型</th><th><code>size_of::&lt;Type&gt;()</code></th></tr></thead><tbody>
+<tr><td>()</td><td>0</td></tr>
+<tr><td>bool</td><td>1</td></tr>
+<tr><td>u8</td><td>1</td></tr>
+<tr><td>u16</td><td>2</td></tr>
+<tr><td>u32</td><td>4</td></tr>
+<tr><td>u64</td><td>8</td></tr>
+<tr><td>u128</td><td>16</td></tr>
+<tr><td>i8</td><td>1</td></tr>
+<tr><td>i16</td><td>2</td></tr>
+<tr><td>i32</td><td>4</td></tr>
+<tr><td>i64</td><td>8</td></tr>
+<tr><td>i128</td><td>16</td></tr>
+<tr><td>f32</td><td>4</td></tr>
+<tr><td>f64</td><td>8</td></tr>
+<tr><td>char</td><td>4</td></tr>
+</tbody></table>
+</div>
+<p>此外，<code>usize</code> 和 <code>isize</code> 具有相同的大小。</p>
+<p>类型 <a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html" title="primitive pointer"><code>*const T</code></a>、<code>&amp;T</code>、<a href="../../std/boxed/struct.Box.html"><code>Box&lt;T&gt;</code></a>、<a href="../option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option"><code>Option&lt;&amp;T&gt;</code></a> 和 <code>Option&lt;Box&lt;T&gt;&gt;</code> 都具有相同的大小。如果 <code>T</code> 是 <code>Sized</code>，则所有这些类型都与 <code>usize</code> 具有相同的大小。</p>
+<p>指针的可变性不会改变其大小。因此，<code>&amp;T</code> 和 <code>&amp;mut T</code> 具有相同的大小。<code>*const T</code> 和 <code>*mut T</code> 同样如此。</p>
+<h2 id="size-of-reprc-items"><a class="doc-anchor" href="#size-of-reprc-items">§</a><code>#[repr(C)]</code> 项的大小</h2>
+<p>项的 <code>C</code> 表示具有确定的布局。在此布局下，只要所有字段的大小稳定，项的大小也是稳定的。</p>
+<h3 id="size-of-structs"><a class="doc-anchor" href="#size-of-structs">§</a>结构体的大小</h3>
+<p>对于 <code>struct</code>，其大小由以下算法确定。</p>
+<p>按声明顺序遍历结构体中的每个字段：</p>
+<ol>
+<li>加上该字段的大小。</li>
+<li>将当前大小向上取整为下一个字段的 <a href="fn.align_of.html" title="fn wasmtime_environ::__core::mem::align_of">alignment</a> 的最近倍数。</li>
+</ol>
+<p>最后，将结构体的大小向上取整为其 <a href="fn.align_of.html" title="fn wasmtime_environ::__core::mem::align_of">alignment</a> 的最近倍数。结构体的对齐通常是其所有字段中最大的对齐；这可以通过使用 <code>repr(align(N))</code> 来更改。</p>
+<p>与 <code>C</code> 不同，零大小结构体的大小不会向上取整为 1 字节。</p>
+<h3 id="size-of-enums"><a class="doc-anchor" href="#size-of-enums">§</a>枚举的大小</h3>
+<p>除判别值外不携带任何数据的枚举，在其编译所针对的平台上与 C 枚举具有相同的大小。</p>
+<h3 id="size-of-unions"><a class="doc-anchor" href="#size-of-unions">§</a>联合体的大小</h3>
+<p>联合体的大小为其最大字段的大小。</p>
+<p>与 <code>C</code> 不同，零大小联合体的大小不会向上取整为 1 字节。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// Some primitives
+</span><span class="macro">assert_eq!</span>(<span class="number">4</span>, size_of::&lt;i32&gt;());
+<span class="macro">assert_eq!</span>(<span class="number">8</span>, size_of::&lt;f64&gt;());
+<span class="macro">assert_eq!</span>(<span class="number">0</span>, size_of::&lt;()&gt;());
+
+<span class="comment">// Some arrays
+</span><span class="macro">assert_eq!</span>(<span class="number">8</span>, size_of::&lt;[i32; <span class="number">2</span>]&gt;());
+<span class="macro">assert_eq!</span>(<span class="number">12</span>, size_of::&lt;[i32; <span class="number">3</span>]&gt;());
+<span class="macro">assert_eq!</span>(<span class="number">0</span>, size_of::&lt;[i32; <span class="number">0</span>]&gt;());
+
+
+<span class="comment">// Pointer size equality
+</span><span class="macro">assert_eq!</span>(size_of::&lt;<span class="kw-2">&amp;</span>i32&gt;(), size_of::&lt;<span class="kw-2">*const </span>i32&gt;());
+<span class="macro">assert_eq!</span>(size_of::&lt;<span class="kw-2">&amp;</span>i32&gt;(), size_of::&lt;Box&lt;i32&gt;&gt;());
+<span class="macro">assert_eq!</span>(size_of::&lt;<span class="kw-2">&amp;</span>i32&gt;(), size_of::&lt;<span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>i32&gt;&gt;());
+<span class="macro">assert_eq!</span>(size_of::&lt;Box&lt;i32&gt;&gt;(), size_of::&lt;<span class="prelude-ty">Option</span>&lt;Box&lt;i32&gt;&gt;&gt;());</code></pre></div>
+<p>使用 <code>#[repr(C)]</code>。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[repr(C)]
+</span><span class="kw">struct </span>FieldStruct {
+    first: u8,
+    second: u16,
+    third: u8
+}
+
+<span class="comment">// The size of the first field is 1, so add 1 to the size. Size is 1.
+// The alignment of the second field is 2, so add 1 to the size for padding. Size is 2.
+// The size of the second field is 2, so add 2 to the size. Size is 4.
+// The alignment of the third field is 1, so add 0 to the size for padding. Size is 4.
+// The size of the third field is 1, so add 1 to the size. Size is 5.
+// Finally, the alignment of the struct is 2 (because the largest alignment amongst its
+// fields is 2), so add 1 to the size for padding. Size is 6.
+</span><span class="macro">assert_eq!</span>(<span class="number">6</span>, size_of::&lt;FieldStruct&gt;());
+
+<span class="attr">#[repr(C)]
+</span><span class="kw">struct </span>TupleStruct(u8, u16, u8);
+
+<span class="comment">// Tuple structs follow the same rules.
+</span><span class="macro">assert_eq!</span>(<span class="number">6</span>, size_of::&lt;TupleStruct&gt;());
+
+<span class="comment">// Note that reordering the fields can lower the size. We can remove both padding bytes
+// by putting `third` before `second`.
+</span><span class="attr">#[repr(C)]
+</span><span class="kw">struct </span>FieldStructOptimized {
+    first: u8,
+    third: u8,
+    second: u16
+}
+
+<span class="macro">assert_eq!</span>(<span class="number">4</span>, size_of::&lt;FieldStructOptimized&gt;());
+
+<span class="comment">// Union size is the size of the largest field.
+</span><span class="attr">#[repr(C)]
+</span><span class="kw">union </span>ExampleUnion {
+    smaller: u8,
+    larger: u16
+}
+
+<span class="macro">assert_eq!</span>(<span class="number">2</span>, size_of::&lt;ExampleUnion&gt;());</code></pre></div></div></details></section></div></main></body></html>

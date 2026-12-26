@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用于堆分配的 `Box&lt;T&gt;` 类型。"><title>allocator_api2::boxed - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="allocator_api2" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module boxed</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../allocator_api2/index.html">allocator_<wbr>api2</a><span class="version">0.2.20</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module boxed</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#examples" title="Examples">Examples</a></li><li><a href="#memory-layout" title="Memory layout">Memory layout</a></li><li><a href="#considerations-for-unsafe-code" title="Considerations for unsafe code">Considerations for unsafe code</a></li></ul><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">所属 Crate allocator_<wbr>api2</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">allocator_api2</a></div><h1>模块 <span>boxed</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/allocator_api2/stable/boxed.rs.html#1-2269">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用于堆分配的 <code>Box&lt;T&gt;</code> 类型。</p>
+<p><a href="struct.Box.html" title="struct allocator_api2::boxed::Box"><code>Box&lt;T&gt;</code></a>（通常简称为“box”）提供了 Rust 中最简单的堆分配形式。Box 拥有该内存分配的所有权，并在离开作用域时丢弃其内容。Box 还确保其分配的内存永远不会超过 <code>isize::MAX</code> 字节。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>通过创建 <a href="struct.Box.html" title="struct allocator_api2::boxed::Box"><code>Box</code></a> 将值从栈移动到堆：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>val: u8 = <span class="number">5</span>;
+<span class="kw">let </span>boxed: Box&lt;u8&gt; = Box::new(val);</code></pre></div>
+<p>通过 <a href="https://doc.rust-lang.org/1.101.0/core/ops/deref/trait.Deref.html" title="trait core::ops::deref::Deref">dereferencing</a> 将值从 <a href="struct.Box.html" title="struct allocator_api2::boxed::Box"><code>Box</code></a> 移回栈：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>boxed: Box&lt;u8&gt; = Box::new(<span class="number">5</span>);
+<span class="kw">let </span>val: u8 = <span class="kw-2">*</span>boxed;</code></pre></div>
+<p>创建递归数据结构：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Debug)]
+</span><span class="kw">enum </span>List&lt;T&gt; {
+    Cons(T, Box&lt;List&lt;T&gt;&gt;),
+    Nil,
+}
+
+<span class="kw">let </span>list: List&lt;i32&gt; = List::Cons(<span class="number">1</span>, Box::new(List::Cons(<span class="number">2</span>, Box::new(List::Nil))));
+<span class="macro">println!</span>(<span class="string">"{list:?}"</span>);</code></pre></div>
+<p>这将打印 <code>Cons(1, Cons(2, Nil))</code>。</p>
+<p>递归结构必须进行装箱，因为如果 <code>Cons</code> 的定义如下所示：</p>
+
+<div class="example-wrap compile_fail"><a href="#" class="tooltip" title="This example deliberately fails to compile">ⓘ</a><pre class="rust rust-example-rendered"><code>Cons(T, List&lt;T&gt;),</code></pre></div>
+<p>这样行不通。这是因为 <code>List</code> 的大小取决于列表中有多少个元素，因此我们不知道要为 <code>Cons</code> 分配多少内存。通过引入具有确定大小的 <a href="struct.Box.html" title="struct allocator_api2::boxed::Box"><code>Box&lt;T&gt;</code></a>，我们就能知道 <code>Cons</code> 需要多大。</p>
+<h2 id="memory-layout"><a class="doc-anchor" href="#memory-layout">§</a>内存布局</h2>
+<p>对于非零大小的值，<a href="struct.Box.html" title="struct allocator_api2::boxed::Box"><code>Box</code></a> 将使用 <a href="../alloc/struct.Global.html" title="struct allocator_api2::alloc::Global"><code>Global</code></a> 分配器进行内存分配。只要与分配器配合使用的 <a href="../alloc/struct.Layout.html" title="struct allocator_api2::alloc::Layout"><code>Layout</code></a> 对该类型是正确的，就可以在 <a href="struct.Box.html" title="struct allocator_api2::boxed::Box"><code>Box</code></a> 与使用 <a href="../alloc/struct.Global.html" title="struct allocator_api2::alloc::Global"><code>Global</code></a> 分配器分配的裸指针之间进行双向转换。更确切地说，若 <code>value: *mut T</code> 是使用 <a href="../alloc/struct.Global.html" title="struct allocator_api2::alloc::Global"><code>Global</code></a> 分配器以 <code>Layout::for_value(&amp;*value)</code> 分配的，便可以使用 <a href="struct.Box.html#method.from_raw" title="associated function allocator_api2::boxed::Box::from_raw"><code>Box::&lt;T&gt;::from_raw(value)</code></a> 将其转换为装箱。反之，通过 <a href="struct.Box.html#method.into_raw" title="associated function allocator_api2::boxed::Box::into_raw"><code>Box::&lt;T&gt;::into_raw</code></a> 获取的 <code>value: *mut T</code>，其底层内存可以使用 <a href="../alloc/struct.Global.html" title="struct allocator_api2::alloc::Global"><code>Global</code></a> 分配器并以 <a href="../alloc/struct.Layout.html#method.for_value" title="associated function allocator_api2::alloc::Layout::for_value"><code>Layout::for_value(&amp;*value)</code></a> 进行释放。</p>
+<p>对于零大小的值，<code>Box</code> 指针仍然必须对读写操作保持 <a href="https://doc.rust-lang.org/1.101.0/core/ptr/index.html#safety" title="mod core::ptr">valid</a> 且充分对齐。特别地，将任何已对齐的非零整数字面量转换为裸指针会产生一个有效指针，但指向先前已分配但随后已被释放的内存的指针则是无效的。如果无法使用 <code>Box::new</code>，构造指向零大小类型（ZST）的 Box 的推荐方式是使用 <a href="https://doc.rust-lang.org/1.101.0/core/ptr/non_null/struct.NonNull.html#method.dangling" title="associated function core::ptr::non_null::NonNull::dangling"><code>ptr::NonNull::dangling</code></a>。</p>
+<p>只要 <code>T: Sized</code>，<code>Box&lt;T&gt;</code> 就保证表示为单个指针，并且与 C 指针（即 C 类型 <code>T*</code>）在 ABI 上兼容。这意味着如果你有将被 C 代码调用的 extern “C” Rust 函数，你可以使用 <code>Box&lt;T&gt;</code> 类型定义这些 Rust 函数，并在 C 端使用 <code>T*</code> 作为对应类型。举个例子，考虑下面这个声明了用于创建和销毁某种 <code>Foo</code> 值的函数的 C 头文件：</p>
+<div class="example-wrap"><pre class="language-c"><code>/* C header */
+
+/* Returns ownership to the caller */
+struct Foo* foo_new(void);
+
+/* Takes ownership from the caller; no-op when invoked with null */
+void foo_delete(struct Foo*);</code></pre></div>
+<p>这两个函数可以用 Rust 实现如下。在这里，来自 C 的 <code>struct Foo*</code> 类型被转换为 <code>Box&lt;Foo&gt;</code>，后者体现了所有权约束。另请注意，<code>foo_delete</code> 的可空参数在 Rust 中表示为 <code>Option&lt;Box&lt;Foo&gt;&gt;</code>，因为 <code>Box&lt;Foo&gt;</code> 不能为空。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[repr(C)]
+</span><span class="kw">pub struct </span>Foo;
+
+<span class="attr">#[no_mangle]
+</span><span class="kw">pub extern </span><span class="string">"C" </span><span class="kw">fn </span>foo_new() -&gt; Box&lt;Foo&gt; {
+    Box::new(Foo)
+}
+
+<span class="attr">#[no_mangle]
+</span><span class="kw">pub extern </span><span class="string">"C" </span><span class="kw">fn </span>foo_delete(<span class="kw">_</span>: <span class="prelude-ty">Option</span>&lt;Box&lt;Foo&gt;&gt;) {}</code></pre></div>
+<p>尽管 <code>Box&lt;T&gt;</code> 与 C 指针具有相同的表示形式和 C ABI，但这并不意味着你可以将任意的 <code>T*</code> 转换为 <code>Box&lt;T&gt;</code> 并期望一切正常工作。<code>Box&lt;T&gt;</code> 值始终是充分对齐的非空指针。此外，<code>Box&lt;T&gt;</code> 的析构函数会尝试使用全局分配器释放该值。通常，最佳实践是仅对源自全局分配器的指针使用 <code>Box&lt;T&gt;</code>。</p>
+<p><strong>重要提示：</strong>至少就目前而言，对于在 C 中定义但从 Rust 调用的函数，应避免使用 <code>Box&lt;T&gt;</code> 类型。在这些情况下，你应尽可能直接镜像 C 类型。在 C 定义仅使用 <code>T*</code> 的地方使用像 <code>Box&lt;T&gt;</code> 这样的类型可能会导致未定义行为，正如 <a href="https://github.com/rust-lang/unsafe-code-guidelines/issues/198">rust-lang/unsafe-code-guidelines#198</a> 中所述。</p>
+<h2 id="considerations-for-unsafe-code"><a class="doc-anchor" href="#considerations-for-unsafe-code">§</a>不安全代码的注意事项</h2>
+<p><strong>警告：本节内容并非规范性说明，可能会发生变化，未来甚至可能会放宽！它只是对编译器当前所实现规则的简化总结。</strong></p>
+<p><code>Box&lt;T&gt;</code> 的别名规则与 <code>&amp;mut T</code> 相同。<code>Box&lt;T&gt;</code> 断言其内容的唯一性。在一个装箱被修改过、被移动过，或被借用为 <code>&amp;mut T</code> 之后，再使用从该装箱派生出的裸指针是不允许的。有关在不安全代码中使用装箱的更多指导，请参阅 <a href="https://github.com/rust-lang/unsafe-code-guidelines/issues/326">rust-lang/unsafe-code-guidelines#326</a>。</p>
+</div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Box.html" title="struct allocator_api2::boxed::Box">Box</a></dt><dd>用于堆分配的指针类型。</dd></dl></section></div></main></body></html>

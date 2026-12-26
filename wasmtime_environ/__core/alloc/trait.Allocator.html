@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="`Allocator` 的实现可以分配、扩大、缩小和释放通过 `Layout` 描述的任意数据块。"><title>Allocator 位于 wasmtime_environ::__core::alloc - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc trait"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Allocator</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Allocator</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#examples" title="Examples">Examples</a><ul><li><a href="#implementation-requirements" title="Implementation Requirements">Implementation Requirements</a></li></ul></li><li><a href="#safety" title="Safety">Safety</a></li></ul><h3><a href="#required-methods">必需方法</a></h3><ul class="block"><li><a href="#tymethod.allocate" title="allocate">allocate</a></li><li><a href="#tymethod.deallocate" title="deallocate">deallocate</a></li></ul><h3><a href="#provided-methods">提供方法</a></h3><ul class="block"><li><a href="#method.allocate_zeroed" title="allocate_zeroed">allocate_zeroed</a></li><li><a href="#method.grow" title="grow">grow</a></li><li><a href="#method.grow_zeroed" title="grow_zeroed">grow_zeroed</a></li><li><a href="#method.shrink" title="shrink">shrink</a></li></ul><h3><a href="#dyn-compatibility">Dyn 兼容性</a></h3><h3><a href="#implementors">实现者</a></h3></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>alloc</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">alloc</a></div><h1>Trait <span class="trait">Allocator</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.100.0, const unstable">1.100.0 (const: <a href="https://github.com/rust-lang/rust/issues/79597" title="Tracking issue for const_heap">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/mod.rs.html#235">源码</a> </span></div><pre class="rust item-decl"><code>pub unsafe trait Allocator {
+    // Required methods
+    fn <a href="#tymethod.allocate" class="fn">allocate</a>(&amp;self, layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>]&gt;, <a class="struct" href="struct.AllocError.html" title="struct wasmtime_environ::__core::alloc::AllocError">AllocError</a>&gt;;
+<span class="item-spacer"></span>    unsafe fn <a href="#tymethod.deallocate" class="fn">deallocate</a>(&amp;self, ptr: <a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>&gt;, layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>);
+
+    // Provided methods
+    fn <a href="#method.allocate_zeroed" class="fn">allocate_zeroed</a>(
+        &amp;self,
+        layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+    ) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>]&gt;, <a class="struct" href="struct.AllocError.html" title="struct wasmtime_environ::__core::alloc::AllocError">AllocError</a>&gt; { ... }
+<span class="item-spacer"></span>    unsafe fn <a href="#method.grow" class="fn">grow</a>(
+        &amp;self,
+        ptr: <a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>&gt;,
+        old_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+        new_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+    ) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>]&gt;, <a class="struct" href="struct.AllocError.html" title="struct wasmtime_environ::__core::alloc::AllocError">AllocError</a>&gt; { ... }
+<span class="item-spacer"></span>    unsafe fn <a href="#method.grow_zeroed" class="fn">grow_zeroed</a>(
+        &amp;self,
+        ptr: <a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>&gt;,
+        old_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+        new_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+    ) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>]&gt;, <a class="struct" href="struct.AllocError.html" title="struct wasmtime_environ::__core::alloc::AllocError">AllocError</a>&gt; { ... }
+<span class="item-spacer"></span>    unsafe fn <a href="#method.shrink" class="fn">shrink</a>(
+        &amp;self,
+        ptr: <a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>&gt;,
+        old_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+        new_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+    ) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>]&gt;, <a class="struct" href="struct.AllocError.html" title="struct wasmtime_environ::__core::alloc::AllocError">AllocError</a>&gt; { ... }
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p><code>Allocator</code> 的实现可以分配、扩大、缩小和释放通过 <a href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout"><code>Layout</code></a> 描述的任意数据块。</p>
+<p><code>Allocator</code> 主要设计为在零大小类型（ZST）、引用或智能指针上实现，但只要能维持必要的保证，也可以直接在拥有底层内存的类型上实现。一般而言，为了保持正确性，类型 <code>MyAlloc([u8; N])</code> 的分配器必须被固定（Pin）或以其他方式设为不可移动，才能被健全地创建。</p>
+<p>与 <a href="trait.GlobalAlloc.html" title="trait wasmtime_environ::__core::alloc::GlobalAlloc"><code>GlobalAlloc</code></a> 不同，<code>Allocator</code> 允许零大小的内存分配。如果底层分配器不支持此行为（如 jemalloc）或通过返回空指针（例如 <code>libc::malloc</code>）来响应，则实现必须对此进行捕获处理。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>用于跟踪现有内存分配次数的示例：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::alloc::{AllocError, Allocator, Layout, System};
+<span class="kw">use </span>std::ptr::NonNull;
+<span class="kw">use </span>std::sync::atomic::{AtomicUsize, Ordering};
+
+<span class="kw">static </span>LIVE_ALLOCATIONS: AtomicUsize = AtomicUsize::new(<span class="number">0</span>);
+
+<span class="kw">struct </span>CountingAllocator;
+
+<span class="kw">unsafe impl </span>Allocator <span class="kw">for </span>CountingAllocator {
+    <span class="kw">fn </span>allocate(<span class="kw-2">&amp;</span><span class="self">self</span>, layout: Layout) -&gt; <span class="prelude-ty">Result</span>&lt;NonNull&lt;[u8]&gt;, AllocError&gt; {
+        <span class="kw">let </span>ptr = System.allocate(layout)<span class="question-mark">?</span>;
+        LIVE_ALLOCATIONS.fetch_add(<span class="number">1</span>, Ordering::Relaxed);
+        <span class="prelude-val">Ok</span>(ptr)
+    }
+
+    <span class="kw">unsafe fn </span>deallocate(<span class="kw-2">&amp;</span><span class="self">self</span>, ptr: NonNull&lt;u8&gt;, layout: Layout) {
+        <span class="comment">// SAFETY: the caller guarantees `ptr` was allocated by this allocator with `layout`,
+        // and every block from this allocator was allocated by `System` with the same layout.
+        </span><span class="kw">unsafe </span>{ System.deallocate(ptr, layout) };
+        LIVE_ALLOCATIONS.fetch_sub(<span class="number">1</span>, Ordering::Relaxed);
+    }
+}
+
+<span class="comment">// The Box allocates through our allocator.
+</span><span class="kw">let </span>new_box = Box::new_in(<span class="number">10</span>, CountingAllocator);
+<span class="macro">assert_eq!</span>(LIVE_ALLOCATIONS.load(Ordering::Relaxed), <span class="number">1</span>);
+drop(new_box);
+<span class="macro">assert_eq!</span>(LIVE_ALLOCATIONS.load(Ordering::Relaxed), <span class="number">0</span>);</code></pre></div><h3 id="implementation-requirements"><a class="doc-anchor" href="#implementation-requirements">§</a>实现要求</h3>
+<p>为了在保持健全的同时能够灵活使用，该 Trait 的实现者必须遵循下文所述的非常细致的语义；因此，以下术语被用作阐述分配器安全性与实现要求的词汇：</p>
+<h4 id="equivalent-allocators"><a class="doc-anchor" href="#equivalent-allocators">§</a>等价分配器</h4>
+<p>多个分配器值有时可以彼此互换。在这种情况下，我们称这些分配器彼此<em>等价</em>。</p>
+<p>分配器的使用者可以假定等价分配器满足以下性质，而实现者必须确保这些规则始终成立：</p>
+<ul>
+<li>分配器与自身等价。（等价性满足自反性。）</li>
+<li>如果某个分配器与第二个分配器等价，则第二个分配器也与第一个分配器等价。（等价性满足对称性。）</li>
+<li>如果某个分配器与第二个分配器等价，且第二个分配器与第三个分配器等价，则第一个分配器也与第三个分配器等价。（等价性满足传递性。）</li>
+<li>对分配器进行移动、子类型转换、不定长强制转换（unsized coercion）或 Trait 向上转型，都不会改变该分配器的等价关系。</li>
+<li>如果实现了 <a href="trait.AllocatorClone.html" title="trait wasmtime_environ::__core::alloc::AllocatorClone"><code>AllocatorClone</code></a> Trait，则复制或克隆分配器会创建一个与之等价的分配器。</li>
+</ul>
+<p>此外，<code>Allocator</code> 的实现者可以指定分配器之间的额外等价关系。此类实现者有责任确保等价的分配器具有“兼容”的 <code>Allocator</code> 实现。具体而言，标准库规定了以下等价关系：</p>
+<ul>
+<li>指向分配器的引用（<code>&amp;</code> 或 <code>&amp;mut</code>）与被引用的分配器等价。</li>
+<li>包含分配器的 <code>Box</code>、<code>Rc</code> 或 <code>Arc</code> 与其内部的分配器等价。</li>
+<li>所有 <code>Global</code> 分配器实例彼此等价。</li>
+<li>所有 <code>System</code> 分配器实例彼此等价。</li>
+</ul>
+<h4 id="currently-allocated-memory"><a class="doc-anchor" href="#currently-allocated-memory">§</a>当前已分配的内存</h4>
+<p>部分方法要求某个内存块处于由某个特定分配器<em>当前已分配</em>的状态。这意味着：</p>
+<ul>
+<li>该内存块的起始地址先前由在与此特定分配器等价的分配器上调用 <a href="trait.Allocator.html#tymethod.allocate" title="method wasmtime_environ::__core::alloc::Allocator::allocate"><code>allocate</code></a>、<a href="trait.Allocator.html#method.allocate_zeroed" title="method wasmtime_environ::__core::alloc::Allocator::allocate_zeroed"><code>allocate_zeroed</code></a>、<a href="trait.Allocator.html#method.grow" title="method wasmtime_environ::__core::alloc::Allocator::grow"><code>grow</code></a>、<a href="trait.Allocator.html#method.grow_zeroed" title="method wasmtime_environ::__core::alloc::Allocator::grow_zeroed"><code>grow_zeroed</code></a> 或 <a href="trait.Allocator.html#method.shrink" title="method wasmtime_environ::__core::alloc::Allocator::shrink"><code>shrink</code></a> 方法所返回；并且</li>
+<li>该内存块随后未被 <a href="#invalidating-memory-blocks"><em>invalidated</em></a>。</li>
+</ul>
+<h4 id="invalidating-memory-blocks"><a class="doc-anchor" href="#invalidating-memory-blocks">§</a>使内存块失效</h4>
+<p>当前已分配的内存块在发生以下任一情况时会变为<em>失效</em>：</p>
+<ul>
+<li>该内存块被释放。当该内存块作为参数传给 <a href="trait.Allocator.html#tymethod.deallocate" title="method wasmtime_environ::__core::alloc::Allocator::deallocate"><code>deallocate</code></a> 调用，或者作为参数传给返回 <code>Ok</code> 的 <a href="trait.Allocator.html#method.grow" title="method wasmtime_environ::__core::alloc::Allocator::grow"><code>grow</code></a>、<a href="trait.Allocator.html#method.grow_zeroed" title="method wasmtime_environ::__core::alloc::Allocator::grow_zeroed"><code>grow_zeroed</code></a> 或 <a href="trait.Allocator.html#method.shrink" title="method wasmtime_environ::__core::alloc::Allocator::shrink"><code>shrink</code></a> 调用时，就会发生这种情况。</li>
+<li>For all (equivalent) allocators that this memory block is currently allocated by, at
+least one of the following has occurred:
+<ul>
+<li>The allocator’s destructor runs.</li>
+<li>通过接受 <code>&amp;mut</code> 访问的公共或其他不受信任的 API 修改了该分配器。</li>
+<li>One of the borrow-checker lifetimes in the allocator’s type expires.</li>
+</ul>
+</li>
+</ul>
+<p>请注意，这些条件意味着，集合可以通过以下方式确保任意特定的当前已分配内存块不会失效：</p>
+<ul>
+<li>不释放该内存块，</li>
+<li>拥有用于分配该内存块的分配器，并且</li>
+<li>不公开暴露对该分配器的 <code>&amp;mut</code> 访问。</li>
+</ul>
+<p>还要注意，具有 <code>&amp;</code> 访问的分配器的安全公共 API 不允许使其内存块失效。此外，如果具有 <code>&amp;</code> 访问的分配器的不安全公共 API 确实会使内存块失效（例如通过调用 <code>deallocate</code>），则必须对此进行文档说明。因此，集合可以安全地公开对其分配器的 <code>&amp;</code> 访问。</p>
+<p>还要注意，即便在已知存在其他“存活”的分配器与某个给定集合的分配器等价的情况下，大多数集合仍不应公开暴露对其分配器的 <code>&amp;mut</code> 访问。存在其他“存活”的分配器这一事实可以阻止该 <code>&amp;mut</code> 访问使集合的内存块失效，但公开 <code>&amp;mut</code> 访问仍然很可能是不健全的，因为用户可能会用一个非等价的分配器替换集合的分配器，从而导致该集合使用错误的分配器释放其内存。</p>
+<h4 id="memory-fitting"><a class="doc-anchor" href="#memory-fitting">§</a>内存匹配</h4>
+<p>部分方法要求 <code>layout</code> <em>匹配</em>某个内存块，反之亦然。这意味着必须满足以下条件：</p>
+<ul>
+<li>该内存块必须处于由此分配器<em>当前已分配</em>的状态，</li>
+<li><a href="struct.Layout.html#method.align" title="method wasmtime_environ::__core::alloc::Layout::align"><code>layout.align()</code></a> 必须与用于分配该内存块的内存布局的对齐相同，并且</li>
+<li><a href="struct.Layout.html#method.size" title="method wasmtime_environ::__core::alloc::Layout::size"><code>layout.size()</code></a> 必须落在 <code>min ..= max</code> 范围内，其中：
+<ul>
+<li><code>min</code> 是用于分配该内存块的内存布局大小，并且</li>
+<li><code>max</code> 是由 <a href="trait.Allocator.html#tymethod.allocate" title="method wasmtime_environ::__core::alloc::Allocator::allocate"><code>allocate</code></a>、<a href="trait.Allocator.html#method.allocate_zeroed" title="method wasmtime_environ::__core::alloc::Allocator::allocate_zeroed"><code>allocate_zeroed</code></a>、<a href="trait.Allocator.html#method.grow" title="method wasmtime_environ::__core::alloc::Allocator::grow"><code>grow</code></a>、<a href="trait.Allocator.html#method.grow_zeroed" title="method wasmtime_environ::__core::alloc::Allocator::grow_zeroed"><code>grow_zeroed</code></a> 或 <a href="trait.Allocator.html#method.shrink" title="method wasmtime_environ::__core::alloc::Allocator::shrink"><code>shrink</code></a> 返回的实际大小。</li>
+</ul>
+</li>
+</ul>
+<h2 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h2>
+<p><code>Allocator</code> 的实现者必须确保，由该分配器 <a href="#currently-allocated-memory"><em>currently allocated</em></a> 的内存块在其被 <a href="#invalidating-memory-blocks"><em>invalidated</em></a> 之前始终指向有效内存。实现者还不得通过自身可控的分配器等价关系违反 <code>Allocator</code> 的这一不变式。</p>
+<p>此外，分配器返回的任何内存块都必须满足 <code>core::ptr</code> 中描述的内存分配不变式。具体而言，如果某内存块的基址为 <code>p</code> 且大小为 <code>n</code>，则 <code>p as usize + n &lt;= usize::MAX</code> 必须成立。这些内存块还必须完全互不重叠。</p>
+<p>这确保了在内存分配内部进行指针运算（例如 <code>ptr.add(len)</code>）不会导致地址空间溢出，并且可以在不同的内存分配之间执行非重叠复制。</p>
+<p>任何分配或释放方法都不得发生栈展开。将来若能确保从分配函数中发生栈展开时总是直接中止程序，则可能会放宽此限制。如果 <code>Allocator</code> 的实现者还包含析构胶水代码（drop glue）或直接实现了 <code>Drop</code>，则丢弃该分配器时不得引发栈展开。</p>
+<p>分配器读取、写入或释放任何当前已分配的内存均属于未定义行为。该内存归用户所有；分配器不得触碰它。</p>
+<p>最后，此 Trait 上的方法必须<em>正确</em>；特别是，必须遵守所请求的内存布局，若文档有要求则调用必须将内存清零，从重新分配方法返回 <code>AllocError</code> 必须确实确保旧指针未失效，且释放/重新分配调用必须接受其文档所定义范围内的内存布局。</p>
+</div></details><h2 id="required-methods" class="section-header">必需方法<a href="#required-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="tymethod.allocate" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0, const unstable">1.100.0 (const: <a href="https://github.com/rust-lang/rust/issues/79597" title="Tracking issue for const_heap">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/mod.rs.html#269">源码</a></span><h4 class="code-header">fn <a href="#tymethod.allocate" class="fn">allocate</a>(&amp;self, layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>]&gt;, <a class="struct" href="struct.AllocError.html" title="struct wasmtime_environ::__core::alloc::AllocError">AllocError</a>&gt;</h4></section></summary><div class="docblock"><p>尝试分配一块内存。</p>
+<p>成功时，返回一个满足 <code>layout</code> 的大小与对齐保证的 <a href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull"><code>NonNull&lt;[u8]&gt;</code></a>。返回的内存块大小可以大于 <code>layout.size()</code> 所指定的大小，且其内容可能已初始化，也可能未初始化。</p>
+<p>建议仅当如上所述的超额分配开销较低时才执行此操作；无法保证调用者能够利用返回的多余空间。如果查询多余空间开销较大、应当交由调用者决定，实现者可以自行提供替代方法来查询可用的多余空间。</p>
+<p>请注意，返回的内存块被视为已由该分配器（以及等价分配器）<a href="#currently-allocated-memory"><em>currently allocated</em></a>（分配）。因此，<code>Allocator</code> 的实现者有责任确保此内存块在被 <a href="#invalidating-memory-blocks"><em>invalidated</em></a>（释放）之前始终保持有效。</p>
+<h5 id="errors"><a class="doc-anchor" href="#errors">§</a>错误</h5>
+<p>返回 <code>Err</code> 表示要么内存已耗尽，要么 <code>layout</code> 不满足分配器的大小或对齐约束。</p>
+<p>鼓励实现在内存耗尽时返回 <code>Err</code> 而不是直接中止，但这并非强制要求。（具体而言：在底层基于一个在内存耗尽时会中止的原生分配库来实现此 Trait 是<em>合法</em>的。）</p>
+<p>希望在发生内存分配错误时中止计算的客户端，建议调用 <a href="../../alloc/alloc/fn.handle_alloc_error.html"><code>handle_alloc_error</code></a> 函数，而不是直接调用 <code>panic!</code> 或类似操作。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="tymethod.deallocate" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0, const unstable">1.100.0 (const: <a href="https://github.com/rust-lang/rust/issues/79597" title="Tracking issue for const_heap">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/mod.rs.html#311">源码</a></span><h4 class="code-header">unsafe fn <a href="#tymethod.deallocate" class="fn">deallocate</a>(&amp;self, ptr: <a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>&gt;, layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>)</h4></section></summary><div class="docblock"><p>释放 <code>ptr</code> 所引用的内存。</p>
+<h5 id="safety-1"><a class="doc-anchor" href="#safety-1">§</a>安全性</h5>
+<ul>
+<li><code>ptr</code> 必须表示一个通过此分配器 <a href="#currently-allocated-memory"><em>currently allocated</em></a> 的内存块，并且</li>
+<li><code>layout</code> 必须 <a href="#memory-fitting"><em>fit</em></a> 该内存块。</li>
+</ul>
+<p>请注意，如果释放或重新分配导致任何未结束的引用、智能指针等失效，会<em>立即</em>构成语言层面的未定义行为（UB）；因此值得注意的是，如果一个分配器已被移动到其自身 <a href="#currently-allocated-memory"><em>currently allocated</em></a>（分配所得）的内存中，则不得释放其底层内存，即使该分配器之后再也不会被使用。这是因为此类释放操作会导致传递给此方法的 <code>&amp;self</code> 引用失效。</p>
+</div></details></div><h2 id="provided-methods" class="section-header">提供方法<a href="#provided-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="method.allocate_zeroed" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0, const unstable">1.100.0 (const: <a href="https://github.com/rust-lang/rust/issues/79597" title="Tracking issue for const_heap">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/mod.rs.html#287">源码</a></span><h4 class="code-header">fn <a href="#method.allocate_zeroed" class="fn">allocate_zeroed</a>(&amp;self, layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>]&gt;, <a class="struct" href="struct.AllocError.html" title="struct wasmtime_environ::__core::alloc::AllocError">AllocError</a>&gt;</h4></section></summary><div class="docblock"><p>行为类似于 <code>allocate</code>，但同时确保返回的内存已零初始化。</p>
+<h5 id="errors-1"><a class="doc-anchor" href="#errors-1">§</a>错误</h5>
+<p>返回 <code>Err</code> 表示要么内存已耗尽，要么 <code>layout</code> 不满足分配器的大小或对齐约束。</p>
+<p>鼓励实现在内存耗尽时返回 <code>Err</code> 而不是直接中止，但这并非强制要求。（具体而言：在底层基于一个在内存耗尽时会中止的原生分配库来实现此 Trait 是<em>合法</em>的。）</p>
+<p>希望在发生内存分配错误时中止计算的客户端，建议调用 <a href="../../alloc/alloc/fn.handle_alloc_error.html"><code>handle_alloc_error</code></a> 函数，而不是直接调用 <code>panic!</code> 或类似操作。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.grow" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0, const unstable">1.100.0 (const: <a href="https://github.com/rust-lang/rust/issues/79597" title="Tracking issue for const_heap">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/mod.rs.html#353-358">源码</a></span><h4 class="code-header">unsafe fn <a href="#method.grow" class="fn">grow</a>(
+    &amp;self,
+    ptr: <a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>&gt;,
+    old_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+    new_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>]&gt;, <a class="struct" href="struct.AllocError.html" title="struct wasmtime_environ::__core::alloc::AllocError">AllocError</a>&gt;</h4></section></summary><div class="docblock"><p>尝试扩大该内存块。</p>
+<p>返回一个新的 <a href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull"><code>NonNull&lt;[u8]&gt;</code></a>，其中包含指向已分配内存的指针及实际大小。该指针适合存放由 <code>new_layout</code> 描述的数据。为此，分配器可以扩展 <code>ptr</code> 所引用的已分配内存，以适配新的内存布局。</p>
+<p>如果此调用返回 <code>Ok</code>，则由 <code>ptr</code> 引用的内存块已被 <a href="#invalidating-memory-blocks"><em>invalidated</em></a>（重新分配）。即使该分配是在原位置上扩大的，也不得再使用旧的 <code>ptr</code> 来访问该内存。新返回的指针是目前访问该内存的唯一有效指针。应假定 <code>old_layout.size()</code> 之后的所有字节均未初始化。</p>
+<p>如果此方法返回 <code>Err</code>，则该内存块并未<em>失效</em>，且内存块的内容保持不变。</p>
+<h5 id="safety-2"><a class="doc-anchor" href="#safety-2">§</a>安全性</h5>
+<ul>
+<li><code>ptr</code> 必须表示一个通过此分配器 <a href="#currently-allocated-memory"><em>currently allocated</em></a> 的内存块。</li>
+<li><code>old_layout</code> 必须 <a href="#memory-fitting"><em>fit</em></a> 该内存块（<code>new_layout</code> 参数无需与之匹配）。</li>
+<li><code>new_layout.size()</code> 必须大于或等于 <code>old_layout.size()</code>。</li>
+</ul>
+<p>请注意，<code>new_layout.align()</code> 不必与 <code>old_layout.align()</code> 相同。</p>
+<h5 id="errors-2"><a class="doc-anchor" href="#errors-2">§</a>错误</h5>
+<p>如果新内存布局不满足分配器的大小和对齐约束，或因其他原因导致扩大失败，则返回 <code>Err</code>。</p>
+<p>鼓励实现在内存耗尽时返回 <code>Err</code> 而不是直接中止，但这并非强制要求。（具体而言：在底层基于一个在内存耗尽时会中止的原生分配库来实现此 Trait 是<em>合法</em>的。）</p>
+<p>希望在发生内存分配错误时中止计算的客户端，建议调用 <a href="../../alloc/alloc/fn.handle_alloc_error.html"><code>handle_alloc_error</code></a> 函数，而不是直接调用 <code>panic!</code> 或类似操作。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.grow_zeroed" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0, const unstable">1.100.0 (const: <a href="https://github.com/rust-lang/rust/issues/79597" title="Tracking issue for const_heap">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/mod.rs.html#414-419">源码</a></span><h4 class="code-header">unsafe fn <a href="#method.grow_zeroed" class="fn">grow_zeroed</a>(
+    &amp;self,
+    ptr: <a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>&gt;,
+    old_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+    new_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>]&gt;, <a class="struct" href="struct.AllocError.html" title="struct wasmtime_environ::__core::alloc::AllocError">AllocError</a>&gt;</h4></section></summary><div class="docblock"><p>行为类似于 <code>grow</code>，但同时确保在返回之前将新增内容清零。</p>
+<p>成功调用 <code>grow_zeroed</code> 后，内存块将包含以下内容：</p>
+<ul>
+<li>字节范围 <code>0..old_layout.size()</code> 从原内存分配中保留。</li>
+<li>字节范围 <code>old_layout.size()..new_size</code> 已被清零。<code>new_size</code> 指的是 <code>grow_zeroed</code> 调用所返回的内存块大小，该大小可能大于 <code>new_layout.size()</code>。</li>
+</ul>
+<h5 id="safety-3"><a class="doc-anchor" href="#safety-3">§</a>安全性</h5>
+<ul>
+<li><code>ptr</code> 必须表示一个通过此分配器 <a href="#currently-allocated-memory"><em>currently allocated</em></a> 的内存块。</li>
+<li><code>old_layout</code> 必须 <a href="#memory-fitting"><em>fit</em></a> 该内存块（<code>new_layout</code> 参数无需与之匹配）。</li>
+<li><code>new_layout.size()</code> 必须大于或等于 <code>old_layout.size()</code>。</li>
+</ul>
+<p>请注意，<code>new_layout.align()</code> 不必与 <code>old_layout.align()</code> 相同。</p>
+<h5 id="errors-3"><a class="doc-anchor" href="#errors-3">§</a>错误</h5>
+<p>如果新内存布局不满足分配器的大小和对齐约束，或因其他原因导致扩大失败，则返回 <code>Err</code>。</p>
+<p>鼓励实现在内存耗尽时返回 <code>Err</code> 而不是直接中止，但这并非强制要求。（具体而言：在底层基于一个在内存耗尽时会中止的原生分配库来实现此 Trait 是<em>合法</em>的。）</p>
+<p>希望在发生内存分配错误时中止计算的客户端，建议调用 <a href="../../alloc/alloc/fn.handle_alloc_error.html"><code>handle_alloc_error</code></a> 函数，而不是直接调用 <code>panic!</code> 或类似操作。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.shrink" class="method"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0, const unstable">1.100.0 (const: <a href="https://github.com/rust-lang/rust/issues/79597" title="Tracking issue for const_heap">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/mod.rs.html#481-486">源码</a></span><h4 class="code-header">unsafe fn <a href="#method.shrink" class="fn">shrink</a>(
+    &amp;self,
+    ptr: <a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>&gt;,
+    old_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+    new_layout: <a class="struct" href="struct.Layout.html" title="struct wasmtime_environ::__core::alloc::Layout">Layout</a>,
+) -&gt; <a class="enum" href="../result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="struct" href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull">NonNull</a>&lt;[<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>]&gt;, <a class="struct" href="struct.AllocError.html" title="struct wasmtime_environ::__core::alloc::AllocError">AllocError</a>&gt;</h4></section></summary><div class="docblock"><p>尝试缩小该内存块。</p>
+<p>返回一个新的 <a href="../ptr/struct.NonNull.html" title="struct wasmtime_environ::__core::ptr::NonNull"><code>NonNull&lt;[u8]&gt;</code></a>，其中包含指向已分配内存的指针及实际大小。该指针适合存放由 <code>new_layout</code> 描述的数据。为此，分配器可以缩小 <code>ptr</code> 所引用的已分配内存，以适配新的内存布局。</p>
+<p>如果此调用返回 <code>Ok</code>，则由 <code>ptr</code> 引用的内存块已被 <a href="#invalidating-memory-blocks"><em>invalidated</em></a>（重新分配）。即使该分配是在原位置上缩小的，也不得再使用旧的 <code>ptr</code> 来访问该内存。新返回的指针是目前访问该内存的唯一有效指针。应假定 <code>new_layout.size()</code> 之后的所有字节均未初始化。</p>
+<p>如果此方法返回 <code>Err</code>，则该内存块并未<em>失效</em>，且内存块的内容保持不变。</p>
+<h5 id="safety-4"><a class="doc-anchor" href="#safety-4">§</a>安全性</h5>
+<ul>
+<li><code>ptr</code> 必须表示一个通过此分配器 <a href="#currently-allocated-memory"><em>currently allocated</em></a> 的内存块。</li>
+<li><code>old_layout</code> 必须 <a href="#memory-fitting"><em>fit</em></a> 该内存块（<code>new_layout</code> 参数无需与之匹配）。</li>
+<li><code>new_layout.size()</code> 必须小于或等于 <code>old_layout.size()</code>。</li>
+</ul>
+<p>请注意，<code>new_layout.align()</code> 不必与 <code>old_layout.align()</code> 相同。</p>
+<h5 id="errors-4"><a class="doc-anchor" href="#errors-4">§</a>错误</h5>
+<p>如果新内存布局不满足分配器的大小和对齐约束，或因其他原因导致缩小失败，则返回 <code>Err</code>。</p>
+<p>鼓励实现在内存耗尽时返回 <code>Err</code> 而不是直接中止，但这并非强制要求。（具体而言：在底层基于一个在内存耗尽时会中止的原生分配库来实现此 Trait 是<em>合法</em>的。）</p>
+<p>希望在发生内存分配错误时中止计算的客户端，建议调用 <a href="../../alloc/alloc/fn.handle_alloc_error.html"><code>handle_alloc_error</code></a> 函数，而不是直接调用 <code>panic!</code> 或类似操作。</p>
+</div></details></div><h2 id="dyn-compatibility" class="section-header">Dyn 兼容性<a href="#dyn-compatibility" class="anchor">§</a></h2><div class="dyn-compatibility-info"><p>此 Trait <b>是</b> <a href="https://doc.rust-lang.org/1.101.0/reference/items/traits.html#dyn-compatibility">dyn 兼容的</a>。</p><p><i>在旧版本的 Rust 中，dyn 兼容性被称为“对象安全（object safety）”。</i></p></div><h2 id="implementors" class="section-header">实现者<a href="#implementors" class="anchor">§</a></h2><div id="implementors-list"><div class="negative-marker"></div><section id="impl-Allocator-for-Global" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0, const unstable">1.100.0 (const: <a href="https://github.com/rust-lang/rust/issues/79597" title="Tracking issue for const_heap">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/alloc/alloc.rs.html#571">源码</a></span><a href="#impl-Allocator-for-Global" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> for <a class="struct" href="https://doc.rust-lang.org/1.101.0/alloc/alloc/struct.Global.html" title="struct alloc::alloc::Global">Global</a></h3></section><section id="impl-Allocator-for-System" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0">1.100.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/std/alloc.rs.html#228">源码</a></span><a href="#impl-Allocator-for-System" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> for <a class="struct" href="https://doc.rust-lang.org/1.101.0/std/alloc/struct.System.html" title="struct std::alloc::System">System</a></h3></section><section id="impl-Allocator-for-%26A" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0, const unstable">1.100.0 (const: <a href="https://github.com/rust-lang/rust/issues/79597" title="Tracking issue for const_heap">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/mod.rs.html#616-618">源码</a></span><a href="#impl-Allocator-for-%26A" class="anchor">§</a><h3 class="code-header">impl&lt;A&gt; <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> for <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;A</a><div class="where">where
+    A: <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> + ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div></h3></section><section id="impl-Allocator-for-%26mut+A" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0, const unstable">1.100.0 (const: <a href="https://github.com/rust-lang/rust/issues/79597" title="Tracking issue for const_heap">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/mod.rs.html#672-674">源码</a></span><a href="#impl-Allocator-for-%26mut+A" class="anchor">§</a><h3 class="code-header">impl&lt;A&gt; <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> for <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut A</a><div class="where">where
+    A: <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> + ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div></h3></section><section id="impl-Allocator-for-Pin%3CP%3E" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/alloc/mod.rs.html#734-736">源码</a><a href="#impl-Allocator-for-Pin%3CP%3E" class="anchor">§</a><h3 class="code-header">impl&lt;P&gt; <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> for <a class="struct" href="../pin/struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin">Pin</a>&lt;P&gt;<div class="where">where
+    P: <a class="trait" href="../ops/trait.Deref.html" title="trait wasmtime_environ::__core::ops::Deref">Deref</a> + <a class="trait" href="../pin/trait.PinSafePointer.html" title="trait wasmtime_environ::__core::pin::PinSafePointer">PinSafePointer</a>,
+    &lt;P as <a class="trait" href="../ops/trait.Deref.html" title="trait wasmtime_environ::__core::ops::Deref">Deref</a>&gt;::<a class="associatedtype" href="../ops/trait.Deref.html#associatedtype.Target" title="type wasmtime_environ::__core::ops::Deref::Target">Target</a>: <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a>,</div></h3><div class="docblock"><p>委托给内部被固定的分配器执行。要求 <a href="../pin/struct.Pin.html" title="struct wasmtime_environ::__core::pin::Pin"><code>Pin</code></a> 内部的智能指针行为良好。</p>
+</div></section><div class="docblock"><p>此 Trait 实现尚不稳定，仅能在 nightly 版本上配合 <code>feature(allocator_ext)</code> 使用。未来它可能会被修改或移除。</p>
+</div><section id="impl-Allocator-for-Arc%3CT,+A%3E" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0">1.100.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/alloc/rcs/arc.rs.html#5166">源码</a></span><a href="#impl-Allocator-for-Arc%3CT,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T, A&gt; <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> for <a class="struct" href="https://doc.rust-lang.org/1.101.0/alloc/rcs/arc/struct.Arc.html" title="struct alloc::rcs::arc::Arc">Arc</a>&lt;T, A&gt;<div class="where">where
+    T: <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> + ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,
+    A: <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a>,</div></h3></section><section id="impl-Allocator-for-Box%3CT,+A%3E" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0">1.100.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/alloc/boxed.rs.html#2646">源码</a></span><a href="#impl-Allocator-for-Box%3CT,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T, A&gt; <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> for <a class="struct" href="../../prelude/struct.Box.html" title="struct wasmtime_environ::prelude::Box">Box</a>&lt;T, A&gt;<div class="where">where
+    T: <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> + ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,
+    A: <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a>,</div></h3></section><section id="impl-Allocator-for-Rc%3CT,+A%3E" class="impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.100.0">1.100.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/alloc/rcs/rc.rs.html#4807">源码</a></span><a href="#impl-Allocator-for-Rc%3CT,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;T, A&gt; <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> for <a class="struct" href="https://doc.rust-lang.org/1.101.0/alloc/rcs/rc/struct.Rc.html" title="struct alloc::rcs::rc::Rc">Rc</a>&lt;T, A&gt;<div class="where">where
+    T: <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a> + ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,
+    A: <a class="trait" href="trait.Allocator.html" title="trait wasmtime_environ::__core::alloc::Allocator">Allocator</a>,</div></h3></section></div><script src="../../../trait.impl/core/alloc/trait.Allocator.js" data-ignore-extern-crates="core,alloc,std" async></script></section></div></main></body></html>

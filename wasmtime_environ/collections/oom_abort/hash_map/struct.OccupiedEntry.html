@@ -1,0 +1,264 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="`HashMap` 中已占用条目的视图。它是 `Entry` 和 `EntryRef` 枚举的一部分。"><title>OccupiedEntry 位于 wasmtime_environ::collections::oom_abort::hash_map - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../../" data-static-root-path="../../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc struct"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">OccupiedEntry</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Occupied<wbr>Entry</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#examples" title="Examples">Examples</a></li></ul><h3><a href="#implementations">方法</a></h3><ul class="block method"><li><a href="#method.get" title="get">get</a></li><li><a href="#method.get_mut" title="get_mut">get_mut</a></li><li><a href="#method.insert" title="insert">insert</a></li><li><a href="#method.into_entry" title="into_entry">into_entry</a></li><li><a href="#method.into_map" title="into_map">into_map</a></li><li><a href="#method.into_mut" title="into_mut">into_mut</a></li><li><a href="#method.key" title="key">key</a></li><li><a href="#method.remove" title="remove">remove</a></li><li><a href="#method.remove_entry" title="remove_entry">remove_entry</a></li><li><a href="#method.replace_entry_with" title="replace_entry_with">replace_entry_with</a></li><li><a href="#method.replace_key" title="replace_key">replace_key</a></li><li><a href="#method.replace_key_unchecked" title="replace_key_unchecked">replace_key_unchecked</a></li></ul><h3><a href="#trait-implementations">Trait 实现</a></h3><ul class="block trait-implementation"><li><a href="#impl-Debug-for-OccupiedEntry%3C'_,+K,+V,+S,+A%3E" title="Debug">Debug</a></li><li><a href="#impl-Send-for-OccupiedEntry%3C'_,+K,+V,+S,+A%3E" title="Send">Send</a></li><li><a href="#impl-Sync-for-OccupiedEntry%3C'_,+K,+V,+S,+A%3E" title="Sync">Sync</a></li></ul><h3><a href="#synthetic-implementations">自动 Trait 实现</a></h3><ul class="block synthetic-implementation"><li><a href="#impl-UnwindSafe-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" title="!UnwindSafe">!UnwindSafe</a></li><li><a href="#impl-Forget-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" title="Forget">Forget</a></li><li><a href="#impl-Freeze-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" title="Freeze">Freeze</a></li><li><a href="#impl-RefUnwindSafe-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" title="RefUnwindSafe">RefUnwindSafe</a></li><li><a href="#impl-Unpin-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" title="Unpin">Unpin</a></li><li><a href="#impl-UnsafeUnpin-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" title="UnsafeUnpin">UnsafeUnpin</a></li></ul><h3><a href="#blanket-implementations">通用实现</a></h3><ul class="block blanket-implementation"><li><a href="#impl-Any-for-T" title="Any">Any</a></li><li><a href="#impl-Borrow%3CT%3E-for-T" title="Borrow&#60;T&#62;">Borrow&#60;T&#62;</a></li><li><a href="#impl-BorrowMut%3CT%3E-for-T" title="BorrowMut&#60;T&#62;">BorrowMut&#60;T&#62;</a></li><li><a href="#impl-From%3CT%3E-for-T" title="From&#60;T&#62;">From&#60;T&#62;</a></li><li><a href="#impl-Into%3CU%3E-for-T" title="Into&#60;U&#62;">Into&#60;U&#62;</a></li><li><a href="#impl-TryFrom%3CU%3E-for-T" title="TryFrom&#60;U&#62;">TryFrom&#60;U&#62;</a></li><li><a href="#impl-TryInto%3CU%3E-for-T" title="TryInto&#60;U&#62;">TryInto&#60;U&#62;</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>collections::<wbr>oom_<wbr>abort::<wbr>hash_<wbr>map</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../../index.html">wasmtime_environ</a>::<wbr><a href="../../index.html">collections</a>::<wbr><a href="../index.html">oom_abort</a>::<wbr><a href="index.html">hash_map</a></div><h1>结构体 <span class="struct">Occupied<wbr>Entry</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../../src/hashbrown/map.rs.html#2767">源码</a> </span></div><pre class="rust item-decl"><code>pub struct OccupiedEntry&lt;'a, K, V, S = <a class="struct" href="../../../../hashbrown/hasher/struct.DefaultHashBuilder.html" title="struct hashbrown::hasher::DefaultHashBuilder">DefaultHashBuilder</a>, A = Global&gt;<div class="where">where
+    A: Allocator,</div>{ <span class="comment">/* private fields */</span> }</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>对 <a href="../struct.HashMap.html" title="struct wasmtime_environ::collections::oom_abort::HashMap"><code>HashMap</code></a> 中已占用条目的视图。它是 <a href="enum.Entry.html" title="enum wasmtime_environ::collections::oom_abort::hash_map::Entry"><code>Entry</code></a> 和 <a href="enum.EntryRef.html" title="enum wasmtime_environ::collections::oom_abort::hash_map::EntryRef"><code>EntryRef</code></a> 枚举的一部分。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::hash_map::{Entry, HashMap, OccupiedEntry};
+
+<span class="kw">let </span><span class="kw-2">mut </span>map = HashMap::new();
+map.extend([(<span class="string">"a"</span>, <span class="number">10</span>), (<span class="string">"b"</span>, <span class="number">20</span>), (<span class="string">"c"</span>, <span class="number">30</span>)]);
+
+<span class="kw">let </span>_entry_o: OccupiedEntry&lt;<span class="kw">_</span>, <span class="kw">_</span>, <span class="kw">_</span>&gt; = map.entry(<span class="string">"a"</span>).insert(<span class="number">100</span>);
+<span class="macro">assert_eq!</span>(map.len(), <span class="number">3</span>);
+
+<span class="comment">// Existing key (insert and update)
+</span><span class="kw">match </span>map.entry(<span class="string">"a"</span>) {
+    Entry::Vacant(<span class="kw">_</span>) =&gt; <span class="macro">unreachable!</span>(),
+    Entry::Occupied(<span class="kw-2">mut </span>view) =&gt; {
+        <span class="macro">assert_eq!</span>(view.get(), <span class="kw-2">&amp;</span><span class="number">100</span>);
+        <span class="kw">let </span>v = view.get_mut();
+        <span class="kw-2">*</span>v <span class="kw-2">*</span>= <span class="number">10</span>;
+        <span class="macro">assert_eq!</span>(view.insert(<span class="number">1111</span>), <span class="number">1000</span>);
+    }
+}
+
+<span class="macro">assert_eq!</span>(map[<span class="kw-2">&amp;</span><span class="string">"a"</span>], <span class="number">1111</span>);
+<span class="macro">assert_eq!</span>(map.len(), <span class="number">3</span>);
+
+<span class="comment">// Existing key (take)
+</span><span class="kw">match </span>map.entry(<span class="string">"c"</span>) {
+    Entry::Vacant(<span class="kw">_</span>) =&gt; <span class="macro">unreachable!</span>(),
+    Entry::Occupied(view) =&gt; {
+        <span class="macro">assert_eq!</span>(view.remove_entry(), (<span class="string">"c"</span>, <span class="number">30</span>));
+    }
+}
+<span class="macro">assert_eq!</span>(map.get(<span class="kw-2">&amp;</span><span class="string">"c"</span>), <span class="prelude-val">None</span>);
+<span class="macro">assert_eq!</span>(map.len(), <span class="number">2</span>);</code></pre></div></div></details><h2 id="implementations" class="section-header">实现<a href="#implementations" class="anchor">§</a></h2><div id="implementations-list"><details class="toggle implementors-toggle" open><summary><section id="impl-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="impl"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#3766">源码</a><a href="#impl-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'a, K, V, S, A&gt; <a class="struct" href="struct.OccupiedEntry.html" title="struct wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry">OccupiedEntry</a>&lt;'a, K, V, S, A&gt;<div class="where">where
+    A: Allocator,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.key" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#3783">源码</a><h4 class="code-header">pub fn <a href="#method.key" class="fn">key</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;K</a></h4></section></summary><div class="docblock"><p>获取指向条目中键的引用。</p>
+<h5 id="examples-1"><a class="doc-anchor" href="#examples-1">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::hash_map::{Entry, HashMap};
+
+<span class="kw">let </span><span class="kw-2">mut </span>map: HashMap&lt;<span class="kw-2">&amp;</span>str, u32&gt; = HashMap::new();
+map.entry(<span class="string">"poneyland"</span>).or_insert(<span class="number">12</span>);
+
+<span class="kw">match </span>map.entry(<span class="string">"poneyland"</span>) {
+    Entry::Vacant(<span class="kw">_</span>) =&gt; <span class="macro">panic!</span>(),
+    Entry::Occupied(entry) =&gt; <span class="macro">assert_eq!</span>(entry.key(), <span class="kw-2">&amp;</span><span class="string">"poneyland"</span>),
+}</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.replace_key" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#3819-3821">源码</a><h4 class="code-header">pub fn <a href="#method.replace_key" class="fn">replace_key</a>(&amp;mut self, key: K) -&gt; K<div class="where">where
+    K: <a class="trait" href="../../../../hashbrown/trait.Equivalent.html" title="trait hashbrown::Equivalent">Equivalent</a>&lt;K&gt;,</div></h4></section></summary><div class="docblock"><p>用新键替换该条目中的键。</p>
+<h5 id="panics"><a class="doc-anchor" href="#panics">§</a>Panic</h5>
+<p>如果 <code>key</code> 与该条目中的键不等价，此方法会发生 panic。</p>
+<h5 id="examples-2"><a class="doc-anchor" href="#examples-2">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::hash_map::{Entry, HashMap};
+
+<span class="kw">let </span><span class="kw-2">mut </span>map: HashMap&lt;<span class="kw-2">&amp;</span>str, u32&gt; = HashMap::new();
+
+<span class="kw">let </span>old_key = <span class="string">"poneyland"</span>;
+<span class="kw">let </span>new_key = Box::leak(old_key.to_owned().into_boxed_str());
+map.entry(old_key).or_insert(<span class="number">12</span>);
+ <span class="kw">match </span>map.entry(<span class="string">"poneyland"</span>) {
+    Entry::Vacant(<span class="kw">_</span>) =&gt; <span class="macro">panic!</span>(),
+    Entry::Occupied(<span class="kw-2">mut </span>entry) =&gt; {
+        <span class="kw">let </span>replaced = entry.replace_key(new_key);
+        <span class="macro">assert!</span>(std::ptr::eq(replaced, old_key));
+        <span class="macro">assert!</span>(std::ptr::eq(<span class="kw-2">*</span>entry.key(), new_key));
+    },
+}
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.replace_key_unchecked" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#3874">源码</a><h4 class="code-header">pub unsafe fn <a href="#method.replace_key_unchecked" class="fn">replace_key_unchecked</a>(&amp;mut self, key: K) -&gt; K</h4></section></summary><div class="docblock"><p>用新键替换该条目中的键，而不检查键的等价性。</p>
+<h5 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h5>
+<p>如果用等价键替换原键，此操作是安全的。</p>
+<p>此外，此操作（以及后续操作）保证不会违反内存安全性。</p>
+<p>但此操作仍是不安全的，因为生成的 <code>HashMap</code> 可能会被传递给期望该映射行为正确的不安全代码。如果映射内部存在位于非预期位置的键，后续操作可能会 panic、无限循环或返回非预期结果，从而可能违反内存安全性。</p>
+<h5 id="examples-3"><a class="doc-anchor" href="#examples-3">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::hash_map::{Entry, HashMap};
+
+<span class="kw">let </span><span class="kw-2">mut </span>map: HashMap&lt;<span class="kw-2">&amp;</span>str, u32&gt; = HashMap::new();
+
+<span class="kw">let </span>old_key = <span class="string">"poneyland"</span>;
+<span class="kw">let </span>new_key = Box::leak(old_key.to_owned().into_boxed_str());
+map.entry(old_key).or_insert(<span class="number">12</span>);
+ <span class="kw">match </span>map.entry(<span class="string">"poneyland"</span>) {
+    Entry::Vacant(<span class="kw">_</span>) =&gt; <span class="macro">panic!</span>(),
+    Entry::Occupied(<span class="kw-2">mut </span>entry) =&gt; {
+        <span class="kw">let </span>replaced = <span class="kw">unsafe </span>{ entry.replace_key_unchecked(new_key) };
+        <span class="macro">assert!</span>(std::ptr::eq(replaced, old_key));
+        <span class="macro">assert!</span>(std::ptr::eq(<span class="kw-2">*</span>entry.key(), new_key));
+    },
+}
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.remove_entry" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#3903">源码</a><h4 class="code-header">pub fn <a href="#method.remove_entry" class="fn">remove_entry</a>(self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.tuple.html">(K, V)</a></h4></section></summary><div class="docblock"><p>从映射中获取键和值的所有权。保留已分配的内存以供复用。</p>
+<h5 id="examples-4"><a class="doc-anchor" href="#examples-4">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::HashMap;
+<span class="kw">use </span>hashbrown::hash_map::Entry;
+
+<span class="kw">let </span><span class="kw-2">mut </span>map: HashMap&lt;<span class="kw-2">&amp;</span>str, u32&gt; = HashMap::new();
+<span class="comment">// The map is empty
+</span><span class="macro">assert!</span>(map.is_empty() &amp;&amp; map.capacity() == <span class="number">0</span>);
+
+map.entry(<span class="string">"poneyland"</span>).or_insert(<span class="number">12</span>);
+
+<span class="kw">if let </span>Entry::Occupied(o) = map.entry(<span class="string">"poneyland"</span>) {
+    <span class="comment">// We delete the entry from the map.
+    </span><span class="macro">assert_eq!</span>(o.remove_entry(), (<span class="string">"poneyland"</span>, <span class="number">12</span>));
+}
+
+<span class="macro">assert_eq!</span>(map.contains_key(<span class="string">"poneyland"</span>), <span class="bool-val">false</span>);
+<span class="comment">// Now map hold none elements
+</span><span class="macro">assert!</span>(map.is_empty());</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.get" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#3924">源码</a><h4 class="code-header">pub fn <a href="#method.get" class="fn">get</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;V</a></h4></section></summary><div class="docblock"><p>获取指向条目中值的引用。</p>
+<h5 id="examples-5"><a class="doc-anchor" href="#examples-5">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::HashMap;
+<span class="kw">use </span>hashbrown::hash_map::Entry;
+
+<span class="kw">let </span><span class="kw-2">mut </span>map: HashMap&lt;<span class="kw-2">&amp;</span>str, u32&gt; = HashMap::new();
+map.entry(<span class="string">"poneyland"</span>).or_insert(<span class="number">12</span>);
+
+<span class="kw">match </span>map.entry(<span class="string">"poneyland"</span>) {
+    Entry::Vacant(<span class="kw">_</span>) =&gt; <span class="macro">panic!</span>(),
+    Entry::Occupied(entry) =&gt; <span class="macro">assert_eq!</span>(entry.get(), <span class="kw-2">&amp;</span><span class="number">12</span>),
+}</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.get_mut" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#3956">源码</a><h4 class="code-header">pub fn <a href="#method.get_mut" class="fn">get_mut</a>(&amp;mut self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut V</a></h4></section></summary><div class="docblock"><p>获取指向条目中值的可变引用。</p>
+<p>如果你需要一个指向 <code>OccupiedEntry</code> 的引用，且该引用的生命周期可能长于 <code>Entry</code> 值被销毁的时间，请参见 <a href="#method.into_mut"><code>into_mut</code></a>。</p>
+<h5 id="examples-6"><a class="doc-anchor" href="#examples-6">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::HashMap;
+<span class="kw">use </span>hashbrown::hash_map::Entry;
+
+<span class="kw">let </span><span class="kw-2">mut </span>map: HashMap&lt;<span class="kw-2">&amp;</span>str, u32&gt; = HashMap::new();
+map.entry(<span class="string">"poneyland"</span>).or_insert(<span class="number">12</span>);
+
+<span class="macro">assert_eq!</span>(map[<span class="string">"poneyland"</span>], <span class="number">12</span>);
+<span class="kw">if let </span>Entry::Occupied(<span class="kw-2">mut </span>o) = map.entry(<span class="string">"poneyland"</span>) {
+    <span class="kw-2">*</span>o.get_mut() += <span class="number">10</span>;
+    <span class="macro">assert_eq!</span>(<span class="kw-2">*</span>o.get(), <span class="number">22</span>);
+
+    <span class="comment">// We can use the same Entry multiple times.
+    </span><span class="kw-2">*</span>o.get_mut() += <span class="number">2</span>;
+}
+
+<span class="macro">assert_eq!</span>(map[<span class="string">"poneyland"</span>], <span class="number">24</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.into_mut" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#3987">源码</a><h4 class="code-header">pub fn <a href="#method.into_mut" class="fn">into_mut</a>(self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;'a mut V</a></h4></section></summary><div class="docblock"><p>将 <code>OccupiedEntry</code> 转换为指向该条目中值的可变引用，其生命周期绑定到映射自身。</p>
+<p>如果你需要指向 <code>OccupiedEntry</code> 的多个引用，请参见 <a href="#method.get_mut"><code>get_mut</code></a>。</p>
+<h5 id="examples-7"><a class="doc-anchor" href="#examples-7">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::hash_map::{Entry, HashMap};
+
+<span class="kw">let </span><span class="kw-2">mut </span>map: HashMap&lt;<span class="kw-2">&amp;</span>str, u32&gt; = HashMap::new();
+map.entry(<span class="string">"poneyland"</span>).or_insert(<span class="number">12</span>);
+
+<span class="macro">assert_eq!</span>(map[<span class="string">"poneyland"</span>], <span class="number">12</span>);
+
+<span class="kw">let </span>value: <span class="kw-2">&amp;mut </span>u32;
+<span class="kw">match </span>map.entry(<span class="string">"poneyland"</span>) {
+    Entry::Occupied(entry) =&gt; value = entry.into_mut(),
+    Entry::Vacant(<span class="kw">_</span>) =&gt; <span class="macro">panic!</span>(),
+}
+<span class="kw-2">*</span>value += <span class="number">10</span>;
+
+<span class="macro">assert_eq!</span>(map[<span class="string">"poneyland"</span>], <span class="number">22</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.into_entry" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#4022">源码</a><h4 class="code-header">pub fn <a href="#method.into_entry" class="fn">into_entry</a>(self) -&gt; (<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;'a K</a>, <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;'a mut V</a>)</h4></section></summary><div class="docblock"><p>将 <code>OccupiedEntry</code> 转换为指向键的引用和指向该条目中值的可变引用，两者的生命周期均绑定到映射自身。</p>
+<p>如果你需要 <code>OccupiedEntry</code> 的多个引用，请参见 <a href="struct.OccupiedEntry.html#method.key" title="method wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry::key"><code>key</code></a> 和 <a href="struct.OccupiedEntry.html#method.get_mut" title="method wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry::get_mut"><code>get_mut</code></a>。</p>
+<h5 id="examples-8"><a class="doc-anchor" href="#examples-8">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::hash_map::{Entry, HashMap};
+
+<span class="kw">let </span><span class="kw-2">mut </span>map: HashMap&lt;<span class="kw-2">&amp;</span>str, u32&gt; = HashMap::new();
+map.entry(<span class="string">"poneyland"</span>).or_insert(<span class="number">12</span>);
+
+<span class="macro">assert_eq!</span>(map[<span class="string">"poneyland"</span>], <span class="number">12</span>);
+
+<span class="kw">let </span>key_val: (&amp;&amp;str, <span class="kw-2">&amp;mut </span>u32);
+<span class="kw">match </span>map.entry(<span class="string">"poneyland"</span>) {
+    Entry::Occupied(entry) =&gt; key_val = entry.into_entry(),
+    Entry::Vacant(<span class="kw">_</span>) =&gt; <span class="macro">panic!</span>(),
+}
+<span class="kw-2">*</span>key_val.<span class="number">1 </span>+= <span class="number">10</span>;
+
+<span class="macro">assert_eq!</span>(key_val, (<span class="kw-2">&amp;</span><span class="string">"poneyland"</span>, <span class="kw-2">&amp;mut </span><span class="number">22</span>));
+<span class="macro">assert_eq!</span>(map[<span class="string">"poneyland"</span>], <span class="number">22</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.insert" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#4045">源码</a><h4 class="code-header">pub fn <a href="#method.insert" class="fn">insert</a>(&amp;mut self, value: V) -&gt; V</h4></section></summary><div class="docblock"><p>设置该条目的值，并返回该条目原来的值。</p>
+<h5 id="examples-9"><a class="doc-anchor" href="#examples-9">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::HashMap;
+<span class="kw">use </span>hashbrown::hash_map::Entry;
+
+<span class="kw">let </span><span class="kw-2">mut </span>map: HashMap&lt;<span class="kw-2">&amp;</span>str, u32&gt; = HashMap::new();
+map.entry(<span class="string">"poneyland"</span>).or_insert(<span class="number">12</span>);
+
+<span class="kw">if let </span>Entry::Occupied(<span class="kw-2">mut </span>o) = map.entry(<span class="string">"poneyland"</span>) {
+    <span class="macro">assert_eq!</span>(o.insert(<span class="number">15</span>), <span class="number">12</span>);
+}
+
+<span class="macro">assert_eq!</span>(map[<span class="string">"poneyland"</span>], <span class="number">15</span>);</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.remove" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#4073">源码</a><h4 class="code-header">pub fn <a href="#method.remove" class="fn">remove</a>(self) -&gt; V</h4></section></summary><div class="docblock"><p>取出该条目中的值并将其返回。保留已分配的内存以供复用。</p>
+<h5 id="examples-10"><a class="doc-anchor" href="#examples-10">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::HashMap;
+<span class="kw">use </span>hashbrown::hash_map::Entry;
+
+<span class="kw">let </span><span class="kw-2">mut </span>map: HashMap&lt;<span class="kw-2">&amp;</span>str, u32&gt; = HashMap::new();
+<span class="comment">// The map is empty
+</span><span class="macro">assert!</span>(map.is_empty() &amp;&amp; map.capacity() == <span class="number">0</span>);
+
+map.entry(<span class="string">"poneyland"</span>).or_insert(<span class="number">12</span>);
+
+<span class="kw">if let </span>Entry::Occupied(o) = map.entry(<span class="string">"poneyland"</span>) {
+    <span class="macro">assert_eq!</span>(o.remove(), <span class="number">12</span>);
+}
+
+<span class="macro">assert_eq!</span>(map.contains_key(<span class="string">"poneyland"</span>), <span class="bool-val">false</span>);
+<span class="comment">// Now map hold none elements
+</span><span class="macro">assert!</span>(map.is_empty());</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.replace_entry_with" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#4126-4128">源码</a><h4 class="code-header">pub fn <a href="#method.replace_entry_with" class="fn">replace_entry_with</a>&lt;F&gt;(self, f: F) -&gt; <a class="enum" href="enum.Entry.html" title="enum wasmtime_environ::collections::oom_abort::hash_map::Entry">Entry</a>&lt;'a, K, V, S, A&gt;<div class="where">where
+    F: <a class="trait" href="../../../__core/ops/trait.FnOnce.html" title="trait wasmtime_environ::__core::ops::FnOnce">FnOnce</a>(<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;K</a>, V) -&gt; <a class="enum" href="../../../__core/option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option">Option</a>&lt;V&gt;,</div></h4></section></summary><div class="docblock"><p>提供对该条目键的共享访问和对值的所有权访问，并允许根据返回的选项值替换或移除该值。</p>
+<h5 id="examples-11"><a class="doc-anchor" href="#examples-11">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>hashbrown::HashMap;
+<span class="kw">use </span>hashbrown::hash_map::Entry;
+
+<span class="kw">let </span><span class="kw-2">mut </span>map: HashMap&lt;<span class="kw-2">&amp;</span>str, u32&gt; = HashMap::new();
+map.insert(<span class="string">"poneyland"</span>, <span class="number">42</span>);
+
+<span class="kw">let </span>entry = <span class="kw">match </span>map.entry(<span class="string">"poneyland"</span>) {
+    Entry::Occupied(e) =&gt; {
+        e.replace_entry_with(|k, v| {
+            <span class="macro">assert_eq!</span>(k, <span class="kw-2">&amp;</span><span class="string">"poneyland"</span>);
+            <span class="macro">assert_eq!</span>(v, <span class="number">42</span>);
+            <span class="prelude-val">Some</span>(v + <span class="number">1</span>)
+        })
+    }
+    Entry::Vacant(<span class="kw">_</span>) =&gt; <span class="macro">panic!</span>(),
+};
+
+<span class="kw">match </span>entry {
+    Entry::Occupied(e) =&gt; {
+        <span class="macro">assert_eq!</span>(e.key(), <span class="kw-2">&amp;</span><span class="string">"poneyland"</span>);
+        <span class="macro">assert_eq!</span>(e.get(), <span class="kw-2">&amp;</span><span class="number">43</span>);
+    }
+    Entry::Vacant(<span class="kw">_</span>) =&gt; <span class="macro">panic!</span>(),
+}
+
+<span class="macro">assert_eq!</span>(map[<span class="string">"poneyland"</span>], <span class="number">43</span>);
+
+<span class="kw">let </span>entry = <span class="kw">match </span>map.entry(<span class="string">"poneyland"</span>) {
+    Entry::Occupied(e) =&gt; e.replace_entry_with(|_k, _v| <span class="prelude-val">None</span>),
+    Entry::Vacant(<span class="kw">_</span>) =&gt; <span class="macro">panic!</span>(),
+};
+
+<span class="kw">match </span>entry {
+    Entry::Vacant(e) =&gt; {
+        <span class="macro">assert_eq!</span>(e.key(), <span class="kw-2">&amp;</span><span class="string">"poneyland"</span>);
+    }
+    Entry::Occupied(<span class="kw">_</span>) =&gt; <span class="macro">panic!</span>(),
+}
+
+<span class="macro">assert!</span>(!map.contains_key(<span class="string">"poneyland"</span>));</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.into_map" class="method"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#4157">源码</a><h4 class="code-header">pub fn <a href="#method.into_map" class="fn">into_map</a>(self) -&gt; &amp;'a mut <a class="struct" href="../struct.HashMap.html" title="struct wasmtime_environ::collections::oom_abort::HashMap">HashMap</a>&lt;K, V, S, A&gt;</h4></section></summary><div class="docblock"><p>将 <code>OccupiedEntry</code> 转换为指向底层映射的可变引用。</p>
+</div></details></div></details></div><h2 id="trait-implementations" class="section-header">Trait 实现<a href="#trait-implementations" class="anchor">§</a></h2><div id="trait-implementations-list"><details class="toggle implementors-toggle" open><summary><section id="impl-Debug-for-OccupiedEntry%3C'_,+K,+V,+S,+A%3E" class="impl"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#2790">源码</a><a href="#impl-Debug-for-OccupiedEntry%3C'_,+K,+V,+S,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;K, V, S, A&gt; <a class="trait" href="../../../__core/fmt/trait.Debug.html" title="trait wasmtime_environ::__core::fmt::Debug">Debug</a> for <a class="struct" href="struct.OccupiedEntry.html" title="struct wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry">OccupiedEntry</a>&lt;'_, K, V, S, A&gt;<div class="where">where
+    K: <a class="trait" href="../../../__core/fmt/trait.Debug.html" title="trait wasmtime_environ::__core::fmt::Debug">Debug</a>,
+    V: <a class="trait" href="../../../__core/fmt/trait.Debug.html" title="trait wasmtime_environ::__core::fmt::Debug">Debug</a>,
+    A: Allocator,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.fmt" class="method trait-impl"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#2791">源码</a><a href="#method.fmt" class="anchor">§</a><h4 class="code-header">fn <a href="../../../__core/fmt/trait.Debug.html#tymethod.fmt" class="fn">fmt</a>(&amp;self, f: &amp;mut <a class="struct" href="../../../__core/fmt/struct.Formatter.html" title="struct wasmtime_environ::__core::fmt::Formatter">Formatter</a>&lt;'_&gt;) -&gt; <a class="enum" href="../../../__core/result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../../__core/fmt/struct.Error.html" title="struct wasmtime_environ::__core::fmt::Error">Error</a>&gt;</h4></section></summary><div class='docblock'>Formats the value using the given formatter. <a href="../../../__core/fmt/trait.Debug.html#tymethod.fmt">Read more</a></div></details></div></details><section id="impl-Send-for-OccupiedEntry%3C'_,+K,+V,+S,+A%3E" class="impl"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#2773-2778">源码</a><a href="#impl-Send-for-OccupiedEntry%3C'_,+K,+V,+S,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;K, V, S, A&gt; <a class="trait" href="../../../__core/marker/trait.Send.html" title="trait wasmtime_environ::__core::marker::Send">Send</a> for <a class="struct" href="struct.OccupiedEntry.html" title="struct wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry">OccupiedEntry</a>&lt;'_, K, V, S, A&gt;<div class="where">where
+    K: <a class="trait" href="../../../__core/marker/trait.Send.html" title="trait wasmtime_environ::__core::marker::Send">Send</a>,
+    V: <a class="trait" href="../../../__core/marker/trait.Send.html" title="trait wasmtime_environ::__core::marker::Send">Send</a>,
+    S: <a class="trait" href="../../../__core/marker/trait.Send.html" title="trait wasmtime_environ::__core::marker::Send">Send</a>,
+    A: <a class="trait" href="../../../__core/marker/trait.Send.html" title="trait wasmtime_environ::__core::marker::Send">Send</a> + Allocator,</div></h3></section><section id="impl-Sync-for-OccupiedEntry%3C'_,+K,+V,+S,+A%3E" class="impl"><a class="src rightside" href="../../../../src/hashbrown/map.rs.html#2781-2786">源码</a><a href="#impl-Sync-for-OccupiedEntry%3C'_,+K,+V,+S,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;K, V, S, A&gt; <a class="trait" href="../../../__core/marker/trait.Sync.html" title="trait wasmtime_environ::__core::marker::Sync">Sync</a> for <a class="struct" href="struct.OccupiedEntry.html" title="struct wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry">OccupiedEntry</a>&lt;'_, K, V, S, A&gt;<div class="where">where
+    K: <a class="trait" href="../../../__core/marker/trait.Sync.html" title="trait wasmtime_environ::__core::marker::Sync">Sync</a>,
+    V: <a class="trait" href="../../../__core/marker/trait.Sync.html" title="trait wasmtime_environ::__core::marker::Sync">Sync</a>,
+    S: <a class="trait" href="../../../__core/marker/trait.Sync.html" title="trait wasmtime_environ::__core::marker::Sync">Sync</a>,
+    A: <a class="trait" href="../../../__core/marker/trait.Sync.html" title="trait wasmtime_environ::__core::marker::Sync">Sync</a> + Allocator,</div></h3></section></div><h2 id="synthetic-implementations" class="section-header">自动 Trait 实现<a href="#synthetic-implementations" class="anchor">§</a></h2><div id="synthetic-implementations-list"><section id="impl-UnwindSafe-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="impl"><a href="#impl-UnwindSafe-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'a, K, V, S = <a class="struct" href="../../../../hashbrown/hasher/struct.DefaultHashBuilder.html" title="struct hashbrown::hasher::DefaultHashBuilder">DefaultHashBuilder</a>, A = Global&gt; !<a class="trait" href="../../../__core/panic/trait.UnwindSafe.html" title="trait wasmtime_environ::__core::panic::UnwindSafe">UnwindSafe</a> for <a class="struct" href="struct.OccupiedEntry.html" title="struct wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry">OccupiedEntry</a>&lt;'a, K, V, S, A&gt;</h3></section><section id="impl-Forget-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="impl"><a href="#impl-Forget-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'a, K, V, S, A&gt; <a class="trait" href="../../../__core/marker/trait.Forget.html" title="trait wasmtime_environ::__core::marker::Forget">Forget</a> for <a class="struct" href="struct.OccupiedEntry.html" title="struct wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry">OccupiedEntry</a>&lt;'a, K, V, S, A&gt;</h3></section><section id="impl-Freeze-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="impl"><a href="#impl-Freeze-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'a, K, V, S, A&gt; <a class="trait" href="../../../__core/marker/trait.Freeze.html" title="trait wasmtime_environ::__core::marker::Freeze">Freeze</a> for <a class="struct" href="struct.OccupiedEntry.html" title="struct wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry">OccupiedEntry</a>&lt;'a, K, V, S, A&gt;</h3></section><section id="impl-RefUnwindSafe-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="impl"><a href="#impl-RefUnwindSafe-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'a, K, V, S, A&gt; <a class="trait" href="../../../__core/panic/trait.RefUnwindSafe.html" title="trait wasmtime_environ::__core::panic::RefUnwindSafe">RefUnwindSafe</a> for <a class="struct" href="struct.OccupiedEntry.html" title="struct wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry">OccupiedEntry</a>&lt;'a, K, V, S, A&gt;<div class="where">where
+    S: <a class="trait" href="../../../__core/panic/trait.RefUnwindSafe.html" title="trait wasmtime_environ::__core::panic::RefUnwindSafe">RefUnwindSafe</a>,
+    A: <a class="trait" href="../../../__core/panic/trait.RefUnwindSafe.html" title="trait wasmtime_environ::__core::panic::RefUnwindSafe">RefUnwindSafe</a>,
+    K: <a class="trait" href="../../../__core/panic/trait.RefUnwindSafe.html" title="trait wasmtime_environ::__core::panic::RefUnwindSafe">RefUnwindSafe</a>,
+    V: <a class="trait" href="../../../__core/panic/trait.RefUnwindSafe.html" title="trait wasmtime_environ::__core::panic::RefUnwindSafe">RefUnwindSafe</a>,</div></h3></section><section id="impl-Unpin-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="impl"><a href="#impl-Unpin-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'a, K, V, S, A&gt; <a class="trait" href="../../../__core/marker/trait.Unpin.html" title="trait wasmtime_environ::__core::marker::Unpin">Unpin</a> for <a class="struct" href="struct.OccupiedEntry.html" title="struct wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry">OccupiedEntry</a>&lt;'a, K, V, S, A&gt;</h3></section><section id="impl-UnsafeUnpin-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="impl"><a href="#impl-UnsafeUnpin-for-OccupiedEntry%3C'a,+K,+V,+S,+A%3E" class="anchor">§</a><h3 class="code-header">impl&lt;'a, K, V, S, A&gt; <a class="trait" href="../../../__core/marker/trait.UnsafeUnpin.html" title="trait wasmtime_environ::__core::marker::UnsafeUnpin">UnsafeUnpin</a> for <a class="struct" href="struct.OccupiedEntry.html" title="struct wasmtime_environ::collections::oom_abort::hash_map::OccupiedEntry">OccupiedEntry</a>&lt;'a, K, V, S, A&gt;</h3></section></div><h2 id="blanket-implementations" class="section-header">通用实现<a href="#blanket-implementations" class="anchor">§</a></h2><div id="blanket-implementations-list"><details class="toggle implementors-toggle"><summary><section id="impl-Any-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/any.rs.html#142">源码</a><a href="#impl-Any-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../../../__core/any/trait.Any.html" title="trait wasmtime_environ::__core::any::Any">Any</a> for T<div class="where">where
+    T: 'static + ?<a class="trait" href="../../../__core/marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.type_id" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/any.rs.html#143">源码</a><a href="#method.type_id" class="anchor">§</a><h4 class="code-header">fn <a href="../../../__core/any/trait.Any.html#tymethod.type_id" class="fn">type_id</a>(&amp;self) -&gt; <a class="struct" href="../../../__core/any/struct.TypeId.html" title="struct wasmtime_environ::__core::any::TypeId">TypeId</a></h4></section></summary><div class='docblock'>Gets the <code>TypeId</code> of <code>self</code>. <a href="../../../__core/any/trait.Any.html#tymethod.type_id">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-Borrow%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#212">源码</a><a href="#impl-Borrow%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../../../__core/borrow/trait.Borrow.html" title="trait wasmtime_environ::__core::borrow::Borrow">Borrow</a>&lt;T&gt; for T<div class="where">where
+    T: ?<a class="trait" href="../../../__core/marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.borrow" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#214">源码</a><a href="#method.borrow" class="anchor">§</a><h4 class="code-header">fn <a href="../../../__core/borrow/trait.Borrow.html#tymethod.borrow" class="fn">borrow</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;T</a></h4></section></summary><div class='docblock'>Immutably borrows from an owned value. <a href="../../../__core/borrow/trait.Borrow.html#tymethod.borrow">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-BorrowMut%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#221">源码</a><a href="#impl-BorrowMut%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../../../__core/borrow/trait.BorrowMut.html" title="trait wasmtime_environ::__core::borrow::BorrowMut">BorrowMut</a>&lt;T&gt; for T<div class="where">where
+    T: ?<a class="trait" href="../../../__core/marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.borrow_mut" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#222">源码</a><a href="#method.borrow_mut" class="anchor">§</a><h4 class="code-header">fn <a href="../../../__core/borrow/trait.BorrowMut.html#tymethod.borrow_mut" class="fn">borrow_mut</a>(&amp;mut self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut T</a></h4></section></summary><div class='docblock'>Mutably borrows from an owned value. <a href="../../../__core/borrow/trait.BorrowMut.html#tymethod.borrow_mut">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-From%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#787">源码</a><a href="#impl-From%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="../../../__core/convert/trait.From.html" title="trait wasmtime_environ::__core::convert::From">From</a>&lt;T&gt; for T</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#790">源码</a><a href="#method.from" class="anchor">§</a><h4 class="code-header">fn <a href="../../../__core/convert/trait.From.html#tymethod.from" class="fn">from</a>(t: T) -&gt; T</h4></section></summary><div class="docblock"><p>返回未修改的参数。</p>
+</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-Into%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#769-771">源码</a><a href="#impl-Into%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="../../../__core/convert/trait.Into.html" title="trait wasmtime_environ::__core::convert::Into">Into</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="../../../__core/convert/trait.From.html" title="trait wasmtime_environ::__core::convert::From">From</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#779">源码</a><a href="#method.into" class="anchor">§</a><h4 class="code-header">fn <a href="../../../__core/convert/trait.Into.html#tymethod.into" class="fn">into</a>(self) -&gt; U</h4></section></summary><div class="docblock"><p>调用 <code>U::from(self)</code>。</p>
+<p>也就是说，此转换的具体行为取决于 <code><a href="../../../__core/convert/trait.From.html" title="trait wasmtime_environ::__core::convert::From">From</a>&lt;T&gt; for U</code> 的实现。</p>
+</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-TryFrom%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#814-816">源码</a><a href="#impl-TryFrom%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="../../../__core/convert/trait.TryFrom.html" title="trait wasmtime_environ::__core::convert::TryFrom">TryFrom</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="../../../__core/convert/trait.Into.html" title="trait wasmtime_environ::__core::convert::Into">Into</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Error" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#818">源码</a><a href="#associatedtype.Error" class="anchor">§</a><h4 class="code-header">type <a href="../../../__core/convert/trait.TryFrom.html#associatedtype.Error" class="associatedtype">Error</a> = <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a></h4></section></summary><div class='docblock'>The type returned in the event of a conversion error.</div></details><details class="toggle method-toggle" open><summary><section id="method.try_from" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#821">源码</a><a href="#method.try_from" class="anchor">§</a><h4 class="code-header">fn <a href="../../../__core/convert/trait.TryFrom.html#tymethod.try_from" class="fn">try_from</a>(value: U) -&gt; <a class="enum" href="../../../__core/result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;T, <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a>&gt;</h4></section></summary><div class='docblock'>Performs the conversion.</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-TryInto%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#798-800">源码</a><a href="#impl-TryInto%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="../../../__core/convert/trait.TryInto.html" title="trait wasmtime_environ::__core::convert::TryInto">TryInto</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="../../../__core/convert/trait.TryFrom.html" title="trait wasmtime_environ::__core::convert::TryFrom">TryFrom</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Error-1" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#802">源码</a><a href="#associatedtype.Error-1" class="anchor">§</a><h4 class="code-header">type <a href="../../../__core/convert/trait.TryInto.html#associatedtype.Error" class="associatedtype">Error</a> = &lt;U as <a class="trait" href="../../../__core/convert/trait.TryFrom.html" title="trait wasmtime_environ::__core::convert::TryFrom">TryFrom</a>&lt;T&gt;&gt;::<a class="associatedtype" href="../../../__core/convert/trait.TryFrom.html#associatedtype.Error" title="type wasmtime_environ::__core::convert::TryFrom::Error">Error</a></h4></section></summary><div class='docblock'>The type returned in the event of a conversion error.</div></details><details class="toggle method-toggle" open><summary><section id="method.try_into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#805">源码</a><a href="#method.try_into" class="anchor">§</a><h4 class="code-header">fn <a href="../../../__core/convert/trait.TryInto.html#tymethod.try_into" class="fn">try_into</a>(self) -&gt; <a class="enum" href="../../../__core/result/enum.Result.html" title="enum wasmtime_environ::__core::result::Result">Result</a>&lt;U, &lt;U as <a class="trait" href="../../../__core/convert/trait.TryFrom.html" title="trait wasmtime_environ::__core::convert::TryFrom">TryFrom</a>&lt;T&gt;&gt;::<a class="associatedtype" href="../../../__core/convert/trait.TryFrom.html#associatedtype.Error" title="type wasmtime_environ::__core::convert::TryFrom::Error">Error</a>&gt;</h4></section></summary><div class='docblock'>Performs the conversion.</div></details></div></details></div></section></div></main></body></html>

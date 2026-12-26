@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="github crates-io docs-rs"><title>thiserror - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="thiserror" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate thiserror</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../thiserror/index.html">thiserror</a><span class="version">2.0.17</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#example" title="Example">Example</a></li><li><a href="#details" title="Details">Details</a></li></ul><h3><a href="#derives">Crate 条目</a></h3><ul class="block"><li><a href="#derives" title="Derive Macros">Derive Macros</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>thiserror</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/thiserror/lib.rs.html#1-291">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p><a href="https://github.com/dtolnay/thiserror"><img src="https://img.shields.io/badge/github-8da0cb?style=for-the-badge&amp;labelColor=555555&amp;logo=github" alt="github" /></a> <a href="https://crates.io/crates/thiserror"><img src="https://img.shields.io/badge/crates.io-fc8d62?style=for-the-badge&amp;labelColor=555555&amp;logo=rust" alt="crates-io" /></a> <a href="https://docs.rs/thiserror"><img src="https://img.shields.io/badge/docs.rs-66c2a5?style=for-the-badge&amp;labelColor=555555&amp;logo=docs.rs" alt="docs-rs" /></a></p>
+<br>
+<p>此库为标准库的 <a href="https://doc.rust-lang.org/1.101.0/core/error/trait.Error.html" title="trait core::error::Error"><code>std::error::Error</code></a> Trait 提供了一个便捷的派生宏。</p>
+<br>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>thiserror::Error;
+
+<span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">pub enum </span>DataStoreError {
+    <span class="attr">#[error(<span class="string">"data store disconnected"</span>)]
+    </span>Disconnect(<span class="attr">#[from] </span>io::Error),
+    <span class="attr">#[error(<span class="string">"the data for key `{0}` is not available"</span>)]
+    </span>Redaction(String),
+    <span class="attr">#[error(<span class="string">"invalid header (expected {expected:?}, found {found:?})"</span>)]
+    </span>InvalidHeader {
+        expected: String,
+        found: String,
+    },
+    <span class="attr">#[error(<span class="string">"unknown data store error"</span>)]
+    </span>Unknown,
+}</code></pre></div><br>
+<h2 id="details"><a class="doc-anchor" href="#details">§</a>详细说明</h2>
+<ul>
+<li>
+<p>Thiserror 刻意不会出现在你的公共 API 中。你得到的结果与手写 <a href="https://doc.rust-lang.org/1.101.0/core/error/trait.Error.html" title="trait core::error::Error"><code>std::error::Error</code></a> 实现完全相同，因此从手写 impl 切换到 thiserror 或反过来都不属于破坏性变更。</p>
+</li>
+<li>
+<p>错误类型可以是枚举、具名字段结构体、元组结构体或单元结构体。</p>
+</li>
+<li>
+<p>如果你像上方示例中那样，在结构体或枚举的每个变体上提供 <code>#[error("...")]</code> 消息，则会为你的错误自动生成 <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display"><code>Display</code></a> 实现。</p>
+<p>这些消息支持使用简写语法来插值错误中的字段。</p>
+<ul>
+<li><code>#[error("{var}")]</code> ⟶ <code>write!("{}", self.var)</code></li>
+<li><code>#[error("{0}")]</code> ⟶ <code>write!("{}", self.0)</code></li>
+<li><code>#[error("{var:?}")]</code> ⟶ <code>write!("{:?}", self.var)</code></li>
+<li><code>#[error("{0:?}")]</code> ⟶ <code>write!("{:?}", self.0)</code></li>
+</ul>
+<p>这些简写可以与任意额外的格式化参数一起使用，这些参数可以是任意表达式。例如：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">pub enum </span>Error {
+    <span class="attr">#[error(<span class="string">"invalid rdo_lookahead_frames {0} (expected &lt; {max})"</span>, max = i32::MAX)]
+    </span>InvalidLookahead(u32),
+}</code></pre></div>
+<p>如果某个额外的表达式参数需要引用结构体或枚举的字段，请将具名字段写为 <code>.var</code>，将元组字段写为 <code>.0</code>。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">pub enum </span>Error {
+    <span class="attr">#[error(<span class="string">"first letter must be lowercase but was {:?}"</span>, first_char(.<span class="number">0</span>))]
+    </span>WrongCase(String),
+    <span class="attr">#[error(<span class="string">"invalid index {idx}, expected at least {} and at most {}"</span>, .limits.lo, .limits.hi)]
+    </span>OutOfBounds { idx: usize, limits: Limits },
+}</code></pre></div></li>
+<li>
+<p>对于每个包含 <code>#[from]</code> 属性的变体，都会自动生成对应的 <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From"><code>From</code></a> 实现。</p>
+<p>使用 <code>#[from]</code> 的变体除了源错误之外，不得包含任何其他字段（可能还包括回溯信息——见下文）。通常带有 <code>#[from]</code> 的字段是匿名的，但具名字段上也可以使用 <code>#[from]</code>。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">pub enum </span>MyError {
+    Io(<span class="attr">#[from] </span>io::Error),
+    Glob(<span class="attr">#[from] </span>globset::Error),
+}</code></pre></div></li>
+<li>
+<p>Error Trait 的 <a href="https://doc.rust-lang.org/1.101.0/core/error/trait.Error.html#method.source" title="method core::error::Error::source"><code>source()</code></a> 方法会被实现为返回带有 <code>#[source]</code> 属性或名为 <code>source</code> 的字段（如果存在的话）。这用于识别导致你的错误的底层错误。</p>
+<p><code>#[from]</code> 属性始终隐含同一字段带有 <code>#[source]</code>，因此你永远不需要同时指定这两个属性。</p>
+<p>任何实现了 <code>std::error::Error</code> 或解引用为 <code>dyn std::error::Error</code> 的错误类型都可以作为源错误。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">pub struct </span>MyError {
+    msg: String,
+    <span class="attr">#[source]  </span><span class="comment">// optional if field name is `source`
+    </span>source: anyhow::Error,
+}</code></pre></div></li>
+<li>
+<p>Error Trait 的 <a href="https://doc.rust-lang.org/1.101.0/core/error/trait.Error.html#method.provide" title="method core::error::Error::provide"><code>provide()</code></a> 方法会被实现为将类型名为 <code>Backtrace</code> 的字段（如果存在的话）作为 <a href="https://doc.rust-lang.org/1.101.0/std/backtrace/struct.Backtrace.html" title="struct std::backtrace::Backtrace"><code>std::backtrace::Backtrace</code></a> 提供。在错误中使用 <code>Backtrace</code> 需要 Rust 1.73 或更新版本的 nightly 编译器。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::backtrace::Backtrace;
+
+<span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">pub struct </span>MyError {
+    msg: String,
+    backtrace: Backtrace,  <span class="comment">// automatically detected
+</span>}</code></pre></div></li>
+<li>
+<p>如果某个字段既是源错误（名为 <code>source</code>，或带有 <code>#[source]</code> 或 <code>#[from]</code> 属性），<em>又</em>被标记为 <code>#[backtrace]</code>，则 Error Trait 的 <a href="https://doc.rust-lang.org/1.101.0/core/error/trait.Error.html#method.provide" title="method core::error::Error::provide"><code>provide()</code></a> 方法会被转发至源错误的 <code>provide</code>，从而使两层错误共享同一个回溯信息。<code>#[backtrace]</code> 属性需要 Rust 1.73 或更新版本的 nightly 编译器。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">pub enum </span>MyError {
+    Io {
+        <span class="attr">#[backtrace]
+        </span>source: io::Error,
+    },
+}</code></pre></div></li>
+<li>
+<p>对于使用 <code>#[from]</code> 且同时包含 <code>Backtrace</code> 字段的变体，会在 <code>From</code> 实现内部捕获回溯信息。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">pub enum </span>MyError {
+    Io {
+        <span class="attr">#[from]
+        </span>source: io::Error,
+        backtrace: Backtrace,
+    },
+}</code></pre></div></li>
+<li>
+<p>错误类型可以使用 <code>error(transparent)</code>，在不添加额外消息的情况下，将 source 和 <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Display.html" title="trait core::fmt::Display"><code>Display</code></a> 方法直接转发给底层错误。这非常适合需要“其他所有情况”变体的枚举。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">pub enum </span>MyError {
+    ...
+
+    <span class="attr">#[error(transparent)]
+    </span>Other(<span class="attr">#[from] </span>anyhow::Error),  <span class="comment">// source and Display delegate to anyhow::Error
+</span>}</code></pre></div>
+<p>另一个用例是将错误表示形式的实现细节隐藏在不透明错误类型之后，从而使内部表示能够自由演进而不破坏该 crate 的公共 API。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// PublicError is public, but opaque and easy to keep compatible.
+</span><span class="attr">#[derive(Error, Debug)]
+#[error(transparent)]
+</span><span class="kw">pub struct </span>PublicError(<span class="attr">#[from] </span>ErrorRepr);
+
+<span class="kw">impl </span>PublicError {
+    <span class="comment">// Accessors for anything we do want to expose publicly.
+</span>}
+
+<span class="comment">// Private and free to change across minor version of the crate.
+</span><span class="attr">#[derive(Error, Debug)]
+</span><span class="kw">enum </span>ErrorRepr {
+    ...
+}</code></pre></div></li>
+<li>
+<p>另请参见 <a href="https://github.com/dtolnay/anyhow"><code>anyhow</code></a> 库，它提供了一个便于在应用代码中使用的单一错误类型。</p>
+</li>
+</ul>
+</div></details><h2 id="derives" class="section-header">派生宏<a href="#derives" class="anchor">§</a></h2><dl class="item-table"><dt><a class="derive" href="derive.Error.html" title="derive thiserror::Error">Error</a></dt></dl></section></div></main></body></html>

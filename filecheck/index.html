@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="此 crate 提供了一个文本模式匹配库，其功能类似于 LLVM 项目的 FileCheck 命令。"><title>filecheck - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="filecheck" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate filecheck</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../filecheck/index.html">filecheck</a><span class="version">0.5.0</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#directives" title="Directives">Directives</a><ul><li><a href="#example" title="Example">Example</a></li><li><a href="#the-check-directive" title="The `check:` directive">The <code>check:</code> directive</a></li><li><a href="#the-sameln-directive" title="The `sameln:` directive">The <code>sameln:</code> directive</a></li><li><a href="#the-nextln-directive" title="The `nextln:` directive">The <code>nextln:</code> directive</a></li><li><a href="#the-unordered-directive" title="The `unordered:` directive">The <code>unordered:</code> directive</a></li><li><a href="#the-not-directive" title="The `not:` directive">The <code>not:</code> directive</a></li><li><a href="#the-regex-directive" title="The `regex:` directive">The <code>regex:</code> directive</a></li></ul></li><li><a href="#patterns-and-variables" title="Patterns and variables">Patterns and variables</a><ul><li><a href="#word-boundaries" title="Word boundaries">Word boundaries</a></li></ul></li></ul><h3><a href="#structs">Crate 条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li><li><a href="#constants" title="Constants">Constants</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#types" title="Type Aliases">Type Aliases</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>filecheck</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/filecheck/lib.rs.html#1-252">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>此 crate 提供了一个文本模式匹配库，其功能类似于 LLVM 项目的 <a href="https://llvm.org/docs/CommandGuide/FileCheck.html">FileCheck 命令</a>。</p>
+<p>指令列表通常从包含测试用例的文件中提取。随后在待测程序上运行该测试用例，并将程序的输出与这些指令进行匹配。</p>
+<p>有关主要的库 API，请参阅 <a href="struct.CheckerBuilder.html"><code>CheckerBuilder</code></a> 和 <a href="struct.Checker.html"><code>Checker</code></a> 类型。</p>
+<h2 id="directives"><a class="doc-anchor" href="#directives">§</a>指令</h2>
+<p>以下是 <em>filecheck</em> 所识别的指令：</p>
+<pre class="rust">
+<a href="#the-check-directive">check: <i>&lt;pattern&gt;</i></a>
+<a href="#the-sameln-directive">sameln: <i>&lt;pattern&gt;</i></a>
+<a href="#the-nextln-directive">nextln: <i>&lt;pattern&gt;</i></a>
+<a href="#the-unordered-directive">unordered: <i>&lt;pattern&gt;</i></a>
+<a href="#the-not-directive">not: <i>&lt;pattern&gt;</i></a>
+<a href="#the-regex-directive">regex: <i>&lt;variable&gt;</i>=<i>&lt;regex&gt;</i></a>
+</pre>
+<p>下文将对每条指令进行更详细的说明。</p>
+<h3 id="example"><a class="doc-anchor" href="#example">§</a>示例</h3>
+<p>下面的 Rust 程序会打印小于 100 的质数。它在注释中嵌入了 <em>filecheck</em> 指令：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>is_prime(x: u32) -&gt; bool {
+    (<span class="number">2</span>..x).all(|d| x % d != <span class="number">0</span>)
+}
+
+<span class="comment">// Check that we get the primes and nothing else:
+//   regex: NUM=\d+
+//   not: $NUM
+//   check: 2
+//   nextln: 3
+//   check: 89
+//   nextln: 97
+//   not: $NUM
+</span><span class="kw">fn </span>main() {
+    <span class="kw">for </span>p <span class="kw">in </span>(<span class="number">2</span>..<span class="number">10</span>).filter(|<span class="kw-2">&amp;</span>x| is_prime(x)) {
+        <span class="macro">println!</span>(<span class="string">"{}"</span>, p);
+    }
+}</code></pre></div>
+<p>测试驱动程序编译并运行该程序，然后将输出通过管道传递给 <em>filecheck</em>：</p>
+<div class="example-wrap"><pre class="language-sh"><code>$ rustc primes.rs
+$ ./primes | clif-util filecheck -v
+#0 regex: NUM=\d+
+#1 not: $NUM
+#2 check: 2
+#3 nextln: 3
+#4 check: 89
+#5 nextln: 97
+#6 not: $NUM
+no match #1: \d+
+&gt; 2
+  ~
+match #2: \b2\b
+&gt; 3
+  ~
+match #3: \b3\b
+&gt; 5
+&gt; 7
+...
+&gt; 79
+&gt; 83
+&gt; 89
+  ~~
+match #4: \b89\b
+&gt; 97
+  ~~
+match #5: \b97\b
+no match #6: \d+
+OK</code></pre></div><h3 id="the-check-directive"><a class="doc-anchor" href="#the-check-directive">§</a><code>check:</code> 指令</h3>
+<p>按顺序且非重叠地匹配模式：</p>
+<div class="example-wrap"><pre class="language-sh"><code>#0 check: one
+#1 check: two</code></pre></div>
+<p>这些指令会匹配字符串 <code>"one two"</code>，但不会匹配 <code>"two one"</code>。第二条指令必须在第一条之后匹配，且不能重叠。</p>
+<h3 id="the-sameln-directive"><a class="doc-anchor" href="#the-sameln-directive">§</a><code>sameln:</code> 指令</h3>
+<p>在与上一次匹配相同的行内匹配模式。</p>
+<div class="example-wrap"><pre class="language-sh"><code>#0 check: one
+#1 sameln: two</code></pre></div>
+<p>这些指令会匹配字符串 <code>"one two"</code>，但不会匹配 <code>"one\ntwo"</code>。第二次匹配必须与第一次匹配位于同一行。与 <code>check:</code> 指令类似，此次匹配也必须位于第一次匹配之后，因此“two one”不会被匹配。</p>
+<p>如果之前没有匹配项，<code>sameln:</code> 将在输入的第一行进行匹配。</p>
+<h3 id="the-nextln-directive"><a class="doc-anchor" href="#the-nextln-directive">§</a><code>nextln:</code> 指令</h3>
+<p>在上一次匹配的下一行中匹配模式。</p>
+<div class="example-wrap"><pre class="language-sh"><code>#0 check: one
+#1 nextln: two</code></pre></div>
+<p>这些指令会匹配字符串 <code>"one\ntwo"</code>，但不会匹配 <code>"one two"</code> 或 <code>"one\n\ntwo"</code>。</p>
+<p>如果之前没有匹配项，<code>nextln:</code> 将在输入的第二行进行匹配，就像第一行已经存在一次匹配一样。</p>
+<h3 id="the-unordered-directive"><a class="doc-anchor" href="#the-unordered-directive">§</a><code>unordered:</code> 指令</h3>
+<p>以任意顺序匹配模式，且彼此之间可以重叠。</p>
+<div class="example-wrap"><pre class="language-sh"><code>#0 unordered: one
+#1 unordered: two</code></pre></div>
+<p>这些指令会匹配字符串 <code>"one two"</code> <em>以及</em>字符串 <code>"two one"</code>。</p>
+<p>当在一个 <code>unordered:</code> 指令序列中插入普通的有序匹配时，它会起到屏障作用：</p>
+<div class="example-wrap"><pre class="language-sh"><code>#0 unordered: one
+#1 unordered: two
+#2 check: three
+#3 unordered: four
+#4 unordered: five</code></pre></div>
+<p>这些指令会匹配 <code>"two one three four five"</code>，但不会匹配 <code>"two three one four five"</code>。<code>unordered:</code> 匹配不允许越过有序的 <code>check:</code> 指令。</p>
+<p>当 <code>unordered:</code> 匹配定义并使用变量时，会强制执行拓扑顺序。这意味着引用了变量的匹配必须位于定义该变量的匹配之后：</p>
+<div class="example-wrap"><pre class="language-sh"><code>#0 regex: V=\bv\d+\b
+#1 unordered: $(va=$V) = load
+#2 unordered: $(vb=$V) = iadd $va
+#3 unordered: $(vc=$V) = load
+#4 unordered: iadd $va, $vc</code></pre></div>
+<p>在上述指令中，#2 必须在 #1 之后匹配，#4 必须同时在 #1 和 #3 之后匹配，除此之外它们可以按任意顺序匹配。</p>
+<h3 id="the-not-directive"><a class="doc-anchor" href="#the-not-directive">§</a><code>not:</code> 指令</h3>
+<p>检查某个模式在两次匹配之间<em>没有</em>出现。</p>
+<div class="example-wrap"><pre class="language-sh"><code>#0 check: one
+#1 not: two
+#2 check: three</code></pre></div>
+<p>上述指令会匹配 <code>"one five three"</code>，但不会匹配 <code>"one two three"</code>。</p>
+<p><code>not:</code> 指令中的模式不能定义任何变量。由于它从不匹配任何内容，变量也无法获得值。</p>
+<h3 id="the-regex-directive"><a class="doc-anchor" href="#the-regex-directive">§</a><code>regex:</code> 指令</h3>
+<p>为正则表达式定义一个简写名称。</p>
+<div class="example-wrap"><pre class="language-sh"><code>#0 regex: ID=\b[_a-zA-Z][_0-9a-zA-Z]*\b
+#1 check: $ID + $ID</code></pre></div>
+<p><code>regex:</code> 指令为正则表达式赋予一个名称，随后可将其用作待匹配模式的一部分。除此以外，模式本身只是待匹配的纯文本字符串，因此这并非简单的宏展开。</p>
+<p>有关正则表达式语法，请参阅 <a href="../regex/index.html#syntax">Rust 的 regex crate</a>。</p>
+<h2 id="patterns-and-variables"><a class="doc-anchor" href="#patterns-and-variables">§</a>模式与变量</h2>
+<p>模式是要在输入文件中进行匹配的纯文本字符串。美元符号用作转义字符以展开变量。支持识别以下转义序列：</p>
+<pre>
+$$ 匹配单个美元符号。$() 匹配空字符串。$(=<i>&lt;regex&gt;</i>) 匹配正则表达式 <i>&lt;regex&gt;</i>。$<i>&lt;var&gt;</i> 匹配变量 <i>&lt;var&gt;</i> 的内容。$(<i>&lt;var&gt;</i>) 匹配变量 <i>&lt;var&gt;</i> 的内容。$(<i>&lt;var&gt;</i>=<i>&lt;regex&gt;</i>) 匹配 <i>&lt;regex&gt;</i>，然后将 <i>&lt;var&gt;</i> 定义为匹配到的文本。$(<i>&lt;var&gt;</i>=$<i>&lt;rxvar&gt;</i>) 匹配 <i>&lt;rxvar&gt;</i> 中的正则表达式，然后将 <i>&lt;var&gt;</i> 定义为匹配到的文本。
+</pre>
+<p>变量可以包含纯文本或正则表达式。纯文本变量通过先前指令中的 <code>$(var=...)</code> 语法定义，用于再次匹配相同的文本。不允许在同一模式内进行反向引用。当变量在某个模式中定义后，便不能在同一模式中再次引用它。</p>
+<p>正则表达式变量通过 <code>regex:</code> 指令定义。每次使用时它们都会匹配该正则表达式，因此各次匹配的内容不必完全相同。</p>
+<h3 id="word-boundaries"><a class="doc-anchor" href="#word-boundaries">§</a>词边界</h3>
+<p>如果模式以（纯文本）字母或数字开头或结尾，则它仅在词边界处匹配。使用 <code>$()</code> 空字符串匹配可防止此行为：</p>
+<div class="example-wrap"><pre class="language-sh"><code>check: one$()</code></pre></div>
+<p>这将匹配 <code>"one"</code> 和 <code>"onetwo"</code>，但不会匹配 <code>"zeroone"</code>。</p>
+<p>空匹配语法还可用于要求前导或尾随空白字符：</p>
+<div class="example-wrap"><pre class="language-sh"><code>check: one, $()</code></pre></div>
+<p>这将匹配 <code>"one, two"</code>，但不会匹配 <code>"one,two"</code>。如果没有 <code>$()</code>，模式中的尾随空白字符会被去除。</p>
+</div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Checker.html" title="struct filecheck::Checker">Checker</a></dt><dd>根据测试输入验证指令列表。</dd><dt><a class="struct" href="struct.CheckerBuilder.html" title="struct filecheck::CheckerBuilder">Checker<wbr>Builder</a></dt><dd>用于构造 <code>Checker</code> 实例的构建器。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.Error.html" title="enum filecheck::Error">Error</a></dt><dd>filecheck 错误。</dd><dt><a class="enum" href="enum.Value.html" title="enum filecheck::Value">Value</a></dt><dd>变量可以包含正则表达式或纯文本。</dd></dl><h2 id="constants" class="section-header">常量<a href="#constants" class="anchor">§</a></h2><dl class="item-table"><dt><a class="constant" href="constant.NO_VARIABLES.html" title="constant filecheck::NO_VARIABLES">NO_<wbr>VARIABLES</a></dt><dd>空的变量映射表。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.VariableMap.html" title="trait filecheck::VariableMap">Variable<wbr>Map</a></dt><dd>按名称解析变量。</dd></dl><h2 id="types" class="section-header">类型别名<a href="#types" class="anchor">§</a></h2><dl class="item-table"><dt><a class="type" href="type.MatchRange.html" title="type filecheck::MatchRange">Match<wbr>Range</a></dt><dd>匹配项在输入文本中的范围。</dd><dt><a class="type" href="type.Result.html" title="type filecheck::Result">Result</a></dt><dd>来自 filecheck 库的结果。</dd></dl><script type="text/json" id="notable-traits-data">{"IntoIter<T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IntoIter.html\" title=\"struct core::result::IntoIter\">IntoIter</a>&lt;T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IntoIter.html\" title=\"struct core::result::IntoIter\">IntoIter</a>&lt;T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = T;</div></code></pre>","Iter<'_, T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.Iter.html\" title=\"struct core::result::Iter\">Iter</a>&lt;'a, T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;'a, T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.Iter.html\" title=\"struct core::result::Iter\">Iter</a>&lt;'a, T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = <a class=\"primitive\" href=\"https://doc.rust-lang.org/1.101.0/std/primitive.reference.html\">&amp;'a T</a>;</div></code></pre>","IterMut<'_, T>":"<h3>常用 Trait：<code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IterMut.html\" title=\"struct core::result::IterMut\">IterMut</a>&lt;'a, T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;'a, T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.101.0/core/result/struct.IterMut.html\" title=\"struct core::result::IterMut\">IterMut</a>&lt;'a, T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.101.0/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = <a class=\"primitive\" href=\"https://doc.rust-lang.org/1.101.0/std/primitive.reference.html\">&amp;'a mut T</a>;</div></code></pre>"}</script></section></div></main></body></html>

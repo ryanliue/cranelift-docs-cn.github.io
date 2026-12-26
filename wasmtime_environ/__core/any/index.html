@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用于动态类型或类型反射的工具。"><title>wasmtime_environ::__core::any - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module any</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module any</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#any-and-typeid" title="`Any` and `TypeId`"><code>Any</code> and <code>TypeId</code></a></li><li><a href="#smart-pointers-and-dyn-any" title="Smart pointers and `dyn Any`">Smart pointers and <code>dyn Any</code></a><ul><li><a href="#examples" title="Examples">Examples</a></li></ul></li></ul><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a></div><h1>模块 <span>any</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0">1.6.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/lib.rs.html#297">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用于动态类型或类型反射的工具。</p>
+<h2 id="any-and-typeid"><a class="doc-anchor" href="#any-and-typeid">§</a><code>Any</code> 和 <code>TypeId</code></h2>
+<p><code>Any</code> 本身可用于获取 <code>TypeId</code>，在作为 Trait 对象使用时具备更多功能。作为 <code>&amp;dyn Any</code>（借用的 Trait 对象），它提供了 <code>is</code> 和 <code>downcast_ref</code> 方法，用于测试所含值是否为给定类型，以及将内部值作为指定类型获取引用。作为 <code>&amp;mut dyn Any</code>，还提供了 <code>downcast_mut</code> 方法，用于获取对内部值的可变引用。<code>Box&lt;dyn Any&gt;</code> 额外提供了 <code>downcast</code> 方法，尝试转换为 <code>Box&lt;T&gt;</code>。完整详情请参阅 <a href="../../std/boxed/struct.Box.html"><code>Box</code></a> 的文档。</p>
+<p>请注意，<code>&amp;dyn Any</code> 仅限于测试某个值是否属于指定的具体类型，不能用于测试某个类型是否实现了特定 Trait。</p>
+<h2 id="smart-pointers-and-dyn-any"><a class="doc-anchor" href="#smart-pointers-and-dyn-any">§</a>智能指针与 <code>dyn Any</code></h2>
+<p>在将 <code>Any</code> 作为 Trait 对象使用时，尤其是在搭配 <code>Box&lt;dyn Any&gt;</code> 或 <code>Arc&lt;dyn Any&gt;</code> 等类型时，需要牢记的一个行为是：直接对该值调用 <code>.type_id()</code> 产生的是<em>容器</em>本身的 <code>TypeId</code>，而非底层 Trait 对象的类型 ID。改为将智能指针转换为 <code>&amp;dyn Any</code> 即可避免这种情况，它会返回该对象的 <code>TypeId</code>。例如：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::any::{Any, TypeId};
+
+<span class="kw">let </span>boxed: Box&lt;<span class="kw">dyn </span>Any&gt; = Box::new(<span class="number">3_i32</span>);
+
+<span class="comment">// You're more likely to want this:
+</span><span class="kw">let </span>actual_id = (<span class="kw-2">&amp;*</span>boxed).type_id();
+<span class="comment">// ... than this:
+</span><span class="kw">let </span>boxed_id = boxed.type_id();
+
+<span class="macro">assert_eq!</span>(actual_id, TypeId::of::&lt;i32&gt;());
+<span class="macro">assert_eq!</span>(boxed_id, TypeId::of::&lt;Box&lt;<span class="kw">dyn </span>Any&gt;&gt;());</code></pre></div><h3 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h3>
+<p>考虑这样一个场景：我们希望记录传递给某个函数的值。我们知道正在处理的值实现了 <code>Debug</code>，但并不知道它的具体类型。我们希望对特定类型进行特殊处理：在此例中，先打印出 <code>String</code> 类型值的长度，再打印其值本身。由于我们在编译期不知道该值的具体类型，因此需要改用运行时反射。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::fmt::Debug;
+<span class="kw">use </span>std::any::Any;
+
+<span class="comment">// Logger function for any type that implements `Debug`.
+</span><span class="kw">fn </span>log&lt;T: Any + Debug&gt;(value: <span class="kw-2">&amp;</span>T) {
+    <span class="kw">let </span>value_any = value <span class="kw">as </span><span class="kw-2">&amp;</span><span class="kw">dyn </span>Any;
+
+    <span class="comment">// Try to convert our value to a `String`. If successful, we want to
+    // output the `String`'s length as well as its value. If not, it's a
+    // different type: just print it out unadorned.
+    </span><span class="kw">match </span>value_any.downcast_ref::&lt;String&gt;() {
+        <span class="prelude-val">Some</span>(as_string) =&gt; {
+            <span class="macro">println!</span>(<span class="string">"String ({}): {}"</span>, as_string.len(), as_string);
+        }
+        <span class="prelude-val">None </span>=&gt; {
+            <span class="macro">println!</span>(<span class="string">"{value:?}"</span>);
+        }
+    }
+}
+
+<span class="comment">// This function wants to log its parameter out prior to doing work with it.
+</span><span class="kw">fn </span>do_work&lt;T: Any + Debug&gt;(value: <span class="kw-2">&amp;</span>T) {
+    log(value);
+    <span class="comment">// ...do some other work
+</span>}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>my_string = <span class="string">"Hello World"</span>.to_string();
+    do_work(<span class="kw-2">&amp;</span>my_string);
+
+    <span class="kw">let </span>my_i8: i8 = <span class="number">100</span>;
+    do_work(<span class="kw-2">&amp;</span>my_i8);
+}</code></pre></div></div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.TypeId.html" title="struct wasmtime_environ::__core::any::TypeId">TypeId</a></dt><dd><code>TypeId</code> 表示某个类型的全局唯一标识符。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.Any.html" title="trait wasmtime_environ::__core::any::Any">Any</a></dt><dd>用于模拟动态类型的 Trait。</dd><dt><a class="trait" href="trait.TryAsDynCompatible.html" title="trait wasmtime_environ::__core::any::TryAsDynCompatible">TryAs<wbr>DynCompatible</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>为所有不含关联类型约束的 <code>dyn Trait&lt;'b, C&gt; + 'a</code> 自动实现的 Trait。其生命周期参数应与用于约束被转换为受 <code>TryAsDynCompatible</code> 约束的 dyn Trait 的泛型类型参数所使用的生命周期参数相同。</dd></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.type_name.html" title="fn wasmtime_environ::__core::any::type_name">type_<wbr>name</a></dt><dd>以字符串切片的形式返回某个类型的名称。</dd><dt><a class="fn" href="fn.type_name_of_val.html" title="fn wasmtime_environ::__core::any::type_name_of_val">type_<wbr>name_<wbr>of_<wbr>val</a></dt><dd>以字符串切片的形式返回所指向值的类型名称。</dd><dt><a class="fn" href="fn.try_as_dyn.html" title="fn wasmtime_environ::__core::any::try_as_dyn">try_<wbr>as_<wbr>dyn</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>如果 <code>T</code> 可以强制转换为 dyn Trait 类型 <code>U</code>，则返回 <code>Some(&amp;U)</code>。否则返回 <code>None</code>。</dd><dt><a class="fn" href="fn.try_as_dyn_mut.html" title="fn wasmtime_environ::__core::any::try_as_dyn_mut">try_<wbr>as_<wbr>dyn_<wbr>mut</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>如果 <code>T</code> 可以强制转换为 dyn Trait 类型 <code>U</code>，则返回 <code>Some(&amp;mut U)</code>。否则返回 <code>None</code>。</dd></dl></section></div></main></body></html>

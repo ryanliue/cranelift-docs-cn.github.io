@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="创建一个按 FIFO 顺序调度的“fork-join”作用域 `s`，并以对 `s` 的引用调用闭包。随后该闭包可以向 `s` 中派生异步任务。这些任务可以相对于该闭包异步运行；它们自身也可以向 `s` 中派生更多任务。当该闭包返回时，它将一直阻塞，直到所有派生到 `s` 中的任务全部完成。"><title>scope_fifo 位于 rayon_core - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="rayon_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">scope_fifo</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../rayon_core/index.html">rayon_<wbr>core</a><span class="version">1.12.0</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">scope_<wbr>fifo</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#task-execution" title="Task execution">Task execution</a></li><li><a href="#panics" title="Panics">Panics</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate rayon_<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">rayon_core</a></div><h1>函数 <span class="fn">scope_<wbr>fifo</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/rayon_core/scope/mod.rs.html#375-384">源码</a> </span></div><pre class="rust item-decl"><code>pub fn scope_fifo&lt;'scope, OP, R&gt;(op: OP) -&gt; R<div class="where">where
+    OP: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/ops/function/trait.FnOnce.html" title="trait core::ops::function::FnOnce">FnOnce</a>(&amp;<a class="struct" href="struct.ScopeFifo.html" title="struct rayon_core::ScopeFifo">ScopeFifo</a>&lt;'scope&gt;) -&gt; R + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a>,
+    R: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a>,</div></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>创建一个按 FIFO 顺序调度的“fork-join”作用域 <code>s</code>，并以对 <code>s</code> 的引用调用闭包。随后该闭包可以向 <code>s</code> 中派生异步任务。这些任务可以相对于该闭包异步运行；它们自身也可以向 <code>s</code> 中派生更多任务。当该闭包返回时，它将一直阻塞，直到所有派生到 <code>s</code> 中的任务全部完成。</p>
+<h2 id="task-execution"><a class="doc-anchor" href="#task-execution">§</a>任务执行</h2>
+<p><code>scope_fifo()</code> 中的任务运行方式与 <a href="fn.scope.html"><code>scope()</code></a> 类似，但执行顺序有所不同。请看一个类似的示例：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// point start
+</span>rayon::scope_fifo(|s| {
+    s.spawn_fifo(|s| { <span class="comment">// task s.1
+        </span>s.spawn_fifo(|s| { <span class="comment">// task s.1.1
+            </span>rayon::scope_fifo(|t| {
+                t.spawn_fifo(|<span class="kw">_</span>| ()); <span class="comment">// task t.1
+                </span>t.spawn_fifo(|<span class="kw">_</span>| ()); <span class="comment">// task t.2
+            </span>});
+        });
+    });
+    s.spawn_fifo(|s| { <span class="comment">// task s.2
+    </span>});
+    <span class="comment">// point mid
+</span>});
+<span class="comment">// point end</span></code></pre></div>
+<p>运行的各个任务大致会按如下方式执行：</p>
+<div class="example-wrap"><pre class="language-notrust"><code>| (start)
+|
+| (FIFO scope `s` created)
++--------------------+ (task s.1)
++-------+ (task s.2) |
+|       |            +---+ (task s.1.1)
+|       |            |   |
+|       |            |   | (FIFO scope `t` created)
+|       |            |   +----------------+ (task t.1)
+|       |            |   +---+ (task t.2) |
+| (mid) |            |   |   |            |
+:       |            |   + &lt;-+------------+ (scope `t` ends)
+:       |            |   |
+|&lt;------+------------+---+ (scope `s` ends)
+|
+| (end)</code></pre></div>
+<p>在 <code>scope_fifo()</code> 下，派生操作在派生它们的线程上按 FIFO 顺序获得优先级，这与 <code>scope()</code> 的 LIFO 顺序不同。因此在此示例中，我们可以预期 <code>s.1</code> 先于 <code>s.2</code> 执行，且 <code>t.1</code> 先于 <code>t.2</code> 执行。其他线程也照常按 FIFO 顺序窃取任务。总体而言，其顺序大致与现已弃用的 <a href="struct.ThreadPoolBuilder.html#method.breadth_first"><code>breadth_first</code></a> 选项相同，不同之处在于其效果仅限于特定作用域内。如果来自 <code>scope()</code> 和 <code>scope_fifo()</code> 任意组合、或来自不同线程的派生操作交错发生，则它们的顺序仅针对同一作用域和同一线程内的派生操作予以规定。</p>
+<p>有关此设计的更多详细信息，请参阅 Rayon <a href="https://github.com/rayon-rs/rfcs/blob/master/accepted/rfc0001-scope-scheduling.md">RFC #1</a>。</p>
+<h2 id="panics"><a class="doc-anchor" href="#panics">§</a>Panic</h2>
+<p>如果发生 panic——无论是在传给 <code>scope_fifo()</code> 的闭包中，还是在任何派生的作业中——该 panic 都会被传播，对 <code>scope_fifo()</code> 的调用也会发生 panic。如果发生多个 panic，哪一个 panic 值会被传播是不确定的。无论如何，一旦使用 <code>scope.spawn_fifo()</code> 派生了任务，该任务就会执行，即使派生它的任务随后发生 panic。当所有派生的作业都完成后，<code>scope_fifo()</code> 才会返回，并在此时传播所有发生的 panic。</p>
+</div></details></section></div></main></body></html>

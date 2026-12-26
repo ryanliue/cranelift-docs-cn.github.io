@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="将 `src` 解释为 `&amp;Dst` 类型，然后读取 `src` 而不移动其中包含的值。"><title>transmute_copy 位于 wasmtime_environ::__core::mem - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">transmute_copy</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">transmute_<wbr>copy</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#safety" title="Safety">Safety</a></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>mem</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">mem</a></div><h1>函数 <span class="fn">transmute_<wbr>copy</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0, const since 1.74.0">1.6.0 (const: 1.74.0)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/mem/mod.rs.html#1147">源码</a> </span></div><pre class="rust item-decl"><code>pub const unsafe fn transmute_copy&lt;Src, Dst&gt;(src: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;Src</a>) -&gt; Dst<div class="where">where
+    Src: ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>将 <code>src</code> 解释为 <code>&amp;Dst</code> 类型，然后读取 <code>src</code> 而不移动其中包含的值。</p>
+<p>此函数会不安全地假设指针 <code>src</code> 在 <a href="fn.size_of.html" title="fn wasmtime_environ::__core::mem::size_of"><code>size_of::&lt;Dst&gt;</code></a> 字节的范围内有效，其方式是将 <code>&amp;Src</code> 转换为 <code>&amp;Dst</code> 再读取 <code>&amp;Dst</code>（不同之处在于，即使 <code>&amp;Dst</code> 的对齐要求比 <code>&amp;Src</code> 更严格，这种做法也是正确的）。它还会不安全地创建所包含值的副本，而不是从 <code>src</code> 中移出。</p>
+<p>如果 <code>Src</code> 和 <code>Dst</code> 大小不同，这不会导致编译期错误，但强烈建议仅在 <code>Src</code> 和 <code>Dst</code> 大小相同时才调用此函数。如果 <code>Dst</code> 大于 <code>Src</code>，此函数会触发 <a href="../../reference/behavior-considered-undefined.html">undefined behavior</a>。</p>
+<p>如果你拥有的是裸指针而不是引用，你可能要找的是 <code>src.cast::&lt;Dst&gt;().</code><a href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html#method.read_unaligned" title="primitive pointer"><code>read_unaligned()</code></a>。</p>
+<h2 id="safety"><a class="doc-anchor" href="#safety">§</a>安全性</h2>
+<ul>
+<li>要求 <code>size_of_val::&lt;Src&gt;(src) &gt;= size_of::&lt;Dst&gt;()</code></li>
+<li><code>src</code> 处的前 <code>size_of::&lt;Dst&gt;()</code> 字节必须是<em>可读的</em></li>
+<li><code>src</code> 处的前 <code>size_of::&lt;Dst&gt;()</code> 字节在解释为 <code>Dst</code> 时必须是<em><a href="../../reference/behavior-considered-undefined.html#r-undefined.validity">valid</a></em>。</li>
+</ul>
+<p>除此之外，请记住大多数类型除了在类型层面被视为已初始化之外，还有额外的不变式。例如，一个由 <code>1</code> 初始化的 <a href="../../std/vec/struct.Vec.html"><code>Vec&lt;T&gt;</code></a> 会被视为已初始化（在当前实现下；这并不构成稳定保证），因为编译器所知道的关于它的唯一要求就是数据指针必须非空。创建这样的 <code>Vec&lt;T&gt;</code> 不会导致<em>立即</em>的未定义行为，但在大多数安全操作（包括销毁它）中都会导致未定义行为。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::mem;
+
+<span class="attr">#[repr(packed)]
+</span><span class="kw">struct </span>Foo {
+    bar: u8,
+}
+
+<span class="kw">let </span>foo_array = [<span class="number">10u8</span>];
+
+<span class="kw">unsafe </span>{
+    <span class="comment">// Copy the data from 'foo_array' and treat it as a 'Foo'
+    </span><span class="kw">let </span><span class="kw-2">mut </span>foo_struct: Foo = mem::transmute_copy(<span class="kw-2">&amp;</span>foo_array);
+    <span class="macro">assert_eq!</span>(foo_struct.bar, <span class="number">10</span>);
+
+    <span class="comment">// Modify the copied data
+    </span>foo_struct.bar = <span class="number">20</span>;
+    <span class="macro">assert_eq!</span>(foo_struct.bar, <span class="number">20</span>);
+}
+
+<span class="comment">// The contents of 'foo_array' should not have changed
+</span><span class="macro">assert_eq!</span>(foo_array, [<span class="number">10</span>]);
+
+<span class="kw">let </span>bytes: <span class="kw-2">&amp;</span>[u8] = <span class="kw-2">&amp;</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>, <span class="number">6</span>, <span class="number">7</span>];
+<span class="macro">assert_eq!</span>(
+    <span class="kw">unsafe </span>{ mem::transmute_copy::&lt;[u8], u32&gt;(bytes) },
+    u32::from_ne_bytes(<span class="kw-2">*</span>bytes.first_chunk().unwrap()),
+);</code></pre></div></div></details></section></div></main></body></html>

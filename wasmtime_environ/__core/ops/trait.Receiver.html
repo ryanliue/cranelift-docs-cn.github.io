@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="指示某个结构体可以用作方法接收者。也就是说，一个类型可以像这样将此类型用作 `self` 的类型："><title>Receiver 位于 wasmtime_environ::__core::ops - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc trait"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Receiver</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Receiver</a></h2><h3><a href="#required-associated-types">必需关联类型</a></h3><ul class="block"><li><a href="#associatedtype.Target" title="Target">Target</a></li></ul><h3><a href="#dyn-compatibility">Dyn 兼容性</a></h3><h3><a href="#implementors">实现者</a></h3></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>ops</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">ops</a></div><h1>Trait <span class="trait">Receiver</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/ops/deref.rs.html#371">源码</a> </span></div><pre class="rust item-decl"><code>pub trait Receiver {
+    type <a href="#associatedtype.Target" class="associatedtype">Target</a>: ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>;
+}</code></pre><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>arbitrary_self_types</code>)</span></div></span><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>指示某个结构体可以用作方法接收者。也就是说，一个类型可以像下面这样将此类型用作 <code>self</code> 的类型：</p>
+
+<div class="example-wrap compile_fail"><a href="#" class="tooltip" title="This example deliberately fails to compile">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::ops::Receiver;
+
+<span class="kw">struct </span>SmartPointer&lt;T&gt;(T);
+
+<span class="kw">impl</span>&lt;T&gt; Receiver <span class="kw">for </span>SmartPointer&lt;T&gt; {
+   <span class="kw">type </span>Target = T;
+}
+
+<span class="kw">struct </span>MyContainedType;
+
+<span class="kw">impl </span>MyContainedType {
+  <span class="kw">fn </span>method(<span class="self">self</span>: SmartPointer&lt;<span class="self">Self</span>&gt;) {
+    <span class="comment">// ...
+  </span>}
+}
+
+<span class="kw">fn </span>main() {
+  <span class="kw">let </span>ptr = SmartPointer(MyContainedType);
+  ptr.method();
+}</code></pre></div>
+<p>此 Trait 为任何实现了 <a href="trait.Deref.html" title="trait wasmtime_environ::__core::ops::Deref"><code>Deref</code></a> 的类型提供了全面实现，其中包括标准库中的指针类型，如 <code>Box&lt;T&gt;</code>、<code>Rc&lt;T&gt;</code>、<code>&amp;T</code> 和 <code>Pin&lt;P&gt;</code>。因此，很少需要直接实现它。通常只有在你需要实现一个无法实现 <a href="trait.Deref.html" title="trait wasmtime_environ::__core::ops::Deref"><code>Deref</code></a> 的智能指针类型时才会这样做；例如因为你正在与另一种编程语言进行交互，而无法保证引用遵守 Rust 的别名规则。</p>
+<p>在查找候选方法时，Rust 会沿着一条可能的 <code>Receiver</code> 链进行探索，因此例如以下每个方法都有效：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::boxed::Box;
+<span class="kw">use </span>std::rc::Rc;
+
+<span class="comment">// Both `Box` and `Rc` (indirectly) implement Receiver
+
+</span><span class="kw">struct </span>MyContainedType;
+
+<span class="kw">fn </span>main() {
+  <span class="kw">let </span>t = Rc::new(Box::new(MyContainedType));
+  t.method_a();
+  t.method_b();
+  t.method_c();
+}
+
+<span class="kw">impl </span>MyContainedType {
+  <span class="kw">fn </span>method_a(<span class="kw-2">&amp;</span><span class="self">self</span>) {
+
+  }
+  <span class="kw">fn </span>method_b(<span class="self">self</span>: <span class="kw-2">&amp;</span>Box&lt;<span class="self">Self</span>&gt;) {
+
+  }
+  <span class="kw">fn </span>method_c(<span class="self">self</span>: <span class="kw-2">&amp;</span>Rc&lt;Box&lt;<span class="self">Self</span>&gt;&gt;) {
+
+  }
+}</code></pre></div></div></details><h2 id="required-associated-types" class="section-header">必需关联类型<a href="#required-associated-types" class="anchor">§</a></h2><div class="methods"><details class="toggle" open><summary><section id="associatedtype.Target" class="method"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/ops/deref.rs.html#376">源码</a><h4 class="code-header">type <a href="#associatedtype.Target" class="associatedtype">Target</a>: ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a></h4></section><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>arbitrary_self_types</code>)</span></div></span></summary><div class="docblock"><p>可以在其上调用该方法的目标类型。</p>
+</div></details></div><h2 id="dyn-compatibility" class="section-header">Dyn 兼容性<a href="#dyn-compatibility" class="anchor">§</a></h2><div class="dyn-compatibility-info"><p>此 Trait <b>不是</b> <a href="https://doc.rust-lang.org/1.101.0/reference/items/traits.html#dyn-compatibility">dyn 兼容的</a>。</p><p><i>在旧版本的 Rust 中，dyn 兼容性被称为“对象安全（object safety）”。</i></p></div><h2 id="implementors" class="section-header">实现者<a href="#implementors" class="anchor">§</a></h2><div id="implementors-list"><div class="negative-marker"></div><details class="toggle implementors-toggle"><summary><section id="impl-Receiver-for-P" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/ops/deref.rs.html#380-382">源码</a><a href="#impl-Receiver-for-P" class="anchor">§</a><h3 class="code-header">impl&lt;P, T&gt; <a class="trait" href="trait.Receiver.html" title="trait wasmtime_environ::__core::ops::Receiver">Receiver</a> for P<div class="where">where
+    P: <a class="trait" href="trait.Deref.html" title="trait wasmtime_environ::__core::ops::Deref">Deref</a>&lt;Target = T&gt; + ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,
+    T: ?<a class="trait" href="../marker/trait.Sized.html" title="trait wasmtime_environ::__core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><section id="associatedtype.Target-1" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/ops/deref.rs.html#384">源码</a><a href="#associatedtype.Target-1" class="anchor">§</a><h4 class="code-header">type <a href="#associatedtype.Target" class="associatedtype">Target</a> = T</h4></section></div></details></div><script src="../../../trait.impl/core/ops/deref/trait.Receiver.js" async></script></section></div></main></body></html>

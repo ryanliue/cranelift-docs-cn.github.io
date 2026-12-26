@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="列出所有可用 CPU 特性的宏。"><title>for_each_feature 位于 cranelift_assembler_x64::inst - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="cranelift_assembler_x64" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">for_each_feature</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../cranelift_assembler_x64/index.html">cranelift_<wbr>assembler_<wbr>x64</a><span class="version">0.140.0-dev</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"><h2><a href="index.html">In cranelift_<wbr>assembler_<wbr>x64::<wbr>inst</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">cranelift_assembler_x64</a>::<wbr><a href="index.html">inst</a></div><h1>宏 <span class="macro">for_<wbr>each_<wbr>feature</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/cranelift_assembler_x64/home/ryanliue/Developer/RustProjects/wasmtime/target/debug/build/cranelift-assembler-x64/fa7bc6de8a849e42/out/assembler.rs.html#105460-105492">源码</a> </span></div><pre class="rust item-decl"><code>macro_rules! for_each_feature {
+    ($m:ident) =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>列出所有可用 CPU 特性的宏。</p>
+<p>这是根据 <code>meta</code> crate 中定义的 <code>dsl::Feature</code> 枚举生成的。它使基于可用特性生成代码变得更加容易。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// Tell the assembler the type of registers we're using; we can always
+// encode a HW register as a `u8` (e.g., `eax = 0`).
+</span><span class="kw">pub struct </span>Regs;
+<span class="kw">impl </span>Registers <span class="kw">for </span>Regs {
+    <span class="kw">type </span>ReadGpr = u8;
+    <span class="kw">type </span>ReadWriteGpr = u8;
+    <span class="kw">type </span>WriteGpr = u8;
+    <span class="kw">type </span>ReadXmm = u8;
+    <span class="kw">type </span>ReadWriteXmm = u8;
+    <span class="kw">type </span>WriteXmm = u8;
+}
+
+<span class="comment">// Define a target that says all CPU features are available.
+</span><span class="macro">macro_rules!</span> return_true { ($(<span class="macro-nonterminal">$f</span>:ident)+) =&gt; { $(<span class="kw">fn </span><span class="macro-nonterminal">$f</span>(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool { <span class="bool-val">true </span>})+ }; }
+<span class="kw">struct </span>AllFeatures;
+<span class="kw">impl </span>AvailableFeatures <span class="kw">for </span>AllFeatures {
+    <span class="macro">for_each_feature!</span>(return_true);
+}
+
+<span class="comment">// Define a target that says no CPU features are available.
+</span><span class="macro">macro_rules!</span> return_false { ($(<span class="macro-nonterminal">$f</span>:ident)+) =&gt; { $(<span class="kw">fn </span><span class="macro-nonterminal">$f</span>(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; bool { <span class="bool-val">false </span>})+ }; }
+<span class="kw">struct </span>NoFeatures;
+<span class="kw">impl </span>AvailableFeatures <span class="kw">for </span>NoFeatures {
+    <span class="macro">for_each_feature!</span>(return_false);
+}
+
+<span class="kw">let </span>rax: u8 = <span class="number">0</span>;
+<span class="kw">let </span>and = inst::and_i8::&lt;Regs&gt;::new(Fixed(rax), Imm8::new(<span class="number">0b10101010</span>));
+
+<span class="macro">assert!</span>(and.is_available(<span class="kw-2">&amp;</span>AllFeatures));
+<span class="macro">assert!</span>(!and.is_available(<span class="kw-2">&amp;</span>NoFeatures));</code></pre></div></div></details></section></div></main></body></html>

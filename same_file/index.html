@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="此 crate 提供了一种安全且简单的跨平台方式，用于判断两个文件路径是否指向同一个文件或目录。"><title>same_file - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="same_file" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate same_file</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../same_file/index.html">same_<wbr>file</a><span class="version">1.0.6</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#structs">Crate 条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>same_<wbr>file</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/same_file/lib.rs.html#1-572">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>此 crate 提供了一种安全且简单的<strong>跨平台</strong>方式，用于判断两个文件路径是否指向同一个文件或目录。</p>
+<p>此 crate 的大多数用法只需使用顶层的 <a href="fn.is_same_file.html"><code>is_same_file</code></a> 函数，该函数接受两个文件路径，并在它们指向同一个文件或目录时返回 true：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>same_file::is_same_file;
+
+<span class="macro">assert!</span>(is_same_file(<span class="string">"/bin/sh"</span>, <span class="string">"/usr/bin/sh"</span>)<span class="question-mark">?</span>);</code></pre></div>
+<p>此外，此 crate 还提供了一个 <a href="struct.Handle.html"><code>Handle</code></a> 类型，可根据你的访问模式支持更高效的相等性检查。例如，如果你想检查路径列表中的任意路径是否对应于当前进程的标准输出句柄，则只需为标准输出构建一次句柄。这样，对列表中每个文件执行相等性检查就只需要一次 stat 调用，而不是两次。代码可能如下所示：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>same_file::Handle;
+
+<span class="kw">let </span>candidates = <span class="kw-2">&amp;</span>[
+    <span class="string">"examples/is_same_file.rs"</span>,
+    <span class="string">"examples/is_stderr.rs"</span>,
+    <span class="string">"examples/stderr"</span>,
+];
+<span class="kw">let </span>stdout_handle = Handle::stdout()<span class="question-mark">?</span>;
+<span class="kw">for </span>candidate <span class="kw">in </span>candidates {
+    <span class="kw">let </span>handle = Handle::from_path(candidate)<span class="question-mark">?</span>;
+    <span class="kw">if </span>stdout_handle == handle {
+        <span class="macro">println!</span>(<span class="string">"{:?} is stdout!"</span>, candidate);
+    } <span class="kw">else </span>{
+        <span class="macro">println!</span>(<span class="string">"{:?} is NOT stdout!"</span>, candidate);
+    }
+}</code></pre></div>
+<p>有关可运行的示例，请参见 <a href="https://github.com/BurntSushi/same-file/blob/master/examples/is_same_file.rs"><code>examples/is_stderr.rs</code></a>，并比较以下两者的输出：</p>
+<ul>
+<li><code>cargo run --example is_stderr 2&gt; examples/stderr</code> 和</li>
+<li><code>cargo run --example is_stderr</code>.</li>
+</ul>
+</div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Handle.html" title="struct same_file::Handle">Handle</a></dt><dd>指向某个文件的句柄，可用于与其他句柄进行相等性比较。</dd></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.is_same_file.html" title="fn same_file::is_same_file">is_<wbr>same_<wbr>file</a></dt><dd>如果两个文件路径可能对应于同一个文件，则返回 true。</dd></dl></section></div></main></body></html>

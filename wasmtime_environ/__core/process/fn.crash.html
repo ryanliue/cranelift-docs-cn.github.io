@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="以强硬的方式终止进程。"><title>crash 位于 wasmtime_environ::__core::process - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">crash</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">crash</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#platform-specific-behavior" title="Platform-specific behavior">Platform-specific behavior</a></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>process</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">process</a></div><h1>函数 <span class="fn">crash</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/process.rs.html#83">源码</a> </span></div><pre class="rust item-decl"><code>pub const fn crash() -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a></code></pre><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>abort_immediate</code>)</span></div></span><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>以强硬的方式终止进程。</p>
+<p>此函数永远不会返回，并会以特定于平台的“异常”方式立即终止当前进程。因此，当前栈或任何其他线程栈上的析构函数都不会运行，Rust 的 IO 缓冲区（例如来自 <code>BufWriter</code> 的缓冲区）不会被刷新，C 的 stdio 缓冲区也不会被刷新。</p>
+<p>与 <a href="../../std/process/fn.abort.html"><code>abort</code></a> 不同，<code>crash</code> 不会尝试匹配 C 的 <code>abort()</code> 或以其他方式执行“干净”的中止。相反，它会生成以尽可能小的开销使进程崩溃的代码，例如“停机并着火”（halt and catch fire）风格的指令。除非对开销有着绝对最小的要求，否则通常你应优先使用 <code>abort</code>。</p>
+<h2 id="platform-specific-behavior"><a class="doc-anchor" href="#platform-specific-behavior">§</a>平台特定行为</h2>
+<p><code>crash</code> 在<em>大多数</em>架构上会被降级为一条陷阱指令；在某些架构上，它只是降级为调用未经名称修饰的 <code>abort</code> 函数。具体行为取决于架构和系统。</p>
+<p>在裸机（无操作系统）系统上，陷阱指令通常会引发<em>硬件</em>异常，且是以<em>同步</em>的方式发生的；硬件异常与 C++ 异常毫无关系，在语义上更接近 POSIX 信号。</p>
+<p>在宿主应用程序（运行于操作系统下的应用程序）中，陷阱指令<em>通常</em>会以对应于 <code>SIGILL</code> 或其等效值的退出码终止整个进程，<em>除非</em>该信号已被处理。具体情况也可能产生 <code>SIGABRT</code>、<code>SIGTRAP</code>、<code>SIGSEGV</code> 和 <code>SIGBUS</code> 等其他信号。这并非详尽无遗的列表。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(abort_immediate)]
+
+</span><span class="kw">use </span>core::process;
+
+<span class="kw">fn </span>main() {
+    <span class="macro">println!</span>(<span class="string">"aborting"</span>);
+
+    process::crash();
+
+    <span class="comment">// execution never gets here
+</span>}</code></pre></div>
+<p><code>crash</code> 函数会终止进程，因此在下面的示例中析构函数不会运行：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(abort_immediate)]
+
+</span><span class="kw">use </span>core::process;
+
+<span class="kw">struct </span>HasDrop;
+
+<span class="kw">impl </span>Drop <span class="kw">for </span>HasDrop {
+    <span class="kw">fn </span>drop(<span class="kw-2">&amp;mut </span><span class="self">self</span>) {
+        <span class="macro">println!</span>(<span class="string">"This will never be printed!"</span>);
+    }
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>_x = HasDrop;
+    process::crash();
+    <span class="comment">// the destructor implemented for HasDrop will never get run
+</span>}</code></pre></div></div></details></section></div></main></body></html>

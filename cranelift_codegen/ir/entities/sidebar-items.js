@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["AnyEntity"],"struct":["Block","Constant","DynamicStackSlot","DynamicType","ExceptionTable","ExceptionTag","FuncRef","GlobalValue","Immediate","Inst","JumpTable","SigRef","StackSlot","UserExternalNameRef","Value"]};

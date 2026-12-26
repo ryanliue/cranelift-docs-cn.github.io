@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="此模块提供对自动微分的支持。有关 `autodiff_forward` 与 `autodiff_reverse` 宏之间区别以及如何使用它们的准确信息，请参阅各自的文档。"><title>wasmtime_environ::__core::autodiff - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module autodiff</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module autodiff</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#general-usage" title="General usage">General usage</a></li><li><a href="#traits-and-impls" title="Traits and impls">Traits and impls</a></li><li><a href="#higher-order-derivatives" title="Higher-order derivatives">Higher-order derivatives</a></li><li><a href="#current-limitations" title="Current limitations:">Current limitations:</a></li></ul><h3><a href="#attributes">模块条目</a></h3><ul class="block"><li><a href="#attributes" title="Attribute Macros">Attribute Macros</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a></div><h1>模块 <span>autodiff</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/lib.rs.html#224">源码</a> </span></div><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>autodiff</code>)</span></div></span><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>此模块提供对自动微分的支持。有关 <code>autodiff_forward</code> 与 <code>autodiff_reverse</code> 宏之间区别以及如何使用它们的准确信息，请参阅各自的文档。</p>
+<h3 id="general-usage"><a class="doc-anchor" href="#general-usage">§</a>基本用法</h3>
+<p>自动微分宏几乎可以应用于所有函数定义，示例见下文。它们可以应用于接受结构体、数组、切片、向量、元组等参数的函数。</p>
+<p>可以将多个自动微分宏应用于同一个函数。例如，这有助于分别独立计算关于 <code>x</code> 和 <code>y</code> 的偏导数：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="attr">#[autodiff_forward(dsquare1, Dual, Const, Dual)]
+#[autodiff_forward(dsquare2, Const, Dual, Dual)]
+#[autodiff_forward(dsquare3, Active, Active, Active)]
+</span><span class="kw">fn </span>square(x: f64, y: f64) -&gt; f64 {
+  x * x + <span class="number">2.0 </span>* y
+}</code></pre></div>
+<p>我们也支持对带有泛型参数的函数进行自动微分：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="attr">#[autodiff_forward(generic_derivative, Duplicated, Active)]
+</span><span class="kw">fn </span>generic_f&lt;T: std::ops::Mul&lt;Output = T&gt; + Copy&gt;(x: <span class="kw-2">&amp;</span>T) -&gt; T {
+ x * x
+}</code></pre></div>
+<p>或将自动微分应用于嵌套函数：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>outer(x: f64) -&gt; f64 {
+  <span class="attr">#[autodiff_forward(inner_derivative, Dual, Const)]
+  </span><span class="kw">fn </span>inner(y: f64) -&gt; f64 {
+    y * y
+  }
+  inner_derivative(x, <span class="number">1.0</span>)
+}
+
+<span class="kw">fn </span>main() {
+    <span class="macro">assert_eq!</span>(outer(<span class="number">3.14</span>), <span class="number">6.28</span>);
+}</code></pre></div>
+<p>生成的函数将位于与被求导函数相同的作用域中，并具有相同的私有/公开可见性。</p>
+<h3 id="traits-and-impls"><a class="doc-anchor" href="#traits-and-impls">§</a>Trait 与 impl</h3>
+<p>自动微分宏可以与 Trait 结合以多种方式使用：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">struct </span>Foo {
+    a: f64,
+}
+
+<span class="kw">trait </span>MyTrait {
+    <span class="attr">#[autodiff_reverse(df, Const, Active, Active)]
+    </span><span class="kw">fn </span>f(<span class="kw-2">&amp;</span><span class="self">self</span>, x: f64) -&gt; f64;
+}
+
+<span class="kw">impl </span>MyTrait <span class="kw">for </span>Foo {
+    <span class="kw">fn </span>f(<span class="kw-2">&amp;</span><span class="self">self</span>, x: f64) -&gt; f64 {
+        x.sin()
+    }
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>foo = Foo { a: <span class="number">3.0f64 </span>};
+    <span class="macro">assert_eq!</span>(foo.f(<span class="number">2.0</span>), <span class="number">2.0_f64</span>.sin());
+    <span class="macro">assert_eq!</span>(foo.df(<span class="number">2.0</span>, <span class="number">1.0</span>).<span class="number">1</span>, <span class="number">2.0_f64</span>.cos());
+}</code></pre></div>
+<p>在这种情况下，<code>df</code> 将是提供该 Trait 的库所给出的默认实现。实现 <code>MyTrait</code> 的用户随后可以选择使用 <code>df</code> 的默认实现，或者以“自定义导数”的形式用自定义实现将其覆盖。</p>
+<p>另一方面，由任一自动微分宏生成的函数也可以用于实现 Trait：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">struct </span>Foo {
+    a: f64,
+}
+
+<span class="kw">trait </span>MyTrait {
+    <span class="kw">fn </span>f(<span class="kw-2">&amp;</span><span class="self">self</span>, x: f64) -&gt; f64;
+    <span class="kw">fn </span>df(<span class="kw-2">&amp;</span><span class="self">self</span>, x: f64, seed: f64) -&gt; (f64, f64);
+}
+
+<span class="kw">impl </span>MyTrait <span class="kw">for </span>Foo {
+    <span class="attr">#[autodiff_reverse(df, Const, Active, Active)]
+    </span><span class="kw">fn </span>f(<span class="kw-2">&amp;</span><span class="self">self</span>, x: f64) -&gt; f64 {
+        <span class="self">self</span>.a * <span class="number">0.25 </span>* (x * x - <span class="number">1.0 </span>- <span class="number">2.0 </span>* x.ln())
+    }
+}</code></pre></div>
+<p>也支持不带 Trait 的简单 <code>impl</code> 块。此时，要针对所实现的结构体求导，需要使用“影子结构体”来保存结构体字段的导数：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">struct </span>OptProblem {
+    a: f64,
+    b: f64,
+}
+
+<span class="kw">impl </span>OptProblem {
+    <span class="attr">#[autodiff_reverse(d_objective, Duplicated, Duplicated, Duplicated)]
+    </span><span class="kw">fn </span>objective(<span class="kw-2">&amp;</span><span class="self">self</span>, x: <span class="kw-2">&amp;</span>[f64], out: <span class="kw-2">&amp;mut </span>f64) {
+        <span class="kw-2">*</span>out = <span class="self">self</span>.a + x[<span class="number">0</span>].sqrt() * <span class="self">self</span>.b
+    }
+}
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>p = OptProblem { a: <span class="number">1.</span>, b: <span class="number">2. </span>};
+    <span class="kw">let </span><span class="kw-2">mut </span>p_shadow = OptProblem { a: <span class="number">0.</span>, b: <span class="number">0. </span>};
+    <span class="kw">let </span><span class="kw-2">mut </span>dx = [<span class="number">0.0</span>];
+    <span class="kw">let </span><span class="kw-2">mut </span>out = <span class="number">0.0</span>;
+    <span class="kw">let </span><span class="kw-2">mut </span>dout = <span class="number">1.0</span>;
+
+    p.d_objective(<span class="kw-2">&amp;mut </span>p_shadow, <span class="kw-2">&amp;</span>x, <span class="kw-2">&amp;mut </span>dx, <span class="kw-2">&amp;mut </span>out, <span class="kw-2">&amp;mut </span>dout);
+}</code></pre></div><h3 id="higher-order-derivatives"><a class="doc-anchor" href="#higher-order-derivatives">§</a>高阶导数</h3>
+<p>最后，可以通过一个轻薄的包装函数，对已由自动微分宏生成的函数再次应用自动微分宏，从而生成高阶导数（例如 Hessian 矩阵）。以下示例在反向模式之上使用了前向模式</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="attr">#[autodiff_reverse(df, Duplicated, Duplicated)]
+</span><span class="kw">fn </span>f(x: <span class="kw-2">&amp;</span>[f64;<span class="number">2</span>], y: <span class="kw-2">&amp;mut </span>f64) {
+  <span class="kw-2">*</span>y = x[<span class="number">0</span>] * x[<span class="number">0</span>] + x[<span class="number">1</span>] * x[<span class="number">0</span>]
+}
+
+<span class="attr">#[autodiff_forward(h, Dual, Dual, Dual, Dual)]
+</span><span class="kw">fn </span>wrapper(x: <span class="kw-2">&amp;</span>[f64;<span class="number">2</span>], dx: <span class="kw-2">&amp;mut </span>[f64;<span class="number">2</span>], y: <span class="kw-2">&amp;mut </span>f64, dy: <span class="kw-2">&amp;mut </span>f64) {
+  df(x, dx, y, dy);
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span><span class="kw-2">mut </span>y = <span class="number">0.0</span>;
+    <span class="kw">let </span>x = [<span class="number">2.0</span>, <span class="number">2.0</span>];
+
+    <span class="kw">let </span><span class="kw-2">mut </span>dy = <span class="number">0.0</span>;
+    <span class="kw">let </span><span class="kw-2">mut </span>dx = [<span class="number">1.0</span>, <span class="number">0.0</span>];
+
+    <span class="kw">let </span><span class="kw-2">mut </span>bx = [<span class="number">0.0</span>, <span class="number">0.0</span>];
+    <span class="kw">let </span><span class="kw-2">mut </span>by = <span class="number">1.0</span>;
+    <span class="kw">let </span><span class="kw-2">mut </span>dbx = [<span class="number">0.0</span>, <span class="number">0.0</span>];
+    <span class="kw">let </span><span class="kw-2">mut </span>dby = <span class="number">0.0</span>;
+    h(<span class="kw-2">&amp;</span>x, <span class="kw-2">&amp;mut </span>dx, <span class="kw-2">&amp;mut </span>bx, <span class="kw-2">&amp;mut </span>dbx, <span class="kw-2">&amp;mut </span>y, <span class="kw-2">&amp;mut </span>dy, <span class="kw-2">&amp;mut </span>by, <span class="kw-2">&amp;mut </span>dby);
+    <span class="macro">assert_eq!</span>(<span class="kw-2">&amp;</span>dbx, [<span class="number">2.0</span>, <span class="number">1.0</span>]);
+}</code></pre></div><h3 id="current-limitations"><a class="doc-anchor" href="#current-limitations">§</a>当前限制：</h3>
+<ul>
+<li>目前不支持对接受 <code>dyn Trait</code> 的函数进行求导。</li>
+<li>尚不支持未启用 <code>lto="fat"</code> 的构建。</li>
+<li>目前在调试模式（debug mode）下的构建更容易编译失败。</li>
+</ul>
+</div></details><h2 id="attributes" class="section-header">属性宏<a href="#attributes" class="anchor">§</a></h2><dl class="item-table"><dt><a class="attr" href="attr.autodiff_forward.html" title="attr wasmtime_environ::__core::autodiff::autodiff_forward">autodiff_<wbr>forward</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>此宏使用前向模式自动微分来生成一个新函数。它只能应用于函数。新函数将计算应用了该宏的函数的导数。</dd><dt><a class="attr" href="attr.autodiff_reverse.html" title="attr wasmtime_environ::__core::autodiff::autodiff_reverse">autodiff_<wbr>reverse</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>此宏使用反向模式自动微分来生成一个新函数。它只能应用于函数。新函数将计算应用了该宏的函数的导数。</dd></dl></section></div></main></body></html>

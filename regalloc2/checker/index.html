@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="检查器（Checker）：验证溢出、重载和移动操作是否与原始的基于虚拟寄存器（VReg）的代码保持等价的数据流。"><title>regalloc2::checker - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="regalloc2" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module checker</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../regalloc2/index.html">regalloc2</a><span class="version">0.15.4</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module checker</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#formal-definition" title="Formal Definition">Formal Definition</a></li></ul><h3><a href="#structs">模块条目</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">所属 Crate regalloc2</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">regalloc2</a></div><h1>模块 <span>checker</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/regalloc2/checker.rs.html#9-1011">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>检查器（Checker）：验证溢出、重载和移动操作是否与原始的基于虚拟寄存器（VReg）的代码保持等价的数据流。</p>
+<p>基本思想是在值流经溢出和重载操作时跟踪符号值。这些符号值表示提交给寄存器分配器的原始函数体中的特定虚拟寄存器。原始函数体中的任何指令（即并非由分配器添加的指令）在对某个虚拟寄存器进行存储（或修改）时，在概念上都会生成一个符号值“Vn”。</p>
+<p>符号值在逻辑上是一个<em>虚拟寄存器集合</em>，表示在给定程序点与给定存储槽中数值相等的全部虚拟寄存器。之所以需要这种表示方式（而不是仅跟踪单个虚拟寄存器），是因为寄存器分配器可能会以“智能”的方式实现源程序中的移动操作（通过移动指令或边上的块参数赋值），利用已经位于正确位置的值，因此我们需要知道一个值的<em>所有</em>名称。</p>
+<p>这些符号值是精确但不完备的：换言之，如果描述称某个物理寄存器在某个程序点包含某个虚拟寄存器，那么它实际上必须包含该寄存器的值（排除分析本身的缺陷）；但即使在某些情况下人们<em>可以</em>静态证明它包含某个特定寄存器，该描述列出的虚拟寄存器也可能更少，因为这种分析并非完美的路径敏感或值敏感分析。然而，由我们的寄存器分配器<em>生成的</em>所有分配结果都应当被完全精确地分析。（最后这一点很重要，值得再次强调：我们只需要验证我们生成的程序，而不是任意程序。）</p>
+<p>在每个操作数处也会检查操作数约束（固定寄存器、任意寄存器、任意位置）。</p>
+<h3 id="formal-definition"><a class="doc-anchor" href="#formal-definition">§</a>形式化定义</h3>
+<p>分析格（lattice）由 𝒫(V) 的元素构成，即 V（所有虚拟寄存器的集合）的幂集（所有子集的集合）。格中的 ⊤（顶元）是 V 本身，格中的 ⊥（底元）是 ∅（空集）。格的序关系是子集关系：S ≤ U 当且仅当 S ⊆ U。这些定义意味着格的交运算函数（meet-function，即最大下界）是集合交集。</p>
+<p>（出于效率考虑，我们并非通过实际列出所有虚拟寄存器来表示 ⊤，而是通过一个特殊的“顶元”值来表示，但语义是相同的。）</p>
+<p>每个程序点（每条指令之前或之后的每个位置）处的数据流分析状态为：</p>
+<ul>
+<li>映射：Allocation -&gt; 格值</li>
+</ul>
+<p>指令的传递函数如下（其中 <code>A</code> 是上文从已分配物理寄存器到格值的映射）：</p>
+<ul>
+<li>
+<p>由寄存器分配器（RA）插入的 <code>Edit::Move</code>：[ alloc_d := alloc_s ]</p>
+<p>A’ = A[alloc_d → A[alloc_s]]</p>
+</li>
+<li>
+<p>寄存器分配前函数中的语句 [ V_i := op V_j, V_k, … ]，其分配后的形式为 [ A_i := op A_j, A_k, … ]</p>
+<p>A’ = { A_k → A[A_k] \ { V_i } for k ≠ i } ∪
+{ A_i -&gt; { V_i } }</p>
+<p>换言之，一条语句即使在分配之后，仍会生成一个与其原始虚拟寄存器定义相对应的符号。同时，该相同的虚拟寄存器符号会从所有其他分配结果中被移除：它们不再持有当前值。</p>
+</li>
+<li>
+<p>原始程序中的并行移动或块参数赋值 [ V_d1 := V_s1, V_d2 := V_s2, … ]</p>
+<p>A’ = { A_k → subst(A[A_k]) for all k }，其中 subst(S) 会移除被覆盖虚拟寄存器（V_d1 .. V_dn）的符号，并在移除之前只要出现过 V_si，就添加对应的 V_di。</p>
+</li>
+</ul>
+<p>为了检查正确性，我们首先使用上述格以及传递函数/交运算函数求出数据流不动点。然后，在每个运算处，我们检查前一个程序点处的数据流解，并验证每个运算实参（输入/使用）对应的分配结果中是否包含为该实参指定的原始虚拟寄存器所对应的符号。</p>
+</div></details><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Checker.html" title="struct regalloc2::checker::Checker">Checker</a></dt><dt><a class="struct" href="struct.CheckerErrors.html" title="struct regalloc2::checker::CheckerErrors">Checker<wbr>Errors</a></dt><dd>寄存器分配检查器检测到的一组错误。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.CheckerError.html" title="enum regalloc2::checker::CheckerError">Checker<wbr>Error</a></dt><dd>寄存器分配检查器检测到的单个错误。</dd></dl></section></div></main></body></html>

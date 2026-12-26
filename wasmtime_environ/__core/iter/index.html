@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="可组合的外部迭代。"><title>wasmtime_environ::__core::iter - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module iter</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module iter</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#organization" title="Organization">Organization</a></li><li><a href="#iterator" title="Iterator">Iterator</a></li><li><a href="#the-three-forms-of-iteration" title="The three forms of iteration">The three forms of iteration</a></li><li><a href="#implementing-iterator" title="Implementing Iterator">Implementing Iterator</a></li><li><a href="#for-loops-and-intoiterator" title="`for` loops and `IntoIterator`"><code>for</code> loops and <code>IntoIterator</code></a></li><li><a href="#iterating-by-reference" title="Iterating by reference">Iterating by reference</a></li><li><a href="#adapters" title="Adapters">Adapters</a></li><li><a href="#laziness" title="Laziness">Laziness</a></li><li><a href="#infinity" title="Infinity">Infinity</a></li></ul><h3><a href="#macros">模块条目</a></h3><ul class="block"><li><a href="#macros" title="Macros">Macros</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a></div><h1>模块 <span>iter</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><span class="since" title="自 Rust 版本 1.6.0">1.6.0</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/lib.rs.html#310">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>可组合的外部迭代。</p>
+<p>如果你手头有某种集合，并且需要对该集合中的元素执行操作，你很快就会接触到“迭代器”。迭代器在惯用的 Rust 代码中被广泛使用，因此值得熟悉它们。</p>
+<p>在进一步解释之前，我们先来谈谈本模块的结构：</p>
+<h2 id="organization"><a class="doc-anchor" href="#organization">§</a>组织结构</h2>
+<p>本模块大体上按类型进行组织：</p>
+<ul>
+<li>核心部分是 <a href="#traits">Trait</a>：这些 Trait 定义了存在哪些类型的迭代器以及你可以用它们做什么。值得花些额外时间深入学习这些 Trait 的方法。</li>
+<li><a href="#functions">函数</a>提供了一些创建基础迭代器的便捷方式。</li>
+<li><a href="#structs">结构体</a>通常是本模块各 Trait 上各种方法的返回类型。你通常应当查看创建该 <code>struct</code> 的方法，而不是 <code>struct</code> 本身。有关原因的更多细节，请参阅“<a href="#implementing-iterator">实现 Iterator</a>”。</li>
+</ul>
+<p>就是这些！让我们深入了解迭代器吧。</p>
+<h2 id="iterator"><a class="doc-anchor" href="#iterator">§</a>迭代器</h2>
+<p>本模块的核心在于 <a href="trait.Iterator.html" title="trait wasmtime_environ::__core::iter::Iterator"><code>Iterator</code></a> Trait。<a href="trait.Iterator.html" title="trait wasmtime_environ::__core::iter::Iterator"><code>Iterator</code></a> 的核心定义如下所示：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">trait </span>Iterator {
+    <span class="kw">type </span>Item;
+    <span class="kw">fn </span>next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>::Item&gt;;
+}</code></pre></div>
+<p>迭代器有一个 <a href="trait.Iterator.html#tymethod.next" title="method wasmtime_environ::__core::iter::Iterator::next"><code>next</code></a> 方法，调用它会返回一个 <code><a href="../option/enum.Option.html" title="enum wasmtime_environ::__core::option::Option">Option</a>&lt;Item&gt;</code>。只要还有元素，调用 <a href="trait.Iterator.html#tymethod.next" title="method wasmtime_environ::__core::iter::Iterator::next"><code>next</code></a> 就会返回 <a href="../option/enum.Option.html#variant.Some" title="variant wasmtime_environ::__core::option::Option::Some"><code>Some(Item)</code></a>；一旦所有元素都被耗尽，就会返回 <code>None</code> 以指示迭代结束。个别迭代器可能会选择恢复迭代，因此再次调用 <a href="trait.Iterator.html#tymethod.next" title="method wasmtime_environ::__core::iter::Iterator::next"><code>next</code></a> 将来可能会也可能不会在某个时刻重新开始返回 <a href="../option/enum.Option.html#variant.Some" title="variant wasmtime_environ::__core::option::Option::Some"><code>Some(Item)</code></a>（例如，参见 <a href="../../std/sync/mpsc/struct.TryIter.html"><code>TryIter</code></a>）。</p>
+<p><a href="trait.Iterator.html" title="trait wasmtime_environ::__core::iter::Iterator"><code>Iterator</code></a> 的完整定义还包含许多其他方法，但它们都是构建在 <a href="trait.Iterator.html#tymethod.next" title="method wasmtime_environ::__core::iter::Iterator::next"><code>next</code></a> 之上的默认方法，因此你可以免费获得它们。</p>
+<p>迭代器同样可以组合，将它们串联起来执行更复杂的处理是很常见的做法。更多详情请参阅下方的 <a href="#adapters">适配器</a> 一节。</p>
+<h2 id="the-three-forms-of-iteration"><a class="doc-anchor" href="#the-three-forms-of-iteration">§</a>迭代的三种形式</h2>
+<p>有三种常用方法可以从集合创建迭代器：</p>
+<ul>
+<li><code>iter()</code>，用于遍历 <code>&amp;T</code>。</li>
+<li><code>iter_mut()</code>，用于遍历 <code>&amp;mut T</code>。</li>
+<li><code>into_iter()</code>，用于遍历 <code>T</code>。</li>
+</ul>
+<p>标准库中的各种类型在适当的情况下可能会实现这三者中的一种或多种。</p>
+<h2 id="implementing-iterator"><a class="doc-anchor" href="#implementing-iterator">§</a>实现 Iterator</h2>
+<p>创建你自己的迭代器需要两个步骤：创建一个 <code>struct</code> 来保存迭代器的状态，然后为该 <code>struct</code> 实现 <a href="trait.Iterator.html" title="trait wasmtime_environ::__core::iter::Iterator"><code>Iterator</code></a>。这就是本模块中有这么多 <code>struct</code> 结构体的原因：每个迭代器和迭代器适配器都对应一个。</p>
+<p>让我们创建一个名为 <code>Counter</code> 的迭代器，用于从 <code>1</code> 计数到 <code>5</code>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// First, the struct:
+
+</span><span class="doccomment">/// An iterator which counts from one to five
+</span><span class="kw">struct </span>Counter {
+    count: usize,
+}
+
+<span class="comment">// we want our count to start at one, so let's add a new() method to help.
+// This isn't strictly necessary, but is convenient. Note that we start
+// `count` at zero, we'll see why in `next()`'s implementation below.
+</span><span class="kw">impl </span>Counter {
+    <span class="kw">fn </span>new() -&gt; Counter {
+        Counter { count: <span class="number">0 </span>}
+    }
+}
+
+<span class="comment">// Then, we implement `Iterator` for our `Counter`:
+
+</span><span class="kw">impl </span>Iterator <span class="kw">for </span>Counter {
+    <span class="comment">// we will be counting with usize
+    </span><span class="kw">type </span>Item = usize;
+
+    <span class="comment">// next() is the only required method
+    </span><span class="kw">fn </span>next(<span class="kw-2">&amp;mut </span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;<span class="self">Self</span>::Item&gt; {
+        <span class="comment">// Increment our count. This is why we started at zero.
+        </span><span class="self">self</span>.count += <span class="number">1</span>;
+
+        <span class="comment">// Check to see if we've finished counting or not.
+        </span><span class="kw">if </span><span class="self">self</span>.count &lt; <span class="number">6 </span>{
+            <span class="prelude-val">Some</span>(<span class="self">self</span>.count)
+        } <span class="kw">else </span>{
+            <span class="prelude-val">None
+        </span>}
+    }
+}
+
+<span class="comment">// And now we can use it!
+
+</span><span class="kw">let </span><span class="kw-2">mut </span>counter = Counter::new();
+
+<span class="macro">assert_eq!</span>(counter.next(), <span class="prelude-val">Some</span>(<span class="number">1</span>));
+<span class="macro">assert_eq!</span>(counter.next(), <span class="prelude-val">Some</span>(<span class="number">2</span>));
+<span class="macro">assert_eq!</span>(counter.next(), <span class="prelude-val">Some</span>(<span class="number">3</span>));
+<span class="macro">assert_eq!</span>(counter.next(), <span class="prelude-val">Some</span>(<span class="number">4</span>));
+<span class="macro">assert_eq!</span>(counter.next(), <span class="prelude-val">Some</span>(<span class="number">5</span>));
+<span class="macro">assert_eq!</span>(counter.next(), <span class="prelude-val">None</span>);</code></pre></div>
+<p>以这种方式调用 <a href="trait.Iterator.html#tymethod.next" title="method wasmtime_environ::__core::iter::Iterator::next"><code>next</code></a> 会变得重复繁琐。Rust 提供了一种语法结构，可以在你的迭代器上反复调用 <a href="trait.Iterator.html#tymethod.next" title="method wasmtime_environ::__core::iter::Iterator::next"><code>next</code></a>，直到遇到 <code>None</code> 为止。接下来我们就来介绍它。</p>
+<p>另请注意，<code>Iterator</code> 为 <code>nth</code> 和 <code>fold</code> 等方法提供了在内部调用 <code>next</code> 的默认实现。不过，如果迭代器无需调用 <code>next</code> 就能更高效地计算出它们，也可以为 <code>nth</code> 和 <code>fold</code> 等方法编写自定义实现。</p>
+<h2 id="for-loops-and-intoiterator"><a class="doc-anchor" href="#for-loops-and-intoiterator">§</a><code>for</code> 循环与 <code>IntoIterator</code></h2>
+<p>Rust 的 <code>for</code> 循环语法实际上是针对迭代器的语法糖。下面是一个 <code>for</code> 的基础示例：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>values = <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>];
+
+<span class="kw">for </span>x <span class="kw">in </span>values {
+    <span class="macro">println!</span>(<span class="string">"{x}"</span>);
+}</code></pre></div>
+<p>这将打印数字一到五，每个数字各占一行。但你可能注意到了这里的一个细节：我们从未在向量上调用任何方法来生成迭代器。这是怎么回事？</p>
+<p>标准库中有一个用于将某物转换为迭代器的 Trait：<a href="trait.IntoIterator.html" title="trait wasmtime_environ::__core::iter::IntoIterator"><code>IntoIterator</code></a>。该 Trait 有一个方法 <a href="trait.IntoIterator.html#tymethod.into_iter" title="method wasmtime_environ::__core::iter::IntoIterator::into_iter"><code>into_iter</code></a>，用于将实现了 <a href="trait.IntoIterator.html" title="trait wasmtime_environ::__core::iter::IntoIterator"><code>IntoIterator</code></a> 的对象转换为迭代器。让我们再看一遍那个 <code>for</code> 循环，以及编译器会将它转换成什么：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>values = <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>];
+
+<span class="kw">for </span>x <span class="kw">in </span>values {
+    <span class="macro">println!</span>(<span class="string">"{x}"</span>);
+}</code></pre></div>
+<p>Rust 会将其脱糖为：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>values = <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>];
+{
+    <span class="kw">let </span>result = <span class="kw">match </span>IntoIterator::into_iter(values) {
+        <span class="kw-2">mut </span>iter =&gt; <span class="kw">loop </span>{
+            <span class="kw">let </span>next;
+            <span class="kw">match </span>iter.next() {
+                <span class="prelude-val">Some</span>(val) =&gt; next = val,
+                <span class="prelude-val">None </span>=&gt; <span class="kw">break</span>,
+            };
+            <span class="kw">let </span>x = next;
+            <span class="kw">let </span>() = { <span class="macro">println!</span>(<span class="string">"{x}"</span>); };
+        },
+    };
+    result
+}</code></pre></div>
+<p>首先，我们对该值调用 <code>into_iter()</code>。然后，对返回的迭代器进行匹配，反复调用 <a href="trait.Iterator.html#tymethod.next" title="method wasmtime_environ::__core::iter::Iterator::next"><code>next</code></a>，直到遇到 <code>None</code>。此时，我们通过 <code>break</code> 跳出循环，迭代便告完成。</p>
+<p>这里还有一个微妙的细节：标准库包含一个有趣的 <a href="trait.IntoIterator.html" title="trait wasmtime_environ::__core::iter::IntoIterator"><code>IntoIterator</code></a> 实现：</p>
+
+<div class="example-wrap ignore"><a href="#" class="tooltip" title="This example is not tested">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">impl</span>&lt;I: Iterator&gt; IntoIterator <span class="kw">for </span>I</code></pre></div>
+<p>换言之，所有 <a href="trait.Iterator.html" title="trait wasmtime_environ::__core::iter::Iterator"><code>Iterator</code></a> 都通过直接返回自身实现了 <a href="trait.IntoIterator.html" title="trait wasmtime_environ::__core::iter::IntoIterator"><code>IntoIterator</code></a>。这意味着两件事：</p>
+<ol>
+<li>如果你正在编写 <a href="trait.Iterator.html" title="trait wasmtime_environ::__core::iter::Iterator"><code>Iterator</code></a>，你可以将其与 <code>for</code> 循环配合使用。</li>
+<li>如果你正在创建集合，为其实现 <a href="trait.IntoIterator.html" title="trait wasmtime_environ::__core::iter::IntoIterator"><code>IntoIterator</code></a> 就能让你的集合配合 <code>for</code> 循环使用。</li>
+</ol>
+<h2 id="iterating-by-reference"><a class="doc-anchor" href="#iterating-by-reference">§</a>按引用迭代</h2>
+<p>由于 <a href="trait.IntoIterator.html#tymethod.into_iter" title="method wasmtime_environ::__core::iter::IntoIterator::into_iter"><code>into_iter()</code></a> 按值接收 <code>self</code>，因此使用 <code>for</code> 循环遍历集合会消耗该集合。通常，你可能希望在不消耗集合的情况下遍历它。许多集合都提供了返回引用迭代器的方法，按惯例分别称为 <code>iter()</code> 和 <code>iter_mut()</code>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span><span class="kw-2">mut </span>values = <span class="macro">vec!</span>[<span class="number">41</span>];
+<span class="kw">for </span>x <span class="kw">in </span>values.iter_mut() {
+    <span class="kw-2">*</span>x += <span class="number">1</span>;
+}
+<span class="kw">for </span>x <span class="kw">in </span>values.iter() {
+    <span class="macro">assert_eq!</span>(<span class="kw-2">*</span>x, <span class="number">42</span>);
+}
+<span class="macro">assert_eq!</span>(values.len(), <span class="number">1</span>); <span class="comment">// `values` is still owned by this function.</span></code></pre></div>
+<p>如果集合类型 <code>C</code> 提供了 <code>iter()</code>，它通常也会为 <code>&amp;C</code> 实现 <code>IntoIterator</code>，其实现只需直接调用 <code>iter()</code>。同样，提供了 <code>iter_mut()</code> 的集合 <code>C</code> 通常会通过委托给 <code>iter_mut()</code> 来为 <code>&amp;mut C</code> 实现 <code>IntoIterator</code>。这使得我们可以使用一种便捷的简写形式：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span><span class="kw-2">mut </span>values = <span class="macro">vec!</span>[<span class="number">41</span>];
+<span class="kw">for </span>x <span class="kw">in </span><span class="kw-2">&amp;mut </span>values {
+    <span class="comment">//   ^ same as `values.iter_mut()`
+    </span><span class="kw-2">*</span>x += <span class="number">1</span>;
+}
+<span class="kw">for </span>x <span class="kw">in </span><span class="kw-2">&amp;</span>values {
+    <span class="comment">//   ^ same as `values.iter()`
+    </span><span class="macro">assert_eq!</span>(<span class="kw-2">*</span>x, <span class="number">42</span>);
+}
+<span class="macro">assert_eq!</span>(values.len(), <span class="number">1</span>);</code></pre></div>
+<p>虽然许多集合都提供 <code>iter()</code>，但并非所有集合都提供 <code>iter_mut()</code>。例如，修改 <a href="../../std/collections/struct.HashSet.html"><code>HashSet&lt;T&gt;</code></a> 的键可能会因键的哈希值改变而使集合进入不一致状态，因此该集合仅提供 <code>iter()</code>。</p>
+<h2 id="adapters"><a class="doc-anchor" href="#adapters">§</a>适配器</h2>
+<p>接收一个 <a href="trait.Iterator.html" title="trait wasmtime_environ::__core::iter::Iterator"><code>Iterator</code></a> 并返回另一个 <a href="trait.Iterator.html" title="trait wasmtime_environ::__core::iter::Iterator"><code>Iterator</code></a> 的函数通常被称为“迭代器适配器”，因为它们是“适配器模式”的一种形式。</p>
+<p>常见的迭代器适配器包括 <a href="trait.Iterator.html#method.map" title="method wasmtime_environ::__core::iter::Iterator::map"><code>map</code></a>、<a href="trait.Iterator.html#method.take" title="method wasmtime_environ::__core::iter::Iterator::take"><code>take</code></a> 和 <a href="trait.Iterator.html#method.filter" title="method wasmtime_environ::__core::iter::Iterator::filter"><code>filter</code></a>。更多信息请参阅它们的文档。</p>
+<p>如果迭代器适配器发生 panic，迭代器将处于未指定（但内存安全）的状态。该状态在不同版本的 Rust 之间也不保证保持一致，因此应避免依赖发生过 panic 的迭代器所返回的确切值。</p>
+<h2 id="laziness"><a class="doc-anchor" href="#laziness">§</a>惰性</h2>
+<p>迭代器（以及迭代器 <a href="#adapters">adapters</a>）是<em>惰性的</em>。这意味着仅仅创建一个迭代器并不会<em>做</em>太多事情。在你调用 <a href="trait.Iterator.html#tymethod.next" title="method wasmtime_environ::__core::iter::Iterator::next"><code>next</code></a> 之前，实际上什么都不会发生。当你仅仅为了副作用而创建迭代器时，这有时会引起困惑。例如，<a href="trait.Iterator.html#method.map" title="method wasmtime_environ::__core::iter::Iterator::map"><code>map</code></a> 方法会在它遍历的每个元素上调用闭包：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>v = <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>];
+v.iter().map(|x| <span class="macro">println!</span>(<span class="string">"{x}"</span>));</code></pre></div>
+<p>这不会打印任何值，因为我们只是创建了迭代器，而没有使用它。编译器会对这类行为发出警告：</p>
+<div class="example-wrap"><pre class="language-text"><code>warning: unused result that must be used: iterators are lazy and
+do nothing unless consumed</code></pre></div>
+<p>为了副作用而编写 <a href="trait.Iterator.html#method.map" title="method wasmtime_environ::__core::iter::Iterator::map"><code>map</code></a> 的惯用方式是使用 <code>for</code> 循环或调用 <a href="trait.Iterator.html#method.for_each" title="method wasmtime_environ::__core::iter::Iterator::for_each"><code>for_each</code></a> 方法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>v = <span class="macro">vec!</span>[<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>];
+
+v.iter().for_each(|x| <span class="macro">println!</span>(<span class="string">"{x}"</span>));
+<span class="comment">// or
+</span><span class="kw">for </span>x <span class="kw">in </span><span class="kw-2">&amp;</span>v {
+    <span class="macro">println!</span>(<span class="string">"{x}"</span>);
+}</code></pre></div>
+<p>求值迭代器的另一种常见方式是使用 <a href="trait.Iterator.html#method.collect" title="method wasmtime_environ::__core::iter::Iterator::collect"><code>collect</code></a> 方法来生成一个新的集合。</p>
+<h2 id="infinity"><a class="doc-anchor" href="#infinity">§</a>无穷性</h2>
+<p>迭代器不必是有限的。例如，无界范围就是一个无限迭代器：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>numbers = <span class="number">0</span>..;</code></pre></div>
+<p>通常会使用 <a href="trait.Iterator.html#method.take" title="method wasmtime_environ::__core::iter::Iterator::take"><code>take</code></a> 迭代器适配器将无限迭代器变为有限迭代器：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>numbers = <span class="number">0</span>..;
+<span class="kw">let </span>five_numbers = numbers.take(<span class="number">5</span>);
+
+<span class="kw">for </span>number <span class="kw">in </span>five_numbers {
+    <span class="macro">println!</span>(<span class="string">"{number}"</span>);
+}</code></pre></div>
+<p>这将打印数字 <code>0</code> 到 <code>4</code>，每个数字各占一行。</p>
+<p>请记住，在无限迭代器上调用方法时，即使是那些在数学上可在有限时间内确定结果的方法，也可能不会终止。具体而言，像 <a href="trait.Iterator.html#method.min" title="method wasmtime_environ::__core::iter::Iterator::min"><code>min</code></a> 这类通常必须遍历迭代器中每一个元素的方法，在任何无限迭代器上都很可能无法成功返回。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>ones = std::iter::repeat(<span class="number">1</span>);
+<span class="kw">let </span>least = ones.min().unwrap(); <span class="comment">// Oh no! An infinite loop!
+// `ones.min()` causes an infinite loop, so we won't reach this point!
+</span><span class="macro">println!</span>(<span class="string">"The smallest number one is {least}."</span>);</code></pre></div></div></details><h2 id="macros" class="section-header">宏<a href="#macros" class="anchor">§</a></h2><dl class="item-table"><dt><a class="macro" href="macro.iter.html" title="macro wasmtime_environ::__core::iter::iter">iter</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>创建一个新的闭包，该闭包返回一个迭代器，其每次迭代都会将给定的生成器推进到下一条 <code>yield</code> 语句。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Chain.html" title="struct wasmtime_environ::__core::iter::Chain">Chain</a></dt><dd>将两个迭代器首尾相连串联在一起的迭代器。</dd><dt><a class="struct" href="struct.Cloned.html" title="struct wasmtime_environ::__core::iter::Cloned">Cloned</a></dt><dd>克隆底层迭代器元素的迭代器。</dd><dt><a class="struct" href="struct.Copied.html" title="struct wasmtime_environ::__core::iter::Copied">Copied</a></dt><dd>复制底层迭代器元素的迭代器。</dd><dt><a class="struct" href="struct.Cycle.html" title="struct wasmtime_environ::__core::iter::Cycle">Cycle</a></dt><dd>无限重复元素的迭代器。</dd><dt><a class="struct" href="struct.Empty.html" title="struct wasmtime_environ::__core::iter::Empty">Empty</a></dt><dd>不产出任何元素的迭代器。</dd><dt><a class="struct" href="struct.Enumerate.html" title="struct wasmtime_environ::__core::iter::Enumerate">Enumerate</a></dt><dd>在迭代过程中同时产出当前计数和元素的迭代器。</dd><dt><a class="struct" href="struct.Filter.html" title="struct wasmtime_environ::__core::iter::Filter">Filter</a></dt><dd>使用 <code>predicate</code> 过滤 <code>iter</code> 元素的迭代器。</dd><dt><a class="struct" href="struct.FilterMap.html" title="struct wasmtime_environ::__core::iter::FilterMap">Filter<wbr>Map</a></dt><dd>使用 <code>f</code> 对 <code>iter</code> 的元素同时进行过滤和映射的迭代器。</dd><dt><a class="struct" href="struct.FlatMap.html" title="struct wasmtime_environ::__core::iter::FlatMap">FlatMap</a></dt><dd>将每个元素映射为一个迭代器，并产出所生成的各个迭代器元素的迭代器。</dd><dt><a class="struct" href="struct.Flatten.html" title="struct wasmtime_environ::__core::iter::Flatten">Flatten</a></dt><dd>在可转换为迭代器的元素组成的迭代器中展平一层嵌套的迭代器。</dd><dt><a class="struct" href="struct.FromFn.html" title="struct wasmtime_environ::__core::iter::FromFn">FromFn</a></dt><dd>每次迭代都调用所提供闭包 <code>F: FnMut() -&gt; Option&lt;T&gt;</code> 的迭代器。</dd><dt><a class="struct" href="struct.Fuse.html" title="struct wasmtime_environ::__core::iter::Fuse">Fuse</a></dt><dd>在底层迭代器产出一次 <code>None</code> 之后便永远产出 <code>None</code> 的迭代器。</dd><dt><a class="struct" href="struct.Inspect.html" title="struct wasmtime_environ::__core::iter::Inspect">Inspect</a></dt><dd>在产出每个元素之前，先以对该元素的引用调用一次函数的迭代器。</dd><dt><a class="struct" href="struct.Map.html" title="struct wasmtime_environ::__core::iter::Map">Map</a></dt><dd>使用 <code>f</code> 映射 <code>iter</code> 的值的迭代器。</dd><dt><a class="struct" href="struct.MapWhile.html" title="struct wasmtime_environ::__core::iter::MapWhile">MapWhile</a></dt><dd>仅当 <code>predicate</code> 返回 <code>Some(_)</code> 时才接受元素的迭代器。</dd><dt><a class="struct" href="struct.Once.html" title="struct wasmtime_environ::__core::iter::Once">Once</a></dt><dd>恰好产出一次元素的迭代器。</dd><dt><a class="struct" href="struct.OnceWith.html" title="struct wasmtime_environ::__core::iter::OnceWith">Once<wbr>With</a></dt><dd>通过应用提供的闭包 <code>F: FnOnce() -&gt; A</code> 产出单个 <code>A</code> 类型元素的迭代器。</dd><dt><a class="struct" href="struct.Peekable.html" title="struct wasmtime_environ::__core::iter::Peekable">Peekable</a></dt><dd>带有返回下一个元素可选引用的 <code>peek()</code> 方法的迭代器。</dd><dt><a class="struct" href="struct.Repeat.html" title="struct wasmtime_environ::__core::iter::Repeat">Repeat</a></dt><dd>无限重复单个元素的迭代器。</dd><dt><a class="struct" href="struct.RepeatN.html" title="struct wasmtime_environ::__core::iter::RepeatN">RepeatN</a></dt><dd>将单个元素精确重复指定次数的迭代器。</dd><dt><a class="struct" href="struct.RepeatWith.html" title="struct wasmtime_environ::__core::iter::RepeatWith">Repeat<wbr>With</a></dt><dd>通过应用提供的闭包 <code>F: FnMut() -&gt; A</code> 无限重复 <code>A</code> 类型元素的迭代器。</dd><dt><a class="struct" href="struct.Rev.html" title="struct wasmtime_environ::__core::iter::Rev">Rev</a></dt><dd>方向反转的双端迭代器。</dd><dt><a class="struct" href="struct.Scan.html" title="struct wasmtime_environ::__core::iter::Scan">Scan</a></dt><dd>在迭代另一个迭代器时维护状态的迭代器。</dd><dt><a class="struct" href="struct.Skip.html" title="struct wasmtime_environ::__core::iter::Skip">Skip</a></dt><dd>跳过 <code>iter</code> 的 <code>n</code> 个元素的迭代器。</dd><dt><a class="struct" href="struct.SkipWhile.html" title="struct wasmtime_environ::__core::iter::SkipWhile">Skip<wbr>While</a></dt><dd>当 <code>predicate</code> 返回 <code>true</code> 时拒绝元素的迭代器。</dd><dt><a class="struct" href="struct.StepBy.html" title="struct wasmtime_environ::__core::iter::StepBy">StepBy</a></dt><dd>按自定义步长推进迭代器的迭代器。</dd><dt><a class="struct" href="struct.Successors.html" title="struct wasmtime_environ::__core::iter::Successors">Successors</a></dt><dd>从初始项开始、由前一项计算后一项的迭代器。</dd><dt><a class="struct" href="struct.Take.html" title="struct wasmtime_environ::__core::iter::Take">Take</a></dt><dd>仅迭代 <code>iter</code> 的前 <code>n</code> 次迭代的迭代器。</dd><dt><a class="struct" href="struct.TakeWhile.html" title="struct wasmtime_environ::__core::iter::TakeWhile">Take<wbr>While</a></dt><dd>仅当 <code>predicate</code> 返回 <code>true</code> 时才接受元素的迭代器。</dd><dt><a class="struct" href="struct.Zip.html" title="struct wasmtime_environ::__core::iter::Zip">Zip</a></dt><dd>同时迭代另外两个迭代器的迭代器。</dd><dt><a class="struct" href="struct.ArrayChunks.html" title="struct wasmtime_environ::__core::iter::ArrayChunks">Array<wbr>Chunks</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>一次迭代 <code>N</code> 个原迭代器元素的迭代器。</dd><dt><a class="struct" href="struct.ByRefSized.html" title="struct wasmtime_environ::__core::iter::ByRefSized">ByRef<wbr>Sized</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>与 <code>Iterator::by_ref</code> 类似，但要求 <code>Sized</code> 以便能够转发泛型参数。</dd><dt><a class="struct" href="struct.FromCoroutine.html" title="struct wasmtime_environ::__core::iter::FromCoroutine">From<wbr>Coroutine</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>遍历底层协程所产出值的迭代器。</dd><dt><a class="struct" href="struct.Intersperse.html" title="struct wasmtime_environ::__core::iter::Intersperse">Intersperse</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>在所有元素之间插入分隔符的迭代器适配器。</dd><dt><a class="struct" href="struct.IntersperseWith.html" title="struct wasmtime_environ::__core::iter::IntersperseWith">Intersperse<wbr>With</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>在所有元素之间插入分隔符的迭代器适配器。</dd><dt><a class="struct" href="struct.MapWindows.html" title="struct wasmtime_environ::__core::iter::MapWindows">MapWindows</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>遍历另一个迭代器的映射窗口的迭代器。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.DoubleEndedIterator.html" title="trait wasmtime_environ::__core::iter::DoubleEndedIterator">Double<wbr>Ended<wbr>Iterator</a></dt><dd>能够从两端产出元素的迭代器。</dd><dt><a class="trait" href="trait.ExactSizeIterator.html" title="trait wasmtime_environ::__core::iter::ExactSizeIterator">Exact<wbr>Size<wbr>Iterator</a></dt><dd>知晓自身确切长度的迭代器。</dd><dt><a class="trait" href="trait.Extend.html" title="trait wasmtime_environ::__core::iter::Extend">Extend</a></dt><dd>使用迭代器的内容扩展集合。</dd><dt><a class="trait" href="trait.FromIterator.html" title="trait wasmtime_environ::__core::iter::FromIterator">From<wbr>Iterator</a></dt><dd>从 <a href="trait.Iterator.html" title="trait wasmtime_environ::__core::iter::Iterator"><code>Iterator</code></a> 转换。</dd><dt><a class="trait" href="trait.FusedIterator.html" title="trait wasmtime_environ::__core::iter::FusedIterator">Fused<wbr>Iterator</a></dt><dd>在耗尽后始终继续产出 <code>None</code> 的迭代器。</dd><dt><a class="trait" href="trait.IntoIterator.html" title="trait wasmtime_environ::__core::iter::IntoIterator">Into<wbr>Iterator</a></dt><dd>转换为 <a href="trait.Iterator.html" title="trait wasmtime_environ::__core::iter::Iterator"><code>Iterator</code></a>。</dd><dt><a class="trait" href="trait.Iterator.html" title="trait wasmtime_environ::__core::iter::Iterator">Iterator</a></dt><dd>用于处理迭代器的 Trait。</dd><dt><a class="trait" href="trait.Product.html" title="trait wasmtime_environ::__core::iter::Product">Product</a></dt><dd>表示可以通过将迭代器的元素相乘来创建的类型的 Trait。</dd><dt><a class="trait" href="trait.Sum.html" title="trait wasmtime_environ::__core::iter::Sum">Sum</a></dt><dd>表示可以通过对迭代器求和来创建的类型的 Trait。</dd><dt><a class="trait" href="trait.Step.html" title="trait wasmtime_environ::__core::iter::Step">Step</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>具有<em>后继</em>和<em>前驱</em>操作概念的对象。</dd><dt><a class="trait" href="trait.TrustedLen.html" title="trait wasmtime_environ::__core::iter::TrustedLen">Trusted<wbr>Len</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>使用 size_hint 报告准确长度的迭代器。</dd><dt><a class="trait" href="trait.TrustedStep.html" title="trait wasmtime_environ::__core::iter::TrustedStep">Trusted<wbr>Step</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>满足 <a href="trait.Step.html" title="trait wasmtime_environ::__core::iter::Step"><code>Step</code></a> 所有不变式的类型。</dd></dl><h2 id="functions" class="section-header">函数<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.chain.html" title="fn wasmtime_environ::__core::iter::chain">chain</a></dt><dd>将参数转换为迭代器，并将它们首尾相连地串联在一起。</dd><dt><a class="fn" href="fn.empty.html" title="fn wasmtime_environ::__core::iter::empty">empty</a></dt><dd>创建一个不产出任何元素的迭代器。</dd><dt><a class="fn" href="fn.from_fn.html" title="fn wasmtime_environ::__core::iter::from_fn">from_fn</a></dt><dd>使用提供的闭包 <code>F: FnMut() -&gt; Option&lt;T&gt;</code> 作为其 <a href="trait.Iterator.html#tymethod.next" title="method wasmtime_environ::__core::iter::Iterator::next"><code>next</code></a> 方法来创建一个迭代器。</dd><dt><a class="fn" href="fn.once.html" title="fn wasmtime_environ::__core::iter::once">once</a></dt><dd>创建一个恰好产出一次元素的迭代器。</dd><dt><a class="fn" href="fn.once_with.html" title="fn wasmtime_environ::__core::iter::once_with">once_<wbr>with</a></dt><dd>通过调用提供的闭包，创建一个惰性生成单个值恰好一次的迭代器。</dd><dt><a class="fn" href="fn.repeat.html" title="fn wasmtime_environ::__core::iter::repeat">repeat</a></dt><dd>创建一个无限重复单个元素的新迭代器。</dd><dt><a class="fn" href="fn.repeat_n.html" title="fn wasmtime_environ::__core::iter::repeat_n">repeat_<wbr>n</a></dt><dd>创建一个将单个元素重复给定次数的新迭代器。</dd><dt><a class="fn" href="fn.repeat_with.html" title="fn wasmtime_environ::__core::iter::repeat_with">repeat_<wbr>with</a></dt><dd>通过应用提供的重复闭包 <code>F: FnMut() -&gt; A</code>，创建一个无限重复 <code>A</code> 类型元素的新迭代器。</dd><dt><a class="fn" href="fn.successors.html" title="fn wasmtime_environ::__core::iter::successors">successors</a></dt><dd>创建一个从初始项开始、由前一项计算后一项的迭代器。</dd><dt><a class="fn" href="fn.zip.html" title="fn wasmtime_environ::__core::iter::zip">zip</a></dt><dd>将参数转换为迭代器，并将它们拉链组合。</dd><dt><a class="fn" href="fn.from_coroutine.html" title="fn wasmtime_environ::__core::iter::from_coroutine">from_<wbr>coroutine</a><wbr><span class="stab unstable" title="">实验性</span></dt><dd>创建一个新的迭代器，其每次迭代都会调用提供的协程。</dd></dl></section></div></main></body></html>

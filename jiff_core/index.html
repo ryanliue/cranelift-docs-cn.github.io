@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用于支持 Jiff 的一小组日期时间原语集合。"><title>jiff_core - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="jiff_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate jiff_core</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../jiff_core/index.html">jiff_<wbr>core</a><span class="version">0.1.8</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#motivation" title="Motivation">Motivation</a></li><li><a href="#what-does-this-crate-not-do" title="What does this crate not do?">What does this crate not do?</a></li></ul><h3><a href="#modules">Crate 条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>jiff_<wbr>core</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/jiff_core/lib.rs.html#1-95">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用于支持 Jiff 的一小组日期时间原语集合。</p>
+<p>此 crate 的主要目的是作为 <a href="https://docs.rs/jiff">Jiff</a> crate 的实现细节。实际上，如果你正在阅读这份文档，你想要的很可能就是 Jiff 本身，而不是这个 crate。</p>
+<h2 id="motivation"><a class="doc-anchor" href="#motivation">§</a>设计动机</h2>
+<p>这个 crate 存在的主要动机是让 <code>jiff</code> 和 <code>jiff-static</code> crate 能够共享代码。在 <code>jiff-core</code> 诞生之前，曾需要借助一些重大的变通手段，通过代码复制来实现共享。因此，如果你同时依赖 <code>jiff</code> 和 <code>jiff-static</code>，同一段代码就会被编译两次。</p>
+<p>另一个次要动机是，<code>jiff-core</code> 提供了一组实用的日期时间处理原语，对于不想依赖完整 Jiff 的其他人来说可能会很有用。例如，需要在时间戳与日期时间之间进行转换的调用者可以使用此 crate 来完成：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff_core::{civil, tz::Offset, Timestamp};
+
+<span class="kw">let </span>ts = Timestamp::UNIX_EPOCH;
+<span class="macro">assert_eq!</span>(ts.to_datetime(Offset::UTC).date(), civil::date(<span class="number">1970</span>, <span class="number">1</span>, <span class="number">1</span>));</code></pre></div>
+<p>调用者也可以执行反向操作：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff_core::{civil, tz::Offset, Timestamp};
+
+<span class="kw">let </span>datetime = civil::date(<span class="number">1970</span>, <span class="number">1</span>, <span class="number">1</span>).at(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>);
+<span class="macro">assert_eq!</span>(datetime.to_timestamp(Offset::UTC).unwrap(), Timestamp::UNIX_EPOCH);</code></pre></div>
+<p>上述操作是可失败的，因为与完整的 Jiff 一样，并非所有民用日期时间都能与所有偏移量组合，从而产生位于此 crate（与 Jiff 共享）有效边界内的时刻：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff_core::{civil, tz::Offset, Timestamp};
+
+<span class="kw">let </span>datetime = civil::date(<span class="number">9999</span>, <span class="number">12</span>, <span class="number">31</span>).at(<span class="number">23</span>, <span class="number">59</span>, <span class="number">59</span>, <span class="number">999_999_999</span>);
+<span class="macro">assert!</span>(datetime.to_timestamp(Offset::UTC).is_err());
+<span class="comment">// The maximum datetime can be used to produce a timestamp only by using the
+// maximum offset from UTC. If any other offset were permitted here, it would
+// imply the ability to get a timestamp corresponding to a civil datetime in
+// the year 10,000 CE. (And similar for the minimal datetime.)
+</span><span class="macro">assert_eq!</span>(datetime.to_timestamp(Offset::MAX).unwrap(), Timestamp::MAX);</code></pre></div><h2 id="what-does-this-crate-not-do"><a class="doc-anchor" href="#what-does-this-crate-not-do">§</a>这个 crate 不做什么？</h2>
+<p>此 crate 主要缺少的功能有：</p>
+<ul>
+<li>格式化与解析，不过调用者可能会发现此 crate 中各类型的 <code>Debug</code> Trait 实现很有用。</li>
+<li>便捷的时区感知处理。</li>
+<li>与 <a href="https://www.iana.org/time-zones">时区数据库</a> 的平台集成。</li>
+<li>任何形式的时长类型。</li>
+<li>演示该 crate 正确用法的完善文档。</li>
+<li>成熟度与稳定性。此 crate 的用户应当预期它会比完整的 Jiff 发布更多破坏性变更版本。</li>
+<li>无法将 <code>jiff-core</code> 类型直接转换为 <code>jiff</code> 类型，反之亦然。你必须通过适当的构造函数来进行转换。这些转换是有意省略的，这样 <code>jiff-core</code> 就不会成为 <code>jiff</code> 的公共依赖。</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="bounds/index.html" title="mod jiff_core::bounds">bounds</a></dt><dd>定义边界类型及其对应的错误值。</dd><dt><a class="mod" href="civil/index.html" title="mod jiff_core::civil">civil</a></dt><dd>用于民用日期和时间的原语。</dd><dt><a class="mod" href="constants/index.html" title="mod jiff_core::constants">constants</a></dt><dd>此模块定义了 Jiff 中使用的若干常量。</dd><dt><a class="mod" href="tz/index.html" title="mod jiff_core::tz">tz</a></dt><dd>支持时区功能的构建模块。</dd><dt><a class="mod" href="util/index.html" title="mod jiff_core::util">util</a></dt><dd>Jiff 使用的小型共享实用工具。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Timestamp.html" title="struct jiff_core::Timestamp">Timestamp</a></dt><dd>以自 Unix 纪元以来的纳秒数表示的某一时刻。</dd></dl></section></div></main></body></html>

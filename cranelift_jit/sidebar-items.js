@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["VERSION"],"enum":["BranchProtection","JITMemoryKind"],"struct":["ArenaMemoryProvider","JITBuilder","JITModule","SystemMemoryProvider"],"trait":["JITMemoryProvider"]};

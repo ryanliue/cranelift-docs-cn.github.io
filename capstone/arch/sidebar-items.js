@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ArchDetail","ArchOperand"],"mod":["arm64","riscv","sysz","x86"],"struct":["CapstoneBuilder","InsnOffsetSpan"],"trait":["BuildsCapstone","BuildsCapstoneEndian","BuildsCapstoneExtraMode","BuildsCapstoneSyntax","DetailsArchInsn"]};

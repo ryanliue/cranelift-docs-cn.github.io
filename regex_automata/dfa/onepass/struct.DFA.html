@@ -1,0 +1,452 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="一种用于执行部分锚定正则表达式搜索并同时解析捕获组的单遍 DFA。"><title>DFA 位于 regex_automata::dfa::onepass - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="regex_automata" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc struct"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">DFA</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../regex_automata/index.html">regex_<wbr>automata</a><span class="version">0.4.19</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">DFA</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#only-anchored-searches-are-supported" title="Only anchored searches are supported">Only anchored searches are supported</a></li><li><a href="#other-limitations" title="Other limitations">Other limitations</a></li><li><a href="#other-examples-of-regexes-that-arent-one-pass" title="Other examples of regexes that aren’t one-pass">Other examples of regexes that aren’t one-pass</a></li><li><a href="#how-does-one-know-if-a-regex-is-one-pass-or-not" title="How does one know if a regex is one-pass or not?">How does one know if a regex is one-pass or not?</a></li><li><a href="#resource-usage" title="Resource usage">Resource usage</a></li><li><a href="#example" title="Example">Example</a></li><li><a href="#example-iteration" title="Example: iteration">Example: iteration</a></li></ul><h3><a href="#implementations">关联函数</a></h3><ul class="block method"><li><a href="#method.always_match" title="always_match">always_match</a></li><li><a href="#method.builder" title="builder">builder</a></li><li><a href="#method.config" title="config">config</a></li><li><a href="#method.never_match" title="never_match">never_match</a></li><li><a href="#method.new" title="new">new</a></li><li><a href="#method.new_from_nfa" title="new_from_nfa">new_from_nfa</a></li><li><a href="#method.new_many" title="new_many">new_many</a></li></ul><h3><a href="#implementations">方法</a></h3><ul class="block method"><li><a href="#method.alphabet_len" title="alphabet_len">alphabet_len</a></li><li><a href="#method.captures" title="captures">captures</a></li><li><a href="#method.create_cache" title="create_cache">create_cache</a></li><li><a href="#method.create_captures" title="create_captures">create_captures</a></li><li><a href="#method.find" title="find">find</a></li><li><a href="#method.get_config" title="get_config">get_config</a></li><li><a href="#method.get_nfa" title="get_nfa">get_nfa</a></li><li><a href="#method.is_match" title="is_match">is_match</a></li><li><a href="#method.memory_usage" title="memory_usage">memory_usage</a></li><li><a href="#method.pattern_len" title="pattern_len">pattern_len</a></li><li><a href="#method.reset_cache" title="reset_cache">reset_cache</a></li><li><a href="#method.state_len" title="state_len">state_len</a></li><li><a href="#method.stride2" title="stride2">stride2</a></li><li><a href="#method.stride" title="stride">stride</a></li><li><a href="#method.try_search" title="try_search">try_search</a></li><li><a href="#method.try_search_slots" title="try_search_slots">try_search_slots</a></li></ul><h3><a href="#trait-implementations">Trait 实现</a></h3><ul class="block trait-implementation"><li><a href="#impl-Clone-for-DFA" title="Clone">Clone</a></li><li><a href="#impl-Debug-for-DFA" title="Debug">Debug</a></li></ul><h3><a href="#synthetic-implementations">自动 Trait 实现</a></h3><ul class="block synthetic-implementation"><li><a href="#impl-Forget-for-DFA" title="Forget">Forget</a></li><li><a href="#impl-Freeze-for-DFA" title="Freeze">Freeze</a></li><li><a href="#impl-RefUnwindSafe-for-DFA" title="RefUnwindSafe">RefUnwindSafe</a></li><li><a href="#impl-Send-for-DFA" title="Send">Send</a></li><li><a href="#impl-Sync-for-DFA" title="Sync">Sync</a></li><li><a href="#impl-Unpin-for-DFA" title="Unpin">Unpin</a></li><li><a href="#impl-UnsafeUnpin-for-DFA" title="UnsafeUnpin">UnsafeUnpin</a></li><li><a href="#impl-UnwindSafe-for-DFA" title="UnwindSafe">UnwindSafe</a></li></ul><h3><a href="#blanket-implementations">通用实现</a></h3><ul class="block blanket-implementation"><li><a href="#impl-Any-for-T" title="Any">Any</a></li><li><a href="#impl-Borrow%3CT%3E-for-T" title="Borrow&#60;T&#62;">Borrow&#60;T&#62;</a></li><li><a href="#impl-BorrowMut%3CT%3E-for-T" title="BorrowMut&#60;T&#62;">BorrowMut&#60;T&#62;</a></li><li><a href="#impl-CloneToUninit-for-T" title="CloneToUninit">CloneToUninit</a></li><li><a href="#impl-From%3CT%3E-for-T" title="From&#60;T&#62;">From&#60;T&#62;</a></li><li><a href="#impl-Into%3CU%3E-for-T" title="Into&#60;U&#62;">Into&#60;U&#62;</a></li><li><a href="#impl-ToOwned-for-T" title="ToOwned">ToOwned</a></li><li><a href="#impl-TryFrom%3CU%3E-for-T" title="TryFrom&#60;U&#62;">TryFrom&#60;U&#62;</a></li><li><a href="#impl-TryInto%3CU%3E-for-T" title="TryInto&#60;U&#62;">TryInto&#60;U&#62;</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In regex_<wbr>automata::<wbr>dfa::<wbr>onepass</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">regex_automata</a>::<wbr><a href="../index.html">dfa</a>::<wbr><a href="index.html">onepass</a></div><h1>结构体 <span class="struct">DFA</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/regex_automata/dfa/onepass.rs.html#1077-1146">源码</a> </span></div><pre class="rust item-decl"><code>pub struct DFA { <span class="comment">/* private fields */</span> }</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>一种用于执行部分锚定正则表达式搜索并同时解析捕获组的单遍 DFA。</p>
+<p>只要 NFA 是单遍的，就可以基于它构建单遍 DFA。当搜索如何推进不存在任何歧义时，该 NFA 就是单遍的。例如，<code>a*a</code> 不是单遍的，因为在搜索过程中，无法确定应该继续匹配 <code>a*</code> 还是转向单个 <code>a</code>。然而，<code>a*b</code> 是单遍的，因为对于输入中的每个字节，何时从 <code>a*</code> 转向 <code>b</code> 始终非常明确。</p>
+<h2 id="only-anchored-searches-are-supported"><a class="doc-anchor" href="#only-anchored-searches-are-supported">§</a>仅支持锚定搜索</h2>
+<p>在此 crate 中，尤其是对于 DFA，非锚定搜索是通过将模式视为带有 <code>(?s-u:.)*?</code> 前缀来实现的。虽然该前缀本身是单遍的，但在其后添加任何内容（例如 <code>(?s-u:.)*?a</code>）都会使整个模式不再是单遍的。为什么呢？因为 <code>(?s-u:.)</code> 会匹配任意字节，因此在何时停止匹配该前缀并开始匹配其他内容这件事上存在歧义。</p>
+<p>因此，单遍 DFA 不支持非锚定搜索。加上许多正则表达式本身就不是单遍的，这意味着单遍 DFA 的适用范围较为有限。话虽如此，在可以使用单遍 DFA 的场景下，它相比 <a href="../../nfa/thompson/backtrack/struct.BoundedBacktracker.html" title="struct regex_automata::nfa::thompson::backtrack::BoundedBacktracker"><code>BoundedBacktracker</code></a> 和 <a href="../../nfa/thompson/pikevm/struct.PikeVM.html" title="struct regex_automata::nfa::thompson::pikevm::PikeVM"><code>PikeVM</code></a> 等替代方案往往能带来显著的性能提升。特别是，单遍 DFA 是唯一能够报告匹配捕获组跨度的 DFA。</p>
+<p>需要澄清的是，当我们说不支持非锚定搜索时，实际含义如下：</p>
+<ul>
+<li>高层例程 <a href="struct.DFA.html#method.is_match" title="method regex_automata::dfa::onepass::DFA::is_match"><code>DFA::is_match</code></a> 和 <a href="struct.DFA.html#method.captures" title="method regex_automata::dfa::onepass::DFA::captures"><code>DFA::captures</code></a> 始终执行锚定搜索。</li>
+<li>由于迭代器在非锚定搜索场景下最为有用，因此没有提供 <code>DFA::captures_iter</code> 方法。</li>
+<li>对于 <a href="struct.DFA.html#method.try_search" title="method regex_automata::dfa::onepass::DFA::try_search"><code>DFA::try_search</code></a> 等底层例程，如果给定的 <a href="../../struct.Input.html" title="struct regex_automata::Input"><code>Input</code></a> 被配置为执行非锚定搜索，或搜索无效的模式 ID，则会返回错误。（请注意，<a href="../../struct.Input.html" title="struct regex_automata::Input"><code>Input</code></a> 默认被配置为执行非锚定搜索，因此直接传入一个 <code>Input::new</code> 必然返回错误。）</li>
+</ul>
+<h2 id="other-limitations"><a class="doc-anchor" href="#other-limitations">§</a>其他限制</h2>
+<p>除了 <a href="struct.Config.html#method.size_limit" title="method regex_automata::dfa::onepass::Config::size_limit">configurable heap limit</a> 以及正则表达式模式必须为单遍之外，还存在以下其他限制：</p>
+<ul>
+<li>所有模式中出现的显式捕获组总数存在一个内部上限。该上限相对较小，且无法配置。如果你的模式超出了此上限，构建单遍 DFA 将会失败。</li>
+<li>如果模式数量超出了一个不可配置的内部上限，构建单遍 DFA 将会失败。这个上限相当大，你不太可能触及它。</li>
+<li>如果状态总数超出了一个不可配置的内部上限，构建单遍 DFA 将会失败。这个上限相当大，你不太可能触及它。</li>
+</ul>
+<h2 id="other-examples-of-regexes-that-arent-one-pass"><a class="doc-anchor" href="#other-examples-of-regexes-that-arent-one-pass">§</a>非单遍正则表达式的其他示例</h2>
+<p>一个尤其令人遗憾的例子是，启用 Unicode 可能会导致原本为单遍的正则表达式不再是单遍的。以正则表达式 <code>(?-u)\w*\s</code> 为例。它是单遍的，因为 <code>\w</code> 和 <code>\s</code> 的 ASCII 定义之间完全没有重叠。但 <code>\w*\s</code>（即启用了 Unicode）<em>并不</em>是单遍的，因为 <code>\w</code> 和 <code>\s</code> 会被转换为 UTF-8 自动机。尽管 <em>码点</em>（位于 <code>\w</code> 和 <code>\s</code> 中）并不重叠，但它们底层的 UTF-8 编码却存在重叠。事实上，由于 UTF-8 自动机之间存在重叠，使用 Unicode 字符类往往会大大增加正则表达式不是单遍的概率。</p>
+<h2 id="how-does-one-know-if-a-regex-is-one-pass-or-not"><a class="doc-anchor" href="#how-does-one-know-if-a-regex-is-one-pass-or-not">§</a>如何判断一个正则表达式是否为单遍？</h2>
+<p>在撰写本文时，唯一的判断方法就是尝试构建单遍 DFA。单遍性质会在构造 DFA 的过程中进行检查。</p>
+<p>这确实意味着，以乐观方式尝试构建单遍 DFA 可能会浪费一些 CPU 周期和内存。但目前这是唯一的方法。未来，构建单遍 DFA 时或许能够采用一些启发式机制，检测常见的违反单遍性质的情况并更快中止。</p>
+<h2 id="resource-usage"><a class="doc-anchor" href="#resource-usage">§</a>资源占用</h2>
+<p>与通用 DFA 不同，单遍 DFA 对其资源使用有着更严格的界限。也就是说，构建单遍 DFA 的时间和空间复杂度为 <code>O(n)</code>，其中 <code>n ~ nfa.states().len()</code>。（通用 DFA 的时间和空间复杂度为 <code>O(2^n)</code>。）之所以能实现更小的时间上界，是因为每个 NFA 状态至多只会创建一个 DFA 状态。如果需要额外的 DFA 状态，则该模式不是单遍的，构造将会失败。</p>
+<p>但请注意，目前这种 DFA 采用的是完全稠密的表示形式。这意味着虽然它的空间复杂度不比 NFA 差，但由于常数因子更大，在实践中可能会占用更多内存。做出这种权衡有两个原因。第一，稠密表示能让搜索更快。第二，NFA 越大，它是单遍的可能性就越低。因此，大多数单遍 DFA 通常都很小。</p>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>示例</h2>
+<p>此示例展示了单遍 DFA 能够正确实现 Unicode 单词边界，并同时报告参与匹配的捕获组的跨度。（这是唯一完全支持 Unicode 单词边界的 DFA。）</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, Match, Span};
+
+<span class="kw">let </span>re = DFA::new(<span class="string">r"\b(?P&lt;first&gt;\w+)[[:space:]]+(?P&lt;last&gt;\w+)\b"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>(<span class="kw-2">mut </span>cache, <span class="kw-2">mut </span>caps) = (re.create_cache(), re.create_captures());
+
+re.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">"Шерлок Холмс"</span>, <span class="kw-2">&amp;mut </span>caps);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">23</span>)), caps.get_match());
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Span::from(<span class="number">0</span>..<span class="number">12</span>)), caps.get_group_by_name(<span class="string">"first"</span>));
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Span::from(<span class="number">13</span>..<span class="number">23</span>)), caps.get_group_by_name(<span class="string">"last"</span>));</code></pre></div><h2 id="example-iteration"><a class="doc-anchor" href="#example-iteration">§</a>示例：迭代</h2>
+<p>与此 crate 中的其他正则表达式引擎不同，此引擎不提供迭代器搜索函数。这是因为单遍 DFA 仅支持锚定搜索，因此迭代器函数通常并不适用。</p>
+<p>不过，如果你知道所有的匹配项都彼此直接相邻，则可以使用迭代器。<a href="../../util/iter/struct.Searcher.html" title="struct regex_automata::util::iter::Searcher"><code>util::iter::Searcher</code></a> 类型可用于此目的：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{
+    dfa::onepass::DFA,
+    util::iter::Searcher,
+    Anchored, Input, Span,
+};
+
+<span class="kw">let </span>re = DFA::new(<span class="string">r"\w(\d)\w"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>(<span class="kw-2">mut </span>cache, caps) = (re.create_cache(), re.create_captures());
+<span class="kw">let </span>input = Input::new(<span class="string">"a1zb2yc3x"</span>).anchored(Anchored::Yes);
+
+<span class="kw">let </span><span class="kw-2">mut </span>it = Searcher::new(input).into_captures_iter(caps, |input, caps| {
+    <span class="prelude-val">Ok</span>(re.try_search(<span class="kw-2">&amp;mut </span>cache, input, caps)<span class="question-mark">?</span>)
+}).infallible();
+<span class="kw">let </span>caps0 = it.next().unwrap();
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Span::from(<span class="number">1</span>..<span class="number">2</span>)), caps0.get_group(<span class="number">1</span>));
+</code></pre></div></div></details><h2 id="implementations" class="section-header">实现<a href="#implementations" class="anchor">§</a></h2><div id="implementations-list"><details class="toggle implementors-toggle" open><summary><section id="impl-DFA" class="impl"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1148-1542">源码</a><a href="#impl-DFA" class="anchor">§</a><h3 class="code-header">impl <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.new" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1169-1171">源码</a><h4 class="code-header">pub fn <a href="#method.new" class="fn">new</a>(pattern: &amp;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.str.html">str</a>) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a>, <a class="struct" href="struct.BuildError.html" title="struct regex_automata::dfa::onepass::BuildError">BuildError</a>&gt;</h4></section></summary><div class="docblock"><p>使用默认配置解析给定的正则表达式，并返回对应的单遍 DFA。</p>
+<p>如果你想使用非默认配置，请使用 <a href="struct.Builder.html" title="struct regex_automata::dfa::onepass::Builder"><code>Builder</code></a> 设置自定义配置。</p>
+<h5 id="example-1"><a class="doc-anchor" href="#example-1">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, Match};
+
+<span class="kw">let </span>re = DFA::new(<span class="string">"foo[0-9]+bar"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>(<span class="kw-2">mut </span>cache, <span class="kw-2">mut </span>caps) = (re.create_cache(), re.create_captures());
+
+re.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">"foo12345barzzz"</span>, <span class="kw-2">&amp;mut </span>caps);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">11</span>)), caps.get_match());</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.new_many" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1194-1196">源码</a><h4 class="code-header">pub fn <a href="#method.new_many" class="fn">new_many</a>&lt;P: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.AsRef.html" title="trait core::convert::AsRef">AsRef</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.str.html">str</a>&gt;&gt;(patterns: &amp;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.slice.html">[P]</a>) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a>, <a class="struct" href="struct.BuildError.html" title="struct regex_automata::dfa::onepass::BuildError">BuildError</a>&gt;</h4></section></summary><div class="docblock"><p>类似于 <code>new</code>，但会将多个模式解析为一个“多正则表达式”。这同样使用默认的正则表达式配置。</p>
+<h5 id="example-2"><a class="doc-anchor" href="#example-2">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, Match};
+
+<span class="kw">let </span>re = DFA::new_many(<span class="kw-2">&amp;</span>[<span class="string">"[a-z]+"</span>, <span class="string">"[0-9]+"</span>])<span class="question-mark">?</span>;
+<span class="kw">let </span>(<span class="kw-2">mut </span>cache, <span class="kw-2">mut </span>caps) = (re.create_cache(), re.create_captures());
+
+re.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">"abc123"</span>, <span class="kw-2">&amp;mut </span>caps);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">3</span>)), caps.get_match());
+
+re.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">"123abc"</span>, <span class="kw-2">&amp;mut </span>caps);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Match::must(<span class="number">1</span>, <span class="number">0</span>..<span class="number">3</span>)), caps.get_match());
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.new_from_nfa" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1233-1235">源码</a><h4 class="code-header">pub fn <a href="#method.new_from_nfa" class="fn">new_from_nfa</a>(nfa: <a class="struct" href="../../nfa/thompson/struct.NFA.html" title="struct regex_automata::nfa::thompson::NFA">NFA</a>) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a>, <a class="struct" href="struct.BuildError.html" title="struct regex_automata::dfa::onepass::BuildError">BuildError</a>&gt;</h4></section></summary><div class="docblock"><p>类似于 <code>new</code>，但会直接从 NFA 构建单遍 DFA。如果你已经有一个 NFA，甚至是你手动拼装出的 NFA，这会非常有用。</p>
+<h5 id="example-3"><a class="doc-anchor" href="#example-3">§</a>示例</h5>
+<p>此示例展示了如何通过正则表达式的 HIR 手动拼装正则表达式、从中编译出 NFA，再由该 NFA 构建单遍 DFA。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{
+    dfa::onepass::DFA,
+    nfa::thompson::NFA,
+    Match,
+};
+<span class="kw">use </span>regex_syntax::hir::{Hir, Class, ClassBytes, ClassBytesRange};
+
+<span class="kw">let </span>hir = Hir::class(Class::Bytes(ClassBytes::new(<span class="macro">vec!</span>[
+    ClassBytesRange::new(<span class="string">b'0'</span>, <span class="string">b'9'</span>),
+    ClassBytesRange::new(<span class="string">b'A'</span>, <span class="string">b'Z'</span>),
+    ClassBytesRange::new(<span class="string">b'_'</span>, <span class="string">b'_'</span>),
+    ClassBytesRange::new(<span class="string">b'a'</span>, <span class="string">b'z'</span>),
+])));
+
+<span class="kw">let </span>config = NFA::config().nfa_size_limit(<span class="prelude-val">Some</span>(<span class="number">1_000</span>));
+<span class="kw">let </span>nfa = NFA::compiler().configure(config).build_from_hir(<span class="kw-2">&amp;</span>hir)<span class="question-mark">?</span>;
+
+<span class="kw">let </span>re = DFA::new_from_nfa(nfa)<span class="question-mark">?</span>;
+<span class="kw">let </span>(<span class="kw-2">mut </span>cache, <span class="kw-2">mut </span>caps) = (re.create_cache(), re.create_captures());
+<span class="kw">let </span>expected = <span class="prelude-val">Some</span>(Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">1</span>));
+re.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">"A"</span>, <span class="kw-2">&amp;mut </span>caps);
+<span class="macro">assert_eq!</span>(expected, caps.get_match());
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.always_match" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1255-1258">源码</a><h4 class="code-header">pub fn <a href="#method.always_match" class="fn">always_match</a>() -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a>, <a class="struct" href="struct.BuildError.html" title="struct regex_automata::dfa::onepass::BuildError">BuildError</a>&gt;</h4></section></summary><div class="docblock"><p>创建一个匹配所有输入的新单遍 DFA。</p>
+<h5 id="example-4"><a class="doc-anchor" href="#example-4">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, Match};
+
+<span class="kw">let </span>dfa = DFA::always_match()<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = dfa.create_cache();
+<span class="kw">let </span><span class="kw-2">mut </span>caps = dfa.create_captures();
+
+<span class="kw">let </span>expected = Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">0</span>);
+dfa.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">""</span>, <span class="kw-2">&amp;mut </span>caps);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(expected), caps.get_match());
+dfa.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">"foo"</span>, <span class="kw-2">&amp;mut </span>caps);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(expected), caps.get_match());</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.never_match" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1277-1280">源码</a><h4 class="code-header">pub fn <a href="#method.never_match" class="fn">never_match</a>() -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a>, <a class="struct" href="struct.BuildError.html" title="struct regex_automata::dfa::onepass::BuildError">BuildError</a>&gt;</h4></section></summary><div class="docblock"><p>创建一个从不匹配任何输入的新单遍 DFA。</p>
+<h5 id="example-5"><a class="doc-anchor" href="#example-5">§</a>示例</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::dfa::onepass::DFA;
+
+<span class="kw">let </span>dfa = DFA::never_match()<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = dfa.create_cache();
+<span class="kw">let </span><span class="kw-2">mut </span>caps = dfa.create_captures();
+
+dfa.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">""</span>, <span class="kw-2">&amp;mut </span>caps);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">None</span>, caps.get_match());
+dfa.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">"foo"</span>, <span class="kw-2">&amp;mut </span>caps);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">None</span>, caps.get_match());</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.config" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1311-1313">源码</a><h4 class="code-header">pub fn <a href="#method.config" class="fn">config</a>() -&gt; <a class="struct" href="struct.Config.html" title="struct regex_automata::dfa::onepass::Config">Config</a></h4></section></summary><div class="docblock"><p>返回 DFA 的默认配置。</p>
+<p>这是一个便捷例程，用于在自定义 DFA 构造过程时避免导入 <code>Config</code> 类型。</p>
+<h5 id="example-6"><a class="doc-anchor" href="#example-6">§</a>示例</h5>
+<p>此示例展示了如何将此 DFA 的匹配语义从默认的“最左优先”更改为“全部”。使用“全部”时，非贪婪和优先顺序匹配均不再适用，而是始终返回可能的最长匹配。（不过，根据其构造原理，单遍 DFA 在“优先顺序”和“最长匹配”下不可能得出不同结果。）</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, Match, MatchKind};
+
+<span class="kw">let </span>re = DFA::builder()
+    .configure(DFA::config().match_kind(MatchKind::All))
+    .build(<span class="string">r"(abc)+?"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = re.create_cache();
+<span class="kw">let </span><span class="kw-2">mut </span>caps = re.create_captures();
+
+re.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">"abcabc"</span>, <span class="kw-2">&amp;mut </span>caps);
+<span class="comment">// Normally, the non-greedy repetition would give us a 0..3 match.
+</span><span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">6</span>)), caps.get_match());</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.builder" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1347-1349">源码</a><h4 class="code-header">pub fn <a href="#method.builder" class="fn">builder</a>() -&gt; <a class="struct" href="struct.Builder.html" title="struct regex_automata::dfa::onepass::Builder">Builder</a></h4></section></summary><div class="docblock"><p>返回用于配置 DFA 构造过程的构建器。</p>
+<p>这是一个便捷例程，用于在常见情况下避免导入 <a href="struct.Builder.html" title="struct regex_automata::dfa::onepass::Builder"><code>Builder</code></a> 类型。</p>
+<h5 id="example-7"><a class="doc-anchor" href="#example-7">§</a>示例</h5>
+<p>此示例展示了如何使用构建器禁用 UTF-8 模式。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{
+    dfa::onepass::DFA,
+    nfa::thompson,
+    util::syntax,
+    Match,
+};
+
+<span class="kw">let </span>re = DFA::builder()
+    .syntax(syntax::Config::new().utf8(<span class="bool-val">false</span>))
+    .thompson(thompson::Config::new().utf8(<span class="bool-val">false</span>))
+    .build(<span class="string">r"foo(?-u:[^b])ar.*"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>(<span class="kw-2">mut </span>cache, <span class="kw-2">mut </span>caps) = (re.create_cache(), re.create_captures());
+
+<span class="kw">let </span>haystack = <span class="string">b"foo\xFFarzz\xE2\x98\xFF\n"</span>;
+<span class="kw">let </span>expected = <span class="prelude-val">Some</span>(Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">8</span>));
+re.captures(<span class="kw-2">&amp;mut </span>cache, haystack, <span class="kw-2">&amp;mut </span>caps);
+<span class="macro">assert_eq!</span>(expected, caps.get_match());
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.create_captures" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1362-1364">源码</a><h4 class="code-header">pub fn <a href="#method.create_captures" class="fn">create_captures</a>(&amp;self) -&gt; <a class="struct" href="../../util/captures/struct.Captures.html" title="struct regex_automata::util::captures::Captures">Captures</a></h4></section></summary><div class="docblock"><p>创建一个新的空捕获组集合，并保证其适用于此 DFA 的搜索 API。</p>
+<p>为特定 DFA 创建的 <code>Captures</code> 值不能用于任何其他 DFA。</p>
+<p>这是 <a href="../../util/captures/struct.Captures.html#method.all" title="associated function regex_automata::util::captures::Captures::all"><code>Captures::all</code></a> 的便捷函数。请参阅 <a href="../../util/captures/struct.Captures.html" title="struct regex_automata::util::captures::Captures"><code>Captures</code></a> 的文档，了解其备用构造函数的说明——这些构造函数能让 DFA 在搜索期间减少工作量，从而可能提升速度。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.create_cache" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1373-1375">源码</a><h4 class="code-header">pub fn <a href="#method.create_cache" class="fn">create_cache</a>(&amp;self) -&gt; <a class="struct" href="struct.Cache.html" title="struct regex_automata::dfa::onepass::Cache">Cache</a></h4></section></summary><div class="docblock"><p>为此 DFA 创建一个新的缓存。</p>
+<p>返回的缓存应当仅用于此 DFA 的搜索。如果你想将该缓存复用于另一个 DFA，则必须对该 DFA 调用 <a href="struct.Cache.html#method.reset" title="method regex_automata::dfa::onepass::Cache::reset"><code>Cache::reset</code></a>（或等价地调用 <a href="struct.DFA.html#method.reset_cache" title="method regex_automata::dfa::onepass::DFA::reset_cache"><code>DFA::reset_cache</code></a>）。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.reset_cache" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1417-1419">源码</a><h4 class="code-header">pub fn <a href="#method.reset_cache" class="fn">reset_cache</a>(&amp;self, cache: &amp;mut <a class="struct" href="struct.Cache.html" title="struct regex_automata::dfa::onepass::Cache">Cache</a>)</h4></section></summary><div class="docblock"><p>重置给定缓存，以便将其用于此 DFA（且仅限于此 DFA）的搜索。</p>
+<p>重置缓存允许将此缓存中已分配的内存复用于另一个不同的 DFA。</p>
+<h5 id="example-8"><a class="doc-anchor" href="#example-8">§</a>示例</h5>
+<p>此示例展示了如何重新利用缓存，以便将其用于另一个不同的 DFA。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, Match};
+
+<span class="kw">let </span>re1 = DFA::new(<span class="string">r"\w"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>re2 = DFA::new(<span class="string">r"\W"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>caps1 = re1.create_captures();
+<span class="kw">let </span><span class="kw-2">mut </span>caps2 = re2.create_captures();
+
+<span class="kw">let </span><span class="kw-2">mut </span>cache = re1.create_cache();
+<span class="macro">assert_eq!</span>(
+    <span class="prelude-val">Some</span>(Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">2</span>)),
+    { re1.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">"Δ"</span>, <span class="kw-2">&amp;mut </span>caps1); caps1.get_match() },
+);
+
+<span class="comment">// Using 'cache' with re2 is not allowed. It may result in panics or
+// incorrect results. In order to re-purpose the cache, we must reset
+// it with the one-pass DFA we'd like to use it with.
+//
+// Similarly, after this reset, using the cache with 're1' is also not
+// allowed.
+</span>re2.reset_cache(<span class="kw-2">&amp;mut </span>cache);
+<span class="macro">assert_eq!</span>(
+    <span class="prelude-val">Some</span>(Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">3</span>)),
+    { re2.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">"☃"</span>, <span class="kw-2">&amp;mut </span>caps2); caps2.get_match() },
+);
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.get_config" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1423-1425">源码</a><h4 class="code-header">pub fn <a href="#method.get_config" class="fn">get_config</a>(&amp;self) -&gt; &amp;<a class="struct" href="struct.Config.html" title="struct regex_automata::dfa::onepass::Config">Config</a></h4></section></summary><div class="docblock"><p>返回此单遍 DFA 的配置。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.get_nfa" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1429-1431">源码</a><h4 class="code-header">pub fn <a href="#method.get_nfa" class="fn">get_nfa</a>(&amp;self) -&gt; &amp;<a class="struct" href="../../nfa/thompson/struct.NFA.html" title="struct regex_automata::nfa::thompson::NFA">NFA</a></h4></section></summary><div class="docblock"><p>返回底层 NFA 的引用。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.pattern_len" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1437-1439">源码</a><h4 class="code-header">pub fn <a href="#method.pattern_len" class="fn">pattern_len</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a></h4></section></summary><div class="docblock"><p>返回编译到此 DFA 中的模式总数。</p>
+<p>如果 DFA 不包含任何模式，则返回 <code>0</code>。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.state_len" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1447-1449">源码</a><h4 class="code-header">pub fn <a href="#method.state_len" class="fn">state_len</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a></h4></section></summary><div class="docblock"><p>返回此单遍 DFA 中的状态总数。</p>
+<p>请注意，与稠密或稀疏 DFA 不同，单遍 DFA 不暴露底层 DFA API。因此，除了提供信息之外，此例程几乎没有其他用途。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.alphabet_len" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1479-1481">源码</a><h4 class="code-header">pub fn <a href="#method.alphabet_len" class="fn">alphabet_len</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a></h4></section></summary><div class="docblock"><p>返回此 DFA 字母表中的元素总数。</p>
+<p>也就是说，这会返回此 DFA 中每个状态必须具有的状态转移总数。字母表的最大大小为 256，对应每个可能的字节值。</p>
+<p>不过，字母表的大小可能小于 256，并且除非 <a href="struct.Config.html#method.byte_classes" title="method regex_automata::dfa::onepass::Config::byte_classes"><code>Config::byte_classes</code></a> 被禁用，否则它通常远小于 256。也就是说，字节会被划分成等价类，使得同一个类中的任意两个字节都无法区分匹配与非匹配。例如，在正则表达式 <code>^[a-z]+$</code> 中，ASCII 字节 <code>a-z</code> 可能全部位于同一个等价类中。这样可以大幅节省空间。</p>
+<p>但请注意，字母表长度<em>并不</em>一定等于单个 DFA 状态在转移表中占用的总步幅（stride）空间。也就是说，出于性能考虑，步幅始终是大于或等于字母表长度的最小 2 的幂。因此，<a href="struct.DFA.html#method.stride" title="method regex_automata::dfa::onepass::DFA::stride"><code>DFA::stride</code></a> 或 <a href="struct.DFA.html#method.stride2" title="method regex_automata::dfa::onepass::DFA::stride2"><code>DFA::stride2</code></a> 通常更有用。字母表长度一般仅用于提供信息。</p>
+<p>另请注意，与稠密或稀疏 DFA 不同，单遍 DFA 没有特殊的输入结束（EOI）转移。这是因为单遍 DFA 会显式处理环视断言（类似于 <a href="../../nfa/thompson/pikevm/struct.PikeVM.html" title="struct regex_automata::nfa::thompson::pikevm::PikeVM"><code>PikeVM</code></a>），而不会将它们构建到 DFA 的状态转移中。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.stride2" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1508-1510">源码</a><h4 class="code-header">pub fn <a href="#method.stride2" class="fn">stride2</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a></h4></section></summary><div class="docblock"><p>返回此 DFA 中每个状态的总步幅，以 2 的幂指数表示。步幅是指每个状态在转移表中占用的空间大小，以状态转移的数量表示。（未使用的转移会映射到死状态。）</p>
+<p>DFA 的步幅始终等于大于或等于 DFA 字母表长度的最小 2 的幂。这种定义会占用额外空间，但可能让状态标识符与其在此 DFA 转移表中对应偏移量之间的转换更快。</p>
+<p>例如，如果 DFA 的步幅是 16 个状态转移，那么它的 <code>stride2</code> 就是 <code>4</code>，因为 <code>2^4 = 16</code>。</p>
+<p>最小 <code>stride2</code> 值为 <code>1</code>（对应步幅为 <code>2</code>），而最大 <code>stride2</code> 值为 <code>9</code>（对应步幅为 <code>512</code>）。理论上最大值应为 <code>8</code>，但由于某些未来可能会放宽的实现细节，它比 <code>8</code> 大 1。（请注意，最大步幅极为罕见，因为这意味着正则表达式模式中几乎没有任何冗余。）</p>
+<p>请注意，与稠密或稀疏 DFA 不同，单遍 DFA 不暴露底层 DFA API。因此，除了提供信息之外，此例程几乎没有其他用途。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.stride" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1524-1526">源码</a><h4 class="code-header">pub fn <a href="#method.stride" class="fn">stride</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a></h4></section></summary><div class="docblock"><p>返回此 DFA 中每个状态的总步幅。它对应此 DFA 转移表中每个状态所使用的状态转移总数。</p>
+<p>详情请参阅 <a href="struct.DFA.html#method.stride2" title="method regex_automata::dfa::onepass::DFA::stride2"><code>DFA::stride2</code></a>。具体来说，此方法以状态转移的数量返回步幅，而 <code>stride2</code> 则以 2 的幂指数返回步幅。</p>
+<p>请注意，与稠密或稀疏 DFA 不同，单遍 DFA 不暴露底层 DFA API。因此，除了提供信息之外，此例程几乎没有其他用途。</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.memory_usage" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1536-1541">源码</a><h4 class="code-header">pub fn <a href="#method.memory_usage" class="fn">memory_usage</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.usize.html">usize</a></h4></section></summary><div class="docblock"><p>返回此 DFA 的内存使用量（以字节为单位）。</p>
+<p>内存使用量是根据表示此 DFA 所使用的字节数计算得出的。</p>
+<p>这<strong>不</strong>包含此 DFA 占用的栈空间大小。若要计算栈空间大小，请使用 <code>std::mem::size_of::&lt;onepass::DFA&gt;()</code>。</p>
+</div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-DFA-1" class="impl"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1544-2042">源码</a><a href="#impl-DFA-1" class="anchor">§</a><h3 class="code-header">impl <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.is_match" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1623-1633">源码</a><h4 class="code-header">pub fn <a href="#method.is_match" class="fn">is_match</a>&lt;'h, I: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html" title="trait core::convert::Into">Into</a>&lt;<a class="struct" href="../../struct.Input.html" title="struct regex_automata::Input">Input</a>&lt;'h&gt;&gt;&gt;(
+    &amp;self,
+    cache: &amp;mut <a class="struct" href="struct.Cache.html" title="struct regex_automata::dfa::onepass::Cache">Cache</a>,
+    input: I,
+) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.bool.html">bool</a></h4></section></summary><div class="docblock"><p>执行一次最左锚定正向搜索，当且仅当此单遍 DFA 匹配给定目标文本时返回 true。</p>
+<p>如果此例程知道继续扫描后续输入永远不会改变结果，则可能会短路返回。具体来说，如果底层 DFA 进入匹配状态，此例程会立即返回 <code>true</code>，而不再检查任何后续输入。（不妨考虑一下，给定正则表达式 <code>a+</code> 并在目标文本 <code>aaaaaaaaaaaaaaa</code> 上搜索时，这会带来怎样的差异：此例程在看到第一个 <code>a</code> 后即可停止，但像 <code>find</code> 这样的例程则需要继续搜索，因为 <code>+</code> 默认是贪婪的。）</p>
+<p>给定的 <code>Input</code> 会被强制设置为使用 <a href="../../enum.Anchored.html#variant.Yes" title="variant regex_automata::Anchored::Yes"><code>Anchored::Yes</code></a>，前提是给定配置为 <a href="../../enum.Anchored.html#variant.No" title="variant regex_automata::Anchored::No"><code>Anchored::No</code></a>（即默认值）。</p>
+<h5 id="panics"><a class="doc-anchor" href="#panics">§</a>Panic</h5>
+<p>如果搜索无法完成，此例程将会 panic。这可能发生在以下情况：</p>
+<ul>
+<li>当提供的 <code>Input</code> 配置不受支持时。例如，提供了不受支持的锚定模式。具体来说，使用 <a href="../../enum.Anchored.html#variant.Pattern" title="variant regex_automata::Anchored::Pattern"><code>Anchored::Pattern</code></a> 却未启用 <a href="struct.Config.html#method.starts_for_each_pattern" title="method regex_automata::dfa::onepass::Config::starts_for_each_pattern"><code>Config::starts_for_each_pattern</code></a> 时就会发生这种情况。</li>
+</ul>
+<p>当搜索发生 panic 时，调用者无法得知是否存在匹配项。</p>
+<p>如果你希望改为将这些 panic 作为错误值进行处理，请使用 <a href="struct.DFA.html#method.try_search" title="method regex_automata::dfa::onepass::DFA::try_search"><code>DFA::try_search</code></a>。</p>
+<h5 id="example-9"><a class="doc-anchor" href="#example-9">§</a>示例</h5>
+<p>以下展示了基本用法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::dfa::onepass::DFA;
+
+<span class="kw">let </span>re = DFA::new(<span class="string">"foo[0-9]+bar"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = re.create_cache();
+
+<span class="macro">assert!</span>(re.is_match(<span class="kw-2">&amp;mut </span>cache, <span class="string">"foo12345bar"</span>));
+<span class="macro">assert!</span>(!re.is_match(<span class="kw-2">&amp;mut </span>cache, <span class="string">"foobar"</span>));</code></pre></div><h5 id="example-consistency-with-search-apis"><a class="doc-anchor" href="#example-consistency-with-search-apis">§</a>示例：与搜索 API 的一致性</h5>
+<p><code>is_match</code> 保证返回 <code>true</code>，只要 <code>captures</code> 返回了匹配项。这包括完全在单个码点内执行的搜索：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, Input};
+
+<span class="kw">let </span>re = DFA::new(<span class="string">"a*"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = re.create_cache();
+
+<span class="macro">assert!</span>(!re.is_match(<span class="kw-2">&amp;mut </span>cache, Input::new(<span class="string">"☃"</span>).span(<span class="number">1</span>..<span class="number">2</span>)));</code></pre></div>
+<p>请注意，当禁用 UTF-8 模式时，由于取消了禁止拆分码点的零宽匹配的限制，上述代码会报告匹配：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, nfa::thompson::NFA, Input};
+
+<span class="kw">let </span>re = DFA::builder()
+    .thompson(NFA::config().utf8(<span class="bool-val">false</span>))
+    .build(<span class="string">"a*"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = re.create_cache();
+
+<span class="macro">assert!</span>(re.is_match(<span class="kw-2">&amp;mut </span>cache, Input::new(<span class="string">"☃"</span>).span(<span class="number">1</span>..<span class="number">2</span>)));</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.find" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1694-1718">源码</a><h4 class="code-header">pub fn <a href="#method.find" class="fn">find</a>&lt;'h, I: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html" title="trait core::convert::Into">Into</a>&lt;<a class="struct" href="../../struct.Input.html" title="struct regex_automata::Input">Input</a>&lt;'h&gt;&gt;&gt;(
+    &amp;self,
+    cache: &amp;mut <a class="struct" href="struct.Cache.html" title="struct regex_automata::dfa::onepass::Cache">Cache</a>,
+    input: I,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="../../struct.Match.html" title="struct regex_automata::Match">Match</a>&gt;</h4></section></summary><div class="docblock"><p>执行一次最左锚定正向搜索，当且仅当此单遍 DFA 匹配给定目标文本时返回 <code>Match</code>。</p>
+<p>此例程仅包含整体匹配的跨度。若要访问每个捕获组各自的跨度，请使用 <a href="struct.DFA.html#method.captures" title="method regex_automata::dfa::onepass::DFA::captures"><code>DFA::captures</code></a>。</p>
+<p>给定的 <code>Input</code> 会被强制设置为使用 <a href="../../enum.Anchored.html#variant.Yes" title="variant regex_automata::Anchored::Yes"><code>Anchored::Yes</code></a>，前提是给定配置为 <a href="../../enum.Anchored.html#variant.No" title="variant regex_automata::Anchored::No"><code>Anchored::No</code></a>（即默认值）。</p>
+<h5 id="panics-1"><a class="doc-anchor" href="#panics-1">§</a>Panic</h5>
+<p>如果搜索无法完成，此例程将会 panic。这可能发生在以下情况：</p>
+<ul>
+<li>当提供的 <code>Input</code> 配置不受支持时。例如，提供了不受支持的锚定模式。具体来说，使用 <a href="../../enum.Anchored.html#variant.Pattern" title="variant regex_automata::Anchored::Pattern"><code>Anchored::Pattern</code></a> 却未启用 <a href="struct.Config.html#method.starts_for_each_pattern" title="method regex_automata::dfa::onepass::Config::starts_for_each_pattern"><code>Config::starts_for_each_pattern</code></a> 时就会发生这种情况。</li>
+</ul>
+<p>当搜索发生 panic 时，调用者无法得知是否存在匹配项。</p>
+<p>如果你希望改为将这些 panic 作为错误值进行处理，请使用 <a href="struct.DFA.html#method.try_search" title="method regex_automata::dfa::onepass::DFA::try_search"><code>DFA::try_search</code></a>。</p>
+<h5 id="example-10"><a class="doc-anchor" href="#example-10">§</a>示例</h5>
+<p>最左优先匹配语义对应起始偏移量最小的匹配项，但其结束偏移量由优先匹配原始正则表达式中更靠前的分支来决定。例如，<code>Sam|Samwise</code> 会匹配到 <code>Sam</code>（位于 <code>Samwise</code> 中），而 <code>Samwise|Sam</code> 会匹配到 <code>Samwise</code>（位于 <code>Samwise</code> 中）。</p>
+<p>一般而言，“最左优先”匹配是大多数回溯正则表达式的工作方式。这与产生“最左最长”匹配的 POSIX 风格正则表达式形成对比。也就是说，在最左最长语义下，<code>Sam|Samwise</code> 和 <code>Samwise|Sam</code> 都会匹配 <code>Samwise</code>。（此 crate 目前不支持最左最长语义。）</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, Match};
+
+<span class="kw">let </span>re = DFA::new(<span class="string">"foo[0-9]+"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = re.create_cache();
+<span class="kw">let </span>expected = Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">8</span>);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(expected), re.find(<span class="kw-2">&amp;mut </span>cache, <span class="string">"foo12345"</span>));
+
+<span class="comment">// Even though a match is found after reading the first byte (`a`),
+// the leftmost first match semantics demand that we find the earliest
+// match that prefers earlier parts of the pattern over later parts.
+</span><span class="kw">let </span>re = DFA::new(<span class="string">"abc|a"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = re.create_cache();
+<span class="kw">let </span>expected = Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">3</span>);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(expected), re.find(<span class="kw-2">&amp;mut </span>cache, <span class="string">"abc"</span>));
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.captures" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1767-1778">源码</a><h4 class="code-header">pub fn <a href="#method.captures" class="fn">captures</a>&lt;'h, I: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html" title="trait core::convert::Into">Into</a>&lt;<a class="struct" href="../../struct.Input.html" title="struct regex_automata::Input">Input</a>&lt;'h&gt;&gt;&gt;(
+    &amp;self,
+    cache: &amp;mut <a class="struct" href="struct.Cache.html" title="struct regex_automata::dfa::onepass::Cache">Cache</a>,
+    input: I,
+    caps: &amp;mut <a class="struct" href="../../util/captures/struct.Captures.html" title="struct regex_automata::util::captures::Captures">Captures</a>,
+)</h4></section></summary><div class="docblock"><p>执行一次最左锚定正向搜索，并将参与匹配的捕获组的跨度写入提供的 <a href="../../util/captures/struct.Captures.html" title="struct regex_automata::util::captures::Captures"><code>Captures</code></a> 值中。如果未找到匹配项，则 <a href="../../util/captures/struct.Captures.html#method.is_match" title="method regex_automata::util::captures::Captures::is_match"><code>Captures::is_match</code></a> 保证返回 <code>false</code>。</p>
+<p>给定的 <code>Input</code> 会被强制设置为使用 <a href="../../enum.Anchored.html#variant.Yes" title="variant regex_automata::Anchored::Yes"><code>Anchored::Yes</code></a>，前提是给定配置为 <a href="../../enum.Anchored.html#variant.No" title="variant regex_automata::Anchored::No"><code>Anchored::No</code></a>（即默认值）。</p>
+<h5 id="panics-2"><a class="doc-anchor" href="#panics-2">§</a>Panic</h5>
+<p>如果搜索无法完成，此例程将会 panic。这可能发生在以下情况：</p>
+<ul>
+<li>当提供的 <code>Input</code> 配置不受支持时。例如，提供了不受支持的锚定模式。具体来说，使用 <a href="../../enum.Anchored.html#variant.Pattern" title="variant regex_automata::Anchored::Pattern"><code>Anchored::Pattern</code></a> 却未启用 <a href="struct.Config.html#method.starts_for_each_pattern" title="method regex_automata::dfa::onepass::Config::starts_for_each_pattern"><code>Config::starts_for_each_pattern</code></a> 时就会发生这种情况。</li>
+</ul>
+<p>当搜索发生 panic 时，调用者无法得知是否存在匹配项。</p>
+<p>如果你希望改为将这些 panic 作为错误值进行处理，请使用 <a href="struct.DFA.html#method.try_search" title="method regex_automata::dfa::onepass::DFA::try_search"><code>DFA::try_search</code></a>。</p>
+<h5 id="example-11"><a class="doc-anchor" href="#example-11">§</a>示例</h5>
+<p>以下展示了一个提取捕获组跨度的单遍正则表达式的简单示例。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, Match, Span};
+
+<span class="kw">let </span>re = DFA::new(
+    <span class="comment">// Notice that we use ASCII here. The corresponding Unicode regex
+    // is sadly not one-pass.
+    </span><span class="string">"(?P&lt;first&gt;[[:alpha:]]+)[[:space:]]+(?P&lt;last&gt;[[:alpha:]]+)"</span>,
+)<span class="question-mark">?</span>;
+<span class="kw">let </span>(<span class="kw-2">mut </span>cache, <span class="kw-2">mut </span>caps) = (re.create_cache(), re.create_captures());
+
+re.captures(<span class="kw-2">&amp;mut </span>cache, <span class="string">"Bruce Springsteen"</span>, <span class="kw-2">&amp;mut </span>caps);
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">17</span>)), caps.get_match());
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Span::from(<span class="number">0</span>..<span class="number">5</span>)), caps.get_group(<span class="number">1</span>));
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Span::from(<span class="number">6</span>..<span class="number">17</span>)), caps.get_group_by_name(<span class="string">"last"</span>));
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.try_search" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1889-1898">源码</a><h4 class="code-header">pub fn <a href="#method.try_search" class="fn">try_search</a>(
+    &amp;self,
+    cache: &amp;mut <a class="struct" href="struct.Cache.html" title="struct regex_automata::dfa::onepass::Cache">Cache</a>,
+    input: &amp;<a class="struct" href="../../struct.Input.html" title="struct regex_automata::Input">Input</a>&lt;'_&gt;,
+    caps: &amp;mut <a class="struct" href="../../util/captures/struct.Captures.html" title="struct regex_automata::util::captures::Captures">Captures</a>,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.unit.html">()</a>, <a class="struct" href="../../struct.MatchError.html" title="struct regex_automata::MatchError">MatchError</a>&gt;</h4></section></summary><div class="docblock"><p>执行一次最左锚定正向搜索，并将参与匹配的捕获组的跨度写入提供的 <a href="../../util/captures/struct.Captures.html" title="struct regex_automata::util::captures::Captures"><code>Captures</code></a> 值中。如果未找到匹配项，则 <a href="../../util/captures/struct.Captures.html#method.is_match" title="method regex_automata::util::captures::Captures::is_match"><code>Captures::is_match</code></a> 保证返回 <code>false</code>。</p>
+<p>与 <a href="struct.DFA.html#method.captures" title="method regex_automata::dfa::onepass::DFA::captures"><code>DFA::captures</code></a> 的区别在于：</p>
+<ol>
+<li>如果搜索失败，此方法会返回错误而不是 panic。</li>
+<li>接受 <code>&amp;Input</code> 而非 <code>Into&lt;Input&gt;</code>。这允许在多次搜索中复用同一个输入，这对降低延迟<em>可能</em>很重要。</li>
+<li>此方法不会自动将 <a href="../../enum.Anchored.html" title="enum regex_automata::Anchored"><code>Anchored</code></a> 模式从 <code>No</code> 改为 <code>Yes</code>。相反，如果 <a href="../../struct.Input.html#method.anchored" title="method regex_automata::Input::anchored"><code>Input::anchored</code></a> 为 <code>Anchored::No</code>，则会返回错误。</li>
+</ol>
+<h5 id="errors"><a class="doc-anchor" href="#errors">§</a>错误</h5>
+<p>如果搜索无法完成，此例程将返回错误。这可能发生在以下情况：</p>
+<ul>
+<li>当提供的 <code>Input</code> 配置不受支持时。例如，提供了不受支持的锚定模式。具体来说，使用 <a href="../../enum.Anchored.html#variant.Pattern" title="variant regex_automata::Anchored::Pattern"><code>Anchored::Pattern</code></a> 却未启用 <a href="struct.Config.html#method.starts_for_each_pattern" title="method regex_automata::dfa::onepass::Config::starts_for_each_pattern"><code>Config::starts_for_each_pattern</code></a> 时就会发生这种情况。</li>
+</ul>
+<p>当搜索返回错误时，调用者无法得知是否存在匹配项。</p>
+<h5 id="example-specific-pattern-search"><a class="doc-anchor" href="#example-specific-pattern-search">§</a>示例：特定模式搜索</h5>
+<p>此示例展示了如何构建允许搜索特定模式的多正则表达式。请注意，相比其他正则表达式引擎，这一功能的用处稍小一些，因为根据定义，单遍 DFA 在某个位置上可能由哪个模式匹配并不存在歧义。也就是说，如果两个不同的模式可能在同一个起始位置匹配，那么该多正则表达式就不是单遍的，构造过程会失败。</p>
+<p>尽管如此，如果你只关心某个特定模式的匹配，并希望即使其他模式能够匹配时 DFA 也报告“无匹配”，这依然会很有用。</p>
+<p>请注意，要使用此功能，必须启用 <a href="struct.Config.html#method.starts_for_each_pattern" title="method regex_automata::dfa::onepass::Config::starts_for_each_pattern"><code>Config::starts_for_each_pattern</code></a>。它默认处于禁用状态，因为它可能会增加内存占用。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{
+    dfa::onepass::DFA, Anchored, Input, Match, PatternID,
+};
+
+<span class="kw">let </span>re = DFA::builder()
+    .configure(DFA::config().starts_for_each_pattern(<span class="bool-val">true</span>))
+    .build_many(<span class="kw-2">&amp;</span>[<span class="string">"[a-z]+"</span>, <span class="string">"[0-9]+"</span>])<span class="question-mark">?</span>;
+<span class="kw">let </span>(<span class="kw-2">mut </span>cache, <span class="kw-2">mut </span>caps) = (re.create_cache(), re.create_captures());
+<span class="kw">let </span>haystack = <span class="string">"123abc"</span>;
+<span class="kw">let </span>input = Input::new(haystack).anchored(Anchored::Yes);
+
+<span class="comment">// A normal multi-pattern search will show pattern 1 matches.
+</span>re.try_search(<span class="kw-2">&amp;mut </span>cache, <span class="kw-2">&amp;</span>input, <span class="kw-2">&amp;mut </span>caps)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(Match::must(<span class="number">1</span>, <span class="number">0</span>..<span class="number">3</span>)), caps.get_match());
+
+<span class="comment">// If we only want to report pattern 0 matches, then we'll get no
+// match here.
+</span><span class="kw">let </span>input = input.anchored(Anchored::Pattern(PatternID::must(<span class="number">0</span>)));
+re.try_search(<span class="kw-2">&amp;mut </span>cache, <span class="kw-2">&amp;</span>input, <span class="kw-2">&amp;mut </span>caps)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(<span class="prelude-val">None</span>, caps.get_match());
+</code></pre></div><h5 id="example-specifying-the-bounds-of-a-search"><a class="doc-anchor" href="#example-specifying-the-bounds-of-a-search">§</a>示例：指定搜索边界</h5>
+<p>此示例展示了提供搜索边界与简单地对目标文本取子切片相比，如何可能产生不同的结果。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, Anchored, Input, Match};
+
+<span class="comment">// one-pass DFAs fully support Unicode word boundaries!
+// A sad joke is that a Unicode aware regex like \w+\s is not one-pass.
+// :-(
+</span><span class="kw">let </span>re = DFA::new(<span class="string">r"\b[0-9]{3}\b"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>(<span class="kw-2">mut </span>cache, <span class="kw-2">mut </span>caps) = (re.create_cache(), re.create_captures());
+<span class="kw">let </span>haystack = <span class="string">"foo123bar"</span>;
+
+<span class="comment">// Since we sub-slice the haystack, the search doesn't know about
+// the larger context and assumes that `123` is surrounded by word
+// boundaries. And of course, the match position is reported relative
+// to the sub-slice as well, which means we get `0..3` instead of
+// `3..6`.
+</span><span class="kw">let </span>expected = <span class="prelude-val">Some</span>(Match::must(<span class="number">0</span>, <span class="number">0</span>..<span class="number">3</span>));
+<span class="kw">let </span>input = Input::new(<span class="kw-2">&amp;</span>haystack[<span class="number">3</span>..<span class="number">6</span>]).anchored(Anchored::Yes);
+re.try_search(<span class="kw-2">&amp;mut </span>cache, <span class="kw-2">&amp;</span>input, <span class="kw-2">&amp;mut </span>caps)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(expected, caps.get_match());
+
+<span class="comment">// But if we provide the bounds of the search within the context of the
+// entire haystack, then the search can take the surrounding context
+// into account. (And if we did find a match, it would be reported
+// as a valid offset into `haystack` instead of its sub-slice.)
+</span><span class="kw">let </span>expected = <span class="prelude-val">None</span>;
+<span class="kw">let </span>input = Input::new(haystack).range(<span class="number">3</span>..<span class="number">6</span>).anchored(Anchored::Yes);
+re.try_search(<span class="kw-2">&amp;mut </span>cache, <span class="kw-2">&amp;</span>input, <span class="kw-2">&amp;mut </span>caps)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(expected, caps.get_match());
+</code></pre></div></div></details><details class="toggle method-toggle" open><summary><section id="method.try_search_slots" class="method"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1973-2005">源码</a><h4 class="code-header">pub fn <a href="#method.try_search_slots" class="fn">try_search_slots</a>(
+    &amp;self,
+    cache: &amp;mut <a class="struct" href="struct.Cache.html" title="struct regex_automata::dfa::onepass::Cache">Cache</a>,
+    input: &amp;<a class="struct" href="../../struct.Input.html" title="struct regex_automata::Input">Input</a>&lt;'_&gt;,
+    slots: &amp;mut [<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="../../util/primitives/struct.NonMaxUsize.html" title="struct regex_automata::util::primitives::NonMaxUsize">NonMaxUsize</a>&gt;],
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="enum" href="https://doc.rust-lang.org/1.101.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="../../struct.PatternID.html" title="struct regex_automata::PatternID">PatternID</a>&gt;, <a class="struct" href="../../struct.MatchError.html" title="struct regex_automata::MatchError">MatchError</a>&gt;</h4></section></summary><div class="docblock"><p>执行一次最左锚定正向搜索，将参与匹配的捕获组跨度写入提供的 <code>slots</code> 中，并返回匹配的模式 ID。除匹配模式之外的其他模式所对应的槽位内容未作规定。如果未找到匹配项，则返回 <code>None</code>，且所有 <code>slots</code> 的内容均未作规定。</p>
+<p>这类似于 <a href="struct.DFA.html#method.try_search" title="method regex_automata::dfa::onepass::DFA::try_search"><code>DFA::try_search</code></a>，但它接受原始槽位切片，而非 <code>Captures</code> 值。在不需要或不想分配 <code>Captures</code> 的场景下，这会很有用。</p>
+<p>向此例程传入<em>任意</em>数量的槽位都是合法的。如果正则表达式引擎原本要写入的槽位偏移量超出了所提供切片的范围，则会直接跳过。不过通常来说，你可能会用到以下三种切片长度：</p>
+<ul>
+<li>如果你只关心哪个模式匹配，可使用空切片。</li>
+<li>如果你只关心每个匹配模式的整体匹配跨度，可使用包含 <a href="struct.DFA.html#method.pattern_len" title="method regex_automata::dfa::onepass::DFA::pattern_len"><code>pattern_len() * 2</code></a> 个槽位的切片。</li>
+<li>包含 <a href="../../util/captures/struct.GroupInfo.html#method.slot_len" title="method regex_automata::util::captures::GroupInfo::slot_len"><code>slot_len()</code></a> 个槽位的切片，这允许记录每个模式中每个捕获组的匹配偏移量。</li>
+</ul>
+<h5 id="errors-1"><a class="doc-anchor" href="#errors-1">§</a>错误</h5>
+<p>如果搜索无法完成，此例程将返回错误。这可能发生在以下情况：</p>
+<ul>
+<li>当提供的 <code>Input</code> 配置不受支持时。例如，提供了不受支持的锚定模式。具体来说，使用 <a href="../../enum.Anchored.html#variant.Pattern" title="variant regex_automata::Anchored::Pattern"><code>Anchored::Pattern</code></a> 却未启用 <a href="struct.Config.html#method.starts_for_each_pattern" title="method regex_automata::dfa::onepass::Config::starts_for_each_pattern"><code>Config::starts_for_each_pattern</code></a> 时就会发生这种情况。</li>
+</ul>
+<p>当搜索返回错误时，调用者无法得知是否存在匹配项。</p>
+<h5 id="example-12"><a class="doc-anchor" href="#example-12">§</a>示例</h5>
+<p>此示例展示了如何在多模式搜索中查找整体匹配偏移量，而无需分配 <code>Captures</code> 值。实际上，我们可以直接将槽位放在栈上。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>regex_automata::{dfa::onepass::DFA, Anchored, Input, PatternID};
+
+<span class="kw">let </span>re = DFA::new_many(<span class="kw-2">&amp;</span>[
+    <span class="string">r"[a-zA-Z]+"</span>,
+    <span class="string">r"[0-9]+"</span>,
+])<span class="question-mark">?</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>cache = re.create_cache();
+<span class="kw">let </span>input = Input::new(<span class="string">"123"</span>).anchored(Anchored::Yes);
+
+<span class="comment">// We only care about the overall match offsets here, so we just
+// allocate two slots for each pattern. Each slot records the start
+// and end of the match.
+</span><span class="kw">let </span><span class="kw-2">mut </span>slots = [<span class="prelude-val">None</span>; <span class="number">4</span>];
+<span class="kw">let </span>pid = re.try_search_slots(<span class="kw-2">&amp;mut </span>cache, <span class="kw-2">&amp;</span>input, <span class="kw-2">&amp;mut </span>slots)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(PatternID::must(<span class="number">1</span>)), pid);
+
+<span class="comment">// The overall match offsets are always at 'pid * 2' and 'pid * 2 + 1'.
+// See 'GroupInfo' for more details on the mapping between groups and
+// slot indices.
+</span><span class="kw">let </span>slot_start = pid.unwrap().as_usize() * <span class="number">2</span>;
+<span class="kw">let </span>slot_end = slot_start + <span class="number">1</span>;
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(<span class="number">0</span>), slots[slot_start].map(|s| s.get()));
+<span class="macro">assert_eq!</span>(<span class="prelude-val">Some</span>(<span class="number">3</span>), slots[slot_end].map(|s| s.get()));
+</code></pre></div></div></details></div></details></div><h2 id="trait-implementations" class="section-header">Trait 实现<a href="#trait-implementations" class="anchor">§</a></h2><div id="trait-implementations-list"><details class="toggle implementors-toggle" open><summary><section id="impl-Clone-for-DFA" class="impl"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1076">源码</a><a href="#impl-Clone-for-DFA" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html" title="trait core::clone::Clone">Clone</a> for <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.clone" class="method trait-impl"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#1076">源码</a><a href="#method.clone" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#tymethod.clone" class="fn">clone</a>(&amp;self) -&gt; Self</h4></section></summary><div class='docblock'>Returns a duplicate of the value. <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#tymethod.clone">Read more</a></div></details><details class="toggle method-toggle" open><summary><section id="method.clone_from" class="method trait-impl"><span class="rightside"><span class="since" title="自 Rust 版本 1.0.0, const unstable">1.0.0 (const: <a href="https://github.com/rust-lang/rust/issues/142757" title="Tracking issue for const_clone">unstable</a>)</span> · <a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#245-247">源码</a></span><a href="#method.clone_from" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#method.clone_from" class="fn">clone_from</a>(&amp;mut self, source: &amp;Self)</h4></section></summary><div class='docblock'>Performs copy-assignment from <code>source</code>. <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html#method.clone_from">Read more</a></div></details></div></details><details class="toggle implementors-toggle" open><summary><section id="impl-Debug-for-DFA" class="impl"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#2379-2456">源码</a><a href="#impl-Debug-for-DFA" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Debug.html" title="trait core::fmt::Debug">Debug</a> for <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.fmt" class="method trait-impl"><a class="src rightside" href="../../../src/regex_automata/dfa/onepass.rs.html#2380-2455">源码</a><a href="#method.fmt" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Debug.html#tymethod.fmt" class="fn">fmt</a>(&amp;self, f: &amp;mut <a class="struct" href="https://doc.rust-lang.org/1.101.0/core/fmt/struct.Formatter.html" title="struct core::fmt::Formatter">Formatter</a>&lt;'_&gt;) -&gt; <a class="type" href="https://doc.rust-lang.org/1.101.0/core/fmt/type.Result.html" title="type core::fmt::Result">Result</a></h4></section></summary><div class='docblock'>Formats the value using the given formatter. <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Debug.html#tymethod.fmt">Read more</a></div></details></div></details></div><h2 id="synthetic-implementations" class="section-header">自动 Trait 实现<a href="#synthetic-implementations" class="anchor">§</a></h2><div id="synthetic-implementations-list"><section id="impl-Forget-for-DFA" class="impl"><a href="#impl-Forget-for-DFA" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Forget.html" title="trait core::marker::Forget">Forget</a> for <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section><section id="impl-Freeze-for-DFA" class="impl"><a href="#impl-Freeze-for-DFA" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Freeze.html" title="trait core::marker::Freeze">Freeze</a> for <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section><section id="impl-RefUnwindSafe-for-DFA" class="impl"><a href="#impl-RefUnwindSafe-for-DFA" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/panic/unwind_safe/trait.RefUnwindSafe.html" title="trait core::panic::unwind_safe::RefUnwindSafe">RefUnwindSafe</a> for <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section><section id="impl-Send-for-DFA" class="impl"><a href="#impl-Send-for-DFA" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a> for <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section><section id="impl-Sync-for-DFA" class="impl"><a href="#impl-Sync-for-DFA" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a> for <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section><section id="impl-Unpin-for-DFA" class="impl"><a href="#impl-Unpin-for-DFA" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Unpin.html" title="trait core::marker::Unpin">Unpin</a> for <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section><section id="impl-UnsafeUnpin-for-DFA" class="impl"><a href="#impl-UnsafeUnpin-for-DFA" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.UnsafeUnpin.html" title="trait core::marker::UnsafeUnpin">UnsafeUnpin</a> for <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section><section id="impl-UnwindSafe-for-DFA" class="impl"><a href="#impl-UnwindSafe-for-DFA" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/panic/unwind_safe/trait.UnwindSafe.html" title="trait core::panic::unwind_safe::UnwindSafe">UnwindSafe</a> for <a class="struct" href="struct.DFA.html" title="struct regex_automata::dfa::onepass::DFA">DFA</a></h3></section></div><h2 id="blanket-implementations" class="section-header">通用实现<a href="#blanket-implementations" class="anchor">§</a></h2><div id="blanket-implementations-list"><details class="toggle implementors-toggle"><summary><section id="impl-Any-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/any.rs.html#142">源码</a><a href="#impl-Any-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/any/trait.Any.html" title="trait core::any::Any">Any</a> for T<div class="where">where
+    T: 'static + ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.type_id" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/any.rs.html#143">源码</a><a href="#method.type_id" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/any/trait.Any.html#tymethod.type_id" class="fn">type_id</a>(&amp;self) -&gt; <a class="struct" href="https://doc.rust-lang.org/1.101.0/core/any/struct.TypeId.html" title="struct core::any::TypeId">TypeId</a></h4></section></summary><div class='docblock'>Gets the <code>TypeId</code> of <code>self</code>. <a href="https://doc.rust-lang.org/1.101.0/core/any/trait.Any.html#tymethod.type_id">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-Borrow%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#212">源码</a><a href="#impl-Borrow%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.Borrow.html" title="trait core::borrow::Borrow">Borrow</a>&lt;T&gt; for T<div class="where">where
+    T: ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.borrow" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#214">源码</a><a href="#method.borrow" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.Borrow.html#tymethod.borrow" class="fn">borrow</a>(&amp;self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;T</a></h4></section></summary><div class='docblock'>Immutably borrows from an owned value. <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.Borrow.html#tymethod.borrow">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-BorrowMut%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#221">源码</a><a href="#impl-BorrowMut%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.BorrowMut.html" title="trait core::borrow::BorrowMut">BorrowMut</a>&lt;T&gt; for T<div class="where">where
+    T: ?<a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Sized.html" title="trait core::marker::Sized">Sized</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.borrow_mut" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/borrow.rs.html#222">源码</a><a href="#method.borrow_mut" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.BorrowMut.html#tymethod.borrow_mut" class="fn">borrow_mut</a>(&amp;mut self) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut T</a></h4></section></summary><div class='docblock'>Mutably borrows from an owned value. <a href="https://doc.rust-lang.org/1.101.0/core/borrow/trait.BorrowMut.html#tymethod.borrow_mut">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-CloneToUninit-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#648">源码</a><a href="#impl-CloneToUninit-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.CloneToUninit.html" title="trait core::clone::CloneToUninit">CloneToUninit</a> for T<div class="where">where
+    T: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html" title="trait core::clone::Clone">Clone</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.clone_to_uninit" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/clone.rs.html#650">源码</a><a href="#method.clone_to_uninit" class="anchor">§</a><h4 class="code-header">unsafe fn <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.CloneToUninit.html#tymethod.clone_to_uninit" class="fn">clone_to_uninit</a>(&amp;self, dest: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.pointer.html">*mut </a><a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.u8.html">u8</a>)</h4></section></summary><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>clone_to_uninit</code>)</span></div></span><div class='docblock'>Performs copy-assignment from <code>self</code> to <code>dest</code>. <a href="https://doc.rust-lang.org/1.101.0/core/clone/trait.CloneToUninit.html#tymethod.clone_to_uninit">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-From%3CT%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#787">源码</a><a href="#impl-From%3CT%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;T&gt; for T</h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.from" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#790">源码</a><a href="#method.from" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html#tymethod.from" class="fn">from</a>(t: T) -&gt; T</h4></section></summary><div class="docblock"><p>返回未修改的参数。</p>
+</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-Into%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#769-771">源码</a><a href="#impl-Into%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html" title="trait core::convert::Into">Into</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle method-toggle" open><summary><section id="method.into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#779">源码</a><a href="#method.into" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html#tymethod.into" class="fn">into</a>(self) -&gt; U</h4></section></summary><div class="docblock"><p>调用 <code>U::from(self)</code>。</p>
+<p>也就是说，此转换的具体行为取决于 <code><a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.From.html" title="trait core::convert::From">From</a>&lt;T&gt; for U</code> 的实现。</p>
+</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-ToOwned-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#72-74">源码</a><a href="#impl-ToOwned-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html" title="trait alloc::borrow::ToOwned">ToOwned</a> for T<div class="where">where
+    T: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/clone/trait.Clone.html" title="trait core::clone::Clone">Clone</a>,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Owned" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#76">源码</a><a href="#associatedtype.Owned" class="anchor">§</a><h4 class="code-header">type <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#associatedtype.Owned" class="associatedtype">Owned</a> = T</h4></section></summary><div class='docblock'>The resulting type after obtaining ownership.</div></details><details class="toggle method-toggle" open><summary><section id="method.to_owned" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#77">源码</a><a href="#method.to_owned" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#tymethod.to_owned" class="fn">to_owned</a>(&amp;self) -&gt; T</h4></section></summary><div class='docblock'>Creates owned data from borrowed data, usually by cloning. <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#tymethod.to_owned">Read more</a></div></details><details class="toggle method-toggle" open><summary><section id="method.clone_into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/alloc/borrow.rs.html#81">源码</a><a href="#method.clone_into" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#method.clone_into" class="fn">clone_into</a>(&amp;self, target: <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.reference.html">&amp;mut T</a>)</h4></section></summary><div class='docblock'>Uses borrowed data to replace owned data, usually by cloning. <a href="https://doc.rust-lang.org/1.101.0/alloc/borrow/trait.ToOwned.html#method.clone_into">Read more</a></div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-TryFrom%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#814-816">源码</a><a href="#impl-TryFrom%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.Into.html" title="trait core::convert::Into">Into</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Error" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#818">源码</a><a href="#associatedtype.Error" class="anchor">§</a><h4 class="code-header">type <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#associatedtype.Error" class="associatedtype">Error</a> = <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a></h4></section></summary><div class='docblock'>The type returned in the event of a conversion error.</div></details><details class="toggle method-toggle" open><summary><section id="method.try_from" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#821">源码</a><a href="#method.try_from" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#tymethod.try_from" class="fn">try_from</a>(value: U) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;T, <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.never.html">!</a>&gt;</h4></section></summary><div class='docblock'>Performs the conversion.</div></details></div></details><details class="toggle implementors-toggle"><summary><section id="impl-TryInto%3CU%3E-for-T" class="impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#798-800">源码</a><a href="#impl-TryInto%3CU%3E-for-T" class="anchor">§</a><h3 class="code-header">impl&lt;T, U&gt; <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryInto.html" title="trait core::convert::TryInto">TryInto</a>&lt;U&gt; for T<div class="where">where
+    U: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;T&gt;,</div></h3></section></summary><div class="impl-items"><details class="toggle" open><summary><section id="associatedtype.Error-1" class="associatedtype trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#802">源码</a><a href="#associatedtype.Error-1" class="anchor">§</a><h4 class="code-header">type <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryInto.html#associatedtype.Error" class="associatedtype">Error</a> = &lt;U as <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;T&gt;&gt;::<a class="associatedtype" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#associatedtype.Error" title="type core::convert::TryFrom::Error">Error</a></h4></section></summary><div class='docblock'>The type returned in the event of a conversion error.</div></details><details class="toggle method-toggle" open><summary><section id="method.try_into" class="method trait-impl"><a class="src rightside" href="https://doc.rust-lang.org/1.101.0/src/core/convert/mod.rs.html#805">源码</a><a href="#method.try_into" class="anchor">§</a><h4 class="code-header">fn <a href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryInto.html#tymethod.try_into" class="fn">try_into</a>(self) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.101.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;U, &lt;U as <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html" title="trait core::convert::TryFrom">TryFrom</a>&lt;T&gt;&gt;::<a class="associatedtype" href="https://doc.rust-lang.org/1.101.0/core/convert/trait.TryFrom.html#associatedtype.Error" title="type core::convert::TryFrom::Error">Error</a>&gt;</h4></section></summary><div class='docblock'>Performs the conversion.</div></details></div></details></div></section></div></main></body></html>

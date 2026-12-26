@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="用于构造 `Ident` 的格式化宏。"><title>format_ident 位于 quote - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="quote" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">format_ident</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../quote/index.html">quote</a><span class="version">1.0.47</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">format_<wbr>ident</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#syntax" title="Syntax">Syntax</a></li><li><a href="#identfragment" title="IdentFragment">IdentFragment</a></li><li><a href="#hygiene" title="Hygiene">Hygiene</a></li><li><a href="#panics" title="Panics">Panics</a></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate quote</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">quote</a></div><h1>宏 <span class="macro">format_<wbr>ident</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/quote/format.rs.html#111-125">源码</a> </span></div><pre class="rust item-decl"><code>macro_rules! format_ident {
+    ($fmt:expr) =&gt; { ... };
+    ($fmt:expr, $($rest:tt)*) =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>用于构造 <code>Ident</code> 的格式化宏。</p>
+<br>
+<h2 id="syntax"><a class="doc-anchor" href="#syntax">§</a>语法</h2>
+<p>语法借鉴自 <a href="https://doc.rust-lang.org/1.101.0/alloc/macro.format.html" title="macro alloc::format"><code>format!</code></a> 宏，同时支持位置参数和具名参数。</p>
+<p>仅支持有限的几种格式化 Trait。当前格式类型到 Trait 的映射关系如下：</p>
+<ul>
+<li><code>{}</code> ⇒ <a href="trait.IdentFragment.html" title="trait quote::IdentFragment"><code>IdentFragment</code></a></li>
+<li><code>{:o}</code> ⇒ <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Octal.html" title="trait core::fmt::Octal"><code>Octal</code></a></li>
+<li><code>{:x}</code> ⇒ <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.LowerHex.html" title="trait core::fmt::LowerHex"><code>LowerHex</code></a></li>
+<li><code>{:X}</code> ⇒ <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.UpperHex.html" title="trait core::fmt::UpperHex"><code>UpperHex</code></a></li>
+<li><code>{:b}</code> ⇒ <a href="https://doc.rust-lang.org/1.101.0/core/fmt/trait.Binary.html" title="trait core::fmt::Binary"><code>Binary</code></a></li>
+</ul>
+<p>更多信息请参见 <a href="https://doc.rust-lang.org/1.101.0/core/fmt/index.html" title="mod core::fmt"><code>core::fmt</code></a>。</p>
+<br>
+<h2 id="identfragment"><a class="doc-anchor" href="#identfragment">§</a>IdentFragment</h2>
+<p>与 <code>format!</code> 不同，此宏默认使用 <a href="trait.IdentFragment.html" title="trait quote::IdentFragment"><code>IdentFragment</code></a> 格式化 Trait。该 Trait 类似于 <code>Display</code>，但有以下几点区别：</p>
+<ul>
+<li><code>IdentFragment</code> 仅为有限的几种类型实现，例如无符号整数和字符串。</li>
+<li><a href="../proc_macro2/struct.Ident.html" title="struct proc_macro2::Ident"><code>Ident</code></a> 参数如果带有 <code>r#</code> 前缀，该前缀将被去除。</li>
+</ul>
+<br>
+<h2 id="hygiene"><a class="doc-anchor" href="#hygiene">§</a>卫生性</h2>
+<p>第一个 <code>Ident</code> 参数的 <a href="../proc_macro2/struct.Span.html" title="struct proc_macro2::Span"><code>Span</code></a> 将用作最终标识符的 span；若未提供任何标识符，则回退到 <a href="../proc_macro2/struct.Span.html#method.call_site" title="associated function proc_macro2::Span::call_site"><code>Span::call_site</code></a>。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="comment">// If `ident` is an Ident, the span of `my_ident` will be inherited from it.
+</span><span class="kw">let </span>my_ident = <span class="macro">format_ident!</span>(<span class="string">"My{}{}"</span>, ident, <span class="string">"IsCool"</span>);
+<span class="macro">assert_eq!</span>(my_ident, <span class="string">"MyIdentIsCool"</span>);</code></pre></div>
+<p>或者，也可以通过传入具名参数 <code>span</code> 来覆盖该 span。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>my_span = <span class="comment">/* ... */</span>;
+<span class="macro">format_ident!</span>(<span class="string">"MyIdent"</span>, span = my_span);</code></pre></div><p><br></p>
+<h2 id="panics"><a class="doc-anchor" href="#panics">§</a>Panic</h2>
+<p>如果最终格式化得到的字符串不是有效的标识符，此方法将会 panic。</p>
+<br>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>组合 raw 标识符与非 raw 标识符：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>my_ident = <span class="macro">format_ident!</span>(<span class="string">"My{}"</span>, <span class="string">"Ident"</span>);
+<span class="macro">assert_eq!</span>(my_ident, <span class="string">"MyIdent"</span>);
+
+<span class="kw">let </span>raw = <span class="macro">format_ident!</span>(<span class="string">"r#Raw"</span>);
+<span class="macro">assert_eq!</span>(raw, <span class="string">"r#Raw"</span>);
+
+<span class="kw">let </span>my_ident_raw = <span class="macro">format_ident!</span>(<span class="string">"{}Is{}"</span>, my_ident, raw);
+<span class="macro">assert_eq!</span>(my_ident_raw, <span class="string">"MyIdentIsRaw"</span>);</code></pre></div>
+<p>整数格式化选项：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>num: u32 = <span class="number">10</span>;
+
+<span class="kw">let </span>decimal = <span class="macro">format_ident!</span>(<span class="string">"Id_{}"</span>, num);
+<span class="macro">assert_eq!</span>(decimal, <span class="string">"Id_10"</span>);
+
+<span class="kw">let </span>octal = <span class="macro">format_ident!</span>(<span class="string">"Id_{:o}"</span>, num);
+<span class="macro">assert_eq!</span>(octal, <span class="string">"Id_12"</span>);
+
+<span class="kw">let </span>binary = <span class="macro">format_ident!</span>(<span class="string">"Id_{:b}"</span>, num);
+<span class="macro">assert_eq!</span>(binary, <span class="string">"Id_1010"</span>);
+
+<span class="kw">let </span>lower_hex = <span class="macro">format_ident!</span>(<span class="string">"Id_{:x}"</span>, num);
+<span class="macro">assert_eq!</span>(lower_hex, <span class="string">"Id_a"</span>);
+
+<span class="kw">let </span>upper_hex = <span class="macro">format_ident!</span>(<span class="string">"Id_{:X}"</span>, num);
+<span class="macro">assert_eq!</span>(upper_hex, <span class="string">"Id_A"</span>);</code></pre></div></div></details></section></div></main></body></html>

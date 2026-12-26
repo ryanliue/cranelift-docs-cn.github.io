@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="根据上下文选择要调用的函数。"><title>const_eval_select 位于 wasmtime_environ::__core::intrinsics - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="wasmtime_environ" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">const_eval_select</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../wasmtime_environ/index.html">wasmtime_<wbr>environ</a><span class="version">53.0.0-dev</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">const_<wbr>eval_<wbr>select</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#type-requirements" title="Type Requirements">Type Requirements</a></li><li><a href="#stability-concerns" title="Stability concerns">Stability concerns</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="index.html">In wasmtime_<wbr>environ::<wbr>__<wbr>core::<wbr>intrinsics</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">wasmtime_environ</a>::<wbr><a href="../index.html">__core</a>::<wbr><a href="index.html">intrinsics</a></div><h1>函数 <span class="fn">const_<wbr>eval_<wbr>select</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="https://doc.rust-lang.org/1.101.0/src/core/intrinsics/mod.rs.html#2482-2489">源码</a> </span></div><pre class="rust item-decl"><code>pub const fn const_eval_select&lt;ARG, F, G, RET&gt;(
+    _arg: ARG,
+    _called_in_const: F,
+    _called_at_rt: G,
+) -&gt; RET<div class="where">where
+    ARG: <a class="trait" href="../marker/trait.Tuple.html" title="trait wasmtime_environ::__core::marker::Tuple">Tuple</a>,
+    G: <a class="trait" href="../ops/trait.FnOnce.html" title="trait wasmtime_environ::__core::ops::FnOnce">FnOnce</a>&lt;ARG, Output = RET&gt;,
+    F: <a class="trait" href="../ops/trait.FnOnce.html" title="trait wasmtime_environ::__core::ops::FnOnce">FnOnce</a>&lt;ARG, Output = RET&gt;,</div></code></pre><span class="item-info"><div class="stab unstable"><span class="emoji">🔬</span><span>这是仅限 nightly 版本的实验性 API。 (<code>core_intrinsics</code>)</span></div></span><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>根据上下文选择要调用的函数。</p>
+<p>如果此函数在编译期求值，则对此内在函数的调用将被替换为对 <code>called_in_const</code> 的调用。否则，它会被替换为对 <code>called_at_rt</code> 的调用。</p>
+<p>调用此函数是安全的，但请注意下文的稳定性问题。</p>
+<h2 id="type-requirements"><a class="doc-anchor" href="#type-requirements">§</a>类型要求</h2>
+<p>这两个函数必须都是函数项。它们不能是函数指针或闭包。第一个函数必须是 <code>const fn</code>。</p>
+<p><code>arg</code> 是将要传递给这两个函数之一的元组形式的参数，因此这两个函数必须接受相同类型的参数。两个函数都必须返回 RET。</p>
+<h2 id="stability-concerns"><a class="doc-anchor" href="#stability-concerns">§</a>稳定性问题</h2>
+<p>Rust 尚未决定是否允许 <code>const fn</code> 区分自身是在编译期还是运行期执行。因此，在可从稳定版触达的任何位置使用此内在函数时，至关重要的是稳定版 <code>const fn</code> 在两种执行模式下的端到端行为必须一致。（这里，未定义行为被视为与任何其他行为“相同”，因此如果该函数在运行时表现出未定义行为（UB），那么它在编译期可以执行任意操作。）</p>
+<p>以下是一个说明这如何可能导致问题的示例：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![feature(const_eval_select)]
+#![feature(core_intrinsics)]
+</span><span class="kw">use </span>std::intrinsics::const_eval_select;
+
+<span class="comment">// Standard library
+</span><span class="kw">pub const fn </span>inconsistent() -&gt; i32 {
+    <span class="kw">fn </span>runtime() -&gt; i32 { <span class="number">1 </span>}
+    <span class="kw">const fn </span>compiletime() -&gt; i32 { <span class="number">2 </span>}
+
+    <span class="comment">// ⚠ This code violates the required equivalence of `compiletime`
+    // and `runtime`.
+    </span>const_eval_select((), compiletime, runtime)
+}
+
+<span class="comment">// User Crate
+</span><span class="kw">const </span>X: i32 = inconsistent();
+<span class="kw">let </span>x = inconsistent();
+<span class="macro">assert_eq!</span>(x, X);</code></pre></div>
+<p>目前此类断言总会成功；在 Rust 作出其他决定之前，不应违反这一原则。</p>
+</div></details></section></div></main></body></html>

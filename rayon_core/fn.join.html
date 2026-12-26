@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="接收两个闭包，并可能并行执行它们。返回由这两个闭包的结果组成的元组。"><title>join 位于 rayon_core - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="rayon_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">join</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../rayon_core/index.html">rayon_<wbr>core</a><span class="version">1.12.0</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">join</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#examples" title="Examples">Examples</a></li><li><a href="#warning-about-blocking-io" title="Warning about blocking I/O">Warning about blocking I/O</a></li><li><a href="#panics" title="Panics">Panics</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate rayon_<wbr>core</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">rayon_core</a></div><h1>函数 <span class="fn">join</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/rayon_core/join/mod.rs.html#93-106">源码</a> </span></div><pre class="rust item-decl"><code>pub fn join&lt;A, B, RA, RB&gt;(oper_a: A, oper_b: B) -&gt; <a class="primitive" href="https://doc.rust-lang.org/1.101.0/std/primitive.tuple.html">(RA, RB)</a><div class="where">where
+    A: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/ops/function/trait.FnOnce.html" title="trait core::ops::function::FnOnce">FnOnce</a>() -&gt; RA + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a>,
+    B: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/ops/function/trait.FnOnce.html" title="trait core::ops::function::FnOnce">FnOnce</a>() -&gt; RB + <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a>,
+    RA: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a>,
+    RB: <a class="trait" href="https://doc.rust-lang.org/1.101.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a>,</div></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>接收两个闭包，并<em>可能</em>并行执行它们。返回由这两个闭包的结果组成的元组。</p>
+<p>从概念上讲，调用 <code>join()</code> 类似于派生两个线程，每个线程分别执行两个闭包之一。然而，其实现截然不同，且开销极低。其底层技术称为“工作窃取”：Rayon 运行时使用固定的工作线程池，并仅在存在空闲 CPU 来处理时才尝试并行执行代码。</p>
+<p>当在线程池外部调用 <code>join</code> 时，调用线程会阻塞，直到闭包在线程池中执行完毕。当在线程池内部调用 <code>join</code> 时，调用线程仍会积极参与线程池的工作。它将首先（在当前线程上）执行闭包 A。在此期间，它会将闭包 B 公布为可供其他线程执行。一旦闭包 A 完成，当前线程会尝试执行闭包 B；但如果闭包 B 已被窃取，它会在等待窃取者完整执行完闭包 B 的同时寻找其他工作。（这就是典型的工作窃取策略）。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<p>此示例使用 join 执行快速排序（请注意，这并不是一个经过充分优化的实现：如果你<strong>确实</strong>想要进行真正的排序，应优先使用 Rayon 提供的 <a href="../rayon/slice/trait.ParallelSliceMut.html#method.par_sort"><code>par_sort</code> 方法</a>）。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span><span class="kw-2">mut </span>v = <span class="macro">vec!</span>[<span class="number">5</span>, <span class="number">1</span>, <span class="number">8</span>, <span class="number">22</span>, <span class="number">0</span>, <span class="number">44</span>];
+quick_sort(<span class="kw-2">&amp;mut </span>v);
+<span class="macro">assert_eq!</span>(v, <span class="macro">vec!</span>[<span class="number">0</span>, <span class="number">1</span>, <span class="number">5</span>, <span class="number">8</span>, <span class="number">22</span>, <span class="number">44</span>]);
+
+<span class="kw">fn </span>quick_sort&lt;T:PartialOrd+Send&gt;(v: <span class="kw-2">&amp;mut </span>[T]) {
+   <span class="kw">if </span>v.len() &gt; <span class="number">1 </span>{
+       <span class="kw">let </span>mid = partition(v);
+       <span class="kw">let </span>(lo, hi) = v.split_at_mut(mid);
+       rayon::join(|| quick_sort(lo),
+                   || quick_sort(hi));
+   }
+}
+
+<span class="comment">// Partition rearranges all items `&lt;=` to the pivot
+// item (arbitrary selected to be the last item in the slice)
+// to the first half of the slice. It then returns the
+// "dividing point" where the pivot is placed.
+</span><span class="kw">fn </span>partition&lt;T:PartialOrd+Send&gt;(v: <span class="kw-2">&amp;mut </span>[T]) -&gt; usize {
+    <span class="kw">let </span>pivot = v.len() - <span class="number">1</span>;
+    <span class="kw">let </span><span class="kw-2">mut </span>i = <span class="number">0</span>;
+    <span class="kw">for </span>j <span class="kw">in </span><span class="number">0</span>..pivot {
+        <span class="kw">if </span>v[j] &lt;= v[pivot] {
+            v.swap(i, j);
+            i += <span class="number">1</span>;
+        }
+    }
+    v.swap(i, pivot);
+    i
+}</code></pre></div><h2 id="warning-about-blocking-io"><a class="doc-anchor" href="#warning-about-blocking-io">§</a>关于阻塞 I/O 的警告</h2>
+<p>这里的前提假设是传给 <code>join()</code> 的闭包都是不执行 I/O 或其他阻塞操作的 CPU 密集型任务。如果你确实执行了 I/O 且发生阻塞（例如等待网络请求），整体性能可能会很差。此外，如果导致一个闭包阻塞并等待另一个闭包（例如使用通道），则可能引发死锁。</p>
+<h2 id="panics"><a class="doc-anchor" href="#panics">§</a>Panic</h2>
+<p>无论发生什么，两个闭包都始终会被执行。如果只有一个闭包发生 panic（无论是第一个还是第二个），该 panic 都会被传播，因此 <code>join()</code> 会以相同的 panic 值发生 panic。如果两个闭包都发生 panic，<code>join()</code> 会以第一个闭包的 panic 值发生 panic。</p>
+</div></details></section></div></main></body></html>

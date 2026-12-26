@@ -1,0 +1,342 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Jiff 是一个面向 Rust 的日期时间库，鼓励你轻松步入“成功之坑”（pit of success）。该库的重点是提供难以误用且性能合理的高层日期时间基础类型。"><title>jiff - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="jiff" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate jiff</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../jiff/index.html">jiff</a><span class="version">0.2.46</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#overview" title="Overview">Overview</a></li><li><a href="#features" title="Features">Features</a></li><li><a href="#usage" title="Usage">Usage</a></li><li><a href="#examples" title="Examples">Examples</a><ul><li><a href="#get-the-current-time-in-your-systems-time-zone" title="Get the current time in your system’s time zone">Get the current time in your system’s time zone</a></li><li><a href="#print-the-current-time-rounded-to-the-nearest-second" title="Print the current time rounded to the nearest second">Print the current time rounded to the nearest second</a></li><li><a href="#print-todays-date-at-a-specific-time" title="Print today’s date at a specific time">Print today’s date at a specific time</a></li><li><a href="#print-the-current-unix-timestamp" title="Print the current Unix timestamp">Print the current Unix timestamp</a></li><li><a href="#print-the-datetime-for-a-timestamp" title="Print the datetime for a timestamp">Print the datetime for a timestamp</a></li><li><a href="#create-a-zoned-datetime-from-civil-time" title="Create a zoned datetime from civil time">Create a zoned datetime from civil time</a></li><li><a href="#change-an-instant-from-one-time-zone-to-another" title="Change an instant from one time zone to another">Change an instant from one time zone to another</a></li><li><a href="#find-the-duration-between-two-zoned-datetimes" title="Find the duration between two zoned datetimes">Find the duration between two zoned datetimes</a></li><li><a href="#add-a-duration-to-a-zoned-datetime" title="Add a duration to a zoned datetime">Add a duration to a zoned datetime</a></li><li><a href="#dealing-with-ambiguity" title="Dealing with ambiguity">Dealing with ambiguity</a></li><li><a href="#parsing-a-span" title="Parsing a span">Parsing a span</a></li><li><a href="#parsing-an-rfc-2822-datetime-string" title="Parsing an RFC 2822 datetime string">Parsing an RFC 2822 datetime string</a></li><li><a href="#using-strftime-and-strptime-for-formatting-and-parsing" title="Using `strftime` and `strptime` for formatting and parsing">Using <code>strftime</code> and <code>strptime</code> for formatting and parsing</a></li><li><a href="#serializing-and-deserializing-integer-timestamps-with-serde" title="Serializing and deserializing integer timestamps with Serde">Serializing and deserializing integer timestamps with Serde</a></li></ul></li><li><a href="#crate-features" title="Crate features">Crate features</a><ul><li><a href="#ecosystem-features" title="Ecosystem features">Ecosystem features</a></li><li><a href="#time-zone-features" title="Time zone features">Time zone features</a></li><li><a href="#performance-features" title="Performance features">Performance features</a></li></ul></li></ul><h3><a href="#modules">Crate 条目</a></h3><ul class="block"><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li><li><a href="#traits" title="Traits">Traits</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>jiff</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/jiff/lib.rs.html#1-880">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>Jiff 是一个面向 Rust 的日期时间库，鼓励你轻松步入“成功之坑”（pit of success）。该库的重点是提供难以误用且性能合理的高层日期时间基础类型。</p>
+<p>Jiff 从 <a href="https://tc39.es/proposal-temporal/docs/index.html">Temporal</a> 中汲取了大量灵感，后者是一项旨在改进 JavaScript 日期时间处理的 <a href="https://tc39.es/">TC39</a> 提案。</p>
+<p>下面是一个简短的示例，展示了如何解析典型的 RFC 3339 时刻、将其转换为带时区的日期时间、加上一段时间跨度并无损地将其打印出来：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{Timestamp, ToSpan};
+
+<span class="kw">let </span>time: Timestamp = <span class="string">"2024-07-11T01:14:00Z"</span>.parse()<span class="question-mark">?</span>;
+<span class="kw">let </span>zoned = time.in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>.checked_add(<span class="number">1</span>.month().hours(<span class="number">2</span>))<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zoned.to_string(), <span class="string">"2024-08-10T23:14:00-04:00[America/New_York]"</span>);
+<span class="comment">// Or, if you want an RFC3339 formatted string:
+</span><span class="macro">assert_eq!</span>(zoned.timestamp().to_string(), <span class="string">"2024-08-11T03:14:00Z"</span>);
+</code></pre></div><h2 id="overview"><a class="doc-anchor" href="#overview">§</a>概述</h2>
+<p>此 crate 的主要类型是带时区的时间点（<a href="struct.Zoned.html" title="struct jiff::Zoned"><code>Zoned</code></a>）。一个 <code>Zoned</code> 值是对应于特定地理区域中某一精确时刻的带时区日期时间。此 crate 的用户可能会发现，将 <code>Zoned</code> 视为由以下三个部分组成的三元组会很有帮助：</p>
+<ul>
+<li><a href="struct.Timestamp.html" title="struct jiff::Timestamp"><code>Timestamp</code></a>（时间戳）是一个自 <a href="https://en.wikipedia.org/wiki/Unix_time">Unix 纪元</a>起以纳秒计量的 96 位整数。时间戳代表一个精确的时刻。</li>
+<li><a href="civil/struct.DateTime.html" title="struct jiff::civil::DateTime"><code>civil::DateTime</code></a>（民用日期时间）表示不够精确（不含时区偏移）的日历日期与时钟时间。在不同地方，“civil”、“local”、“plain”和“naive”都用来描述这一相同的概念。</li>
+<li><a href="tz/struct.TimeZone.html" title="struct jiff::tz::TimeZone"><code>tz::TimeZone</code></a>（时区）是一组规则，用于通过相对于 <a href="https://en.wikipedia.org/wiki/Coordinated_Universal_Time">UTC</a> 的偏移量来确定特定地理区域的民用时间。</li>
+</ul>
+<p>这三个部分共同用于为 <code>Zoned</code> 提供便捷的高层操作，例如计算时长、加上时长和舍入。</p>
+<p>时间跨度（<a href="struct.Span.html" title="struct jiff::Span"><code>Span</code></a>）是此 crate 的主要时长类型。它将日历单位与时钟单位融合到单一类型中。Jiff 还提供了有符号时长（<a href="struct.SignedDuration.html" title="struct jiff::SignedDuration"><code>SignedDuration</code></a>），它类似于 <a href="https://doc.rust-lang.org/1.101.0/core/time/struct.Duration.html" title="struct core::time::Duration"><code>std::time::Duration</code></a>，但带有符号。在使用 Jiff 表示时长时，用户应默认使用 <code>Span</code>。</p>
+<p>本文档的其余部分组织如下：</p>
+<ul>
+<li><a href="#features">功能特性</a> 简要总结了 Jiff 支持和暂不支持的功能。</li>
+<li><a href="#usage">用法</a> 展示了如何将 Jiff 添加到你的 Rust 项目中。</li>
+<li><a href="#examples">示例</a> 提供了一组用于常见任务的小型实用范例集。</li>
+<li><a href="#crate-features">Crate 功能特性</a>记录了可以为此 crate 启用或禁用的 Cargo 特性。</li>
+</ul>
+<p>此外，<code>_documentation</code> 子模块提供了更详尽的文档：</p>
+<ul>
+<li><a href="_documentation/comparison/index.html" title="mod jiff::_documentation::comparison">与其他 Rust 日期时间 crate 的比较</a></li>
+<li><a href="_documentation/design/index.html" title="mod jiff::_documentation::design">Jiff 的 API 设计原理</a></li>
+<li><a href="_documentation/platform/index.html" title="mod jiff::_documentation::platform">平台支持</a></li>
+<li><a href="_documentation/changelog/index.html" title="mod jiff::_documentation::changelog">CHANGELOG</a></li>
+</ul>
+<h2 id="features"><a class="doc-anchor" href="#features">§</a>功能特性</h2>
+<p>以下是 Jiff 支持的功能列表（非穷尽列举）：</p>
+<ul>
+<li>自动且无缝地集成系统自带的 <a href="https://en.wikipedia.org/wiki/Tz_database">IANA 时区数据库</a>。当平台没有时区数据库时，Jiff 会自动内嵌一份副本。</li>
+<li>将日期时间类型区分为绝对时间（<a href="struct.Timestamp.html" title="struct jiff::Timestamp"><code>Timestamp</code></a> 和 <a href="struct.Zoned.html" title="struct jiff::Zoned"><code>Zoned</code></a>）与民用时间（<a href="civil/struct.DateTime.html" title="struct jiff::civil::DateTime"><code>civil::DateTime</code></a>）。</li>
+<li>纳秒级精度。</li>
+<li>支持感知时区和夏令时的算术运算。</li>
+<li>主要时长类型 <a href="struct.Span.html" title="struct jiff::Span"><code>Span</code></a> 将日历单位与时钟单位相结合，提供一体化的、符合人类直觉且感知时区的使用体验。</li>
+<li>“绝对”时长类型 <a href="struct.SignedDuration.html" title="struct jiff::SignedDuration"><code>SignedDuration</code></a> 类似于 <a href="https://doc.rust-lang.org/1.101.0/core/time/struct.Duration.html" title="struct core::time::Duration"><code>std::time::Duration</code></a>，但带有符号。</li>
+<li>日期时间舍入。</li>
+<li>时间跨度舍入，包括日历单位以及考虑时区的情况。</li>
+<li>通过一种 Temporal 规范的混合格式对日期时间进行格式化与解析，该格式融合了 <a href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a>、<a href="https://www.rfc-editor.org/rfc/rfc9557.html">RFC 9557</a> 和 <a href="https://www.iso.org/iso-8601-date-and-time-format.html">ISO 8601</a> 的优点。这包括对感知 IANA 时区的日期时间和时长进行无损往返转换。</li>
+<li>按照 <a href="https://datatracker.ietf.org/doc/html/rfc2822">RFC 2822</a> 进行格式化与解析。</li>
+<li>通过类似于 <a href="https://pubs.opengroup.org/onlinepubs/009695399/functions/strftime.html"><code>strftime</code></a> 和 <a href="https://pubs.opengroup.org/onlinepubs/009695399/functions/strptime.html"><code>strptime</code></a> 的函数进行格式化与解析。</li>
+<li>通过自定义的 <a href="fmt/friendly/index.html" title="mod jiff::fmt::friendly">“友好”格式</a>对时长进行格式化与解析（支持 Serde），旨在满足 <a href="https://docs.rs/humantime"><code>humantime</code></a> 的使用场景。</li>
+<li>可选的 Serde 集成。</li>
+<li>完整支持处理存在歧义的民用日期时间。</li>
+<li>可防止反序列化出时区偏移与本地时区数据库副本所允许的值不符的未来日期时间。（这是通过 <a href="tz/enum.OffsetConflict.html" title="enum jiff::tz::OffsetConflict"><code>tz::OffsetConflict</code></a> 实现的。）</li>
+<li>按设计会 panic 的 API 均已在文档中明确说明，且数量很少。除此之外，所有可能失败的操作（包括因溢出导致的失败）都会返回一个 <code>Result</code>。</li>
+</ul>
+<p>以下还列出了 Jiff 目前尚不支持的功能，并附有相关 issue 的链接（如果存在的话）。</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/7">闰秒</a>。（Jiff 会自动将像 <code>23:59:60</code> 这样的时间约束为 <code>23:59:59</code>。）</li>
+<li>Unix 以外的时间尺度。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/6">公历以外的历法</a>。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/4">本地化</a>。</li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/3">更改表示大小、精度或日期时间最小与最大值限制。</a></li>
+<li><a href="https://github.com/BurntSushi/jiff/issues/17">Jiff 旨在提供合理的性能，但不一定能做到绝对最快。</a></li>
+</ul>
+<p>目前，对于本地化和非公历的使用场景，建议通过 <a href="https://docs.rs/jiff-icu"><code>jiff-icu</code></a> 使用 <a href="https://docs.rs/icu"><code>icu</code></a> crate。</p>
+<p>如果你还想到其他值得加入上述列表的（实质性）功能，请提交 issue 反馈。</p>
+<h2 id="usage"><a class="doc-anchor" href="#usage">§</a>用法</h2>
+<p>Jiff <a href="https://crates.io/crates/jiff">on crates.io</a>，只需在项目的 <code>Cargo.toml</code> 中将 <code>jiff</code> 添加到依赖项即可使用。或者更简单，直接运行 <code>cargo add jiff</code>。</p>
+<p>下面是一个完整的示例，演示了如何创建一个新的 Rust 项目、添加对 <code>jiff</code> 的依赖、编写一个简单日期时间程序的源代码并运行它。</p>
+<p>首先，在新目录中创建项目：</p>
+<div class="example-wrap"><pre class="language-text"><code>$ cargo new jiff-example
+$ cd jiff-example</code></pre></div>
+<p>其次，添加对 <code>jiff</code> 的依赖：</p>
+<div class="example-wrap"><pre class="language-text"><code>$ cargo add jiff</code></pre></div>
+<p>第三，编辑 <code>src/main.rs</code>。删除其中的现有内容，并将其替换为：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{Unit, Zoned};
+
+<span class="kw">fn </span>main() -&gt; <span class="prelude-ty">Result</span>&lt;(), jiff::Error&gt; {
+    <span class="kw">let </span>now = Zoned::now().round(Unit::Second)<span class="question-mark">?</span>;
+    <span class="macro">println!</span>(<span class="string">"{now}"</span>);
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>第四，使用 <code>cargo run</code> 运行它：</p>
+<div class="example-wrap"><pre class="language-text"><code>$ cargo run
+   Compiling jiff v0.2.0 (/home/andrew/rust/jiff)
+   Compiling jiff-play v0.2.0 (/home/andrew/tmp/scratch/rust/jiff-play)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.37s
+     Running `target/debug/jiff-play`
+2024-07-10T19:54:20-04:00[America/New_York]</code></pre></div>
+<p>首次运行程序时，会像上面一样显示更多输出。但后续运行应该无需重新编译依赖项。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<ul>
+<li><a href="#get-the-current-time-in-your-systems-time-zone">获取系统时区中的当前时间</a></li>
+<li><a href="#print-the-current-time-rounded-to-the-nearest-second">打印舍入到最接近秒的当前时间</a></li>
+<li><a href="#print-todays-date-at-a-specific-time">以指定时间打印今天的日期</a></li>
+<li><a href="#print-the-current-unix-timestamp">打印当前的 Unix 时间戳</a></li>
+<li><a href="#print-the-datetime-for-a-timestamp">打印时间戳对应的日期时间</a></li>
+<li><a href="#create-a-zoned-datetime-from-civil-time">从民用时间创建带时区的日期时间</a></li>
+<li><a href="#change-an-instant-from-one-time-zone-to-another">将某一时刻从一个时区转换到另一个时区</a></li>
+<li><a href="#find-the-duration-between-two-zoned-datetimes">计算两个带时区日期时间之间的时长</a></li>
+<li><a href="#add-a-duration-to-a-zoned-datetime">向带时区的日期时间加上一段时长</a></li>
+<li><a href="#dealing-with-ambiguity">处理歧义</a></li>
+<li><a href="#parsing-a-span">解析时间跨度</a></li>
+<li><a href="#parsing-an-rfc-2822-datetime-string">解析 RFC 2822 日期时间字符串</a></li>
+<li><a href="#using-strftime-and-strptime-for-formatting-and-parsing">使用 <code>strftime</code> 和 <code>strptime</code> 进行格式化与解析</a></li>
+<li><a href="#serializing-and-deserializing-integer-timestamps-with-serde">使用 Serde 序列化和反序列化整数时间戳</a></li>
+</ul>
+<h4 id="get-the-current-time-in-your-systems-time-zone"><a class="doc-anchor" href="#get-the-current-time-in-your-systems-time-zone">§</a>获取系统时区中的当前时间</h4>
+<p><a href="struct.Zoned.html#method.now" title="associated function jiff::Zoned::now"><code>Zoned::now</code></a> 会返回你的系统时间，同时尝试通过 <a href="tz/struct.TimeZone.html#method.system" title="associated function jiff::tz::TimeZone::system"><code>tz::TimeZone::system</code></a> 自动查找系统的默认时区：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Zoned;
+
+<span class="kw">let </span>now = Zoned::now();
+<span class="macro">println!</span>(<span class="string">"{now}"</span>);
+<span class="comment">// Output: 2024-07-10T17:09:28.168146054-04:00[America/New_York]</span></code></pre></div><h4 id="print-the-current-time-rounded-to-the-nearest-second"><a class="doc-anchor" href="#print-the-current-time-rounded-to-the-nearest-second">§</a>打印舍入到最接近秒的当前时间</h4>
+<p>这使用了 <a href="struct.Zoned.html#method.round" title="method jiff::Zoned::round"><code>Zoned::round</code></a> API 将带时区的日期时间舍入到最接近的整秒。例如，如果你不关心小数秒，这就很有用：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{Unit, Zoned};
+
+<span class="kw">let </span>now = Zoned::now().round(Unit::Second)<span class="question-mark">?</span>;
+<span class="macro">println!</span>(<span class="string">"{now}"</span>);
+<span class="comment">// Output: 2024-07-10T17:09:28-04:00[America/New_York]</span></code></pre></div><h4 id="print-todays-date-at-a-specific-time"><a class="doc-anchor" href="#print-todays-date-at-a-specific-time">§</a>以指定时间打印今天的日期</h4>
+<p>假设你想获取今天下午 2 点的日期时间。下面是一种利用 <a href="struct.Zoned.html#method.with" title="method jiff::Zoned::with"><code>Zoned::with</code></a> 实现这一点的方法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Zoned;
+
+<span class="kw">let </span>zdt = Zoned::now().with()
+    .hour(<span class="number">14</span>)
+    .minute(<span class="number">0</span>)
+    .second(<span class="number">0</span>)
+    .subsec_nanosecond(<span class="number">0</span>)
+    .build()<span class="question-mark">?</span>;
+<span class="macro">println!</span>(<span class="string">"{zdt}"</span>);
+<span class="comment">// Output: 2024-07-12T14:00:00-04:00[America/New_York]</span></code></pre></div>
+<p>或者，如果已知该时间有效，你可以使用不会失败的便捷构造函数 <a href="civil/fn.time.html" title="fn jiff::civil::time"><code>civil::time</code></a>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::time, Zoned};
+
+<span class="kw">let </span>zdt = Zoned::now().with().time(time(<span class="number">14</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>)).build()<span class="question-mark">?</span>;
+<span class="macro">println!</span>(<span class="string">"{zdt}"</span>);
+<span class="comment">// Output: 2024-07-12T14:00:00-04:00[America/New_York]</span></code></pre></div>
+<p>你可以通过在 <code>const</code> 代码块中使用 <code>time</code> 来消除运行时发生 panic 的可能性：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::time, Zoned};
+
+<span class="kw">let </span>zdt = Zoned::now().with().time(<span class="kw">const </span>{ time(<span class="number">14</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>) }).build()<span class="question-mark">?</span>;
+<span class="macro">println!</span>(<span class="string">"{zdt}"</span>);
+<span class="comment">// Output: 2024-07-12T14:00:00-04:00[America/New_York]</span></code></pre></div><h4 id="print-the-current-unix-timestamp"><a class="doc-anchor" href="#print-the-current-unix-timestamp">§</a>打印当前的 Unix 时间戳</h4>
+<p>这通过 <a href="struct.Timestamp.html#method.now" title="associated function jiff::Timestamp::now"><code>Timestamp::now</code></a> 将 Unix 时间戳打印为自 Unix 纪元以来的秒数：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Timestamp;
+
+<span class="kw">let </span>now = Timestamp::now();
+<span class="macro">println!</span>(<span class="string">"{}"</span>, now.as_second());
+<span class="comment">// Output: 1720646365</span></code></pre></div>
+<p>或者以纳秒精度（Jiff 支持的最大精度）打印当前时间戳：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Timestamp;
+
+<span class="kw">let </span>now = Timestamp::now();
+<span class="macro">println!</span>(<span class="string">"{}"</span>, now.as_nanosecond());
+<span class="comment">// Output: 1720646414218901664</span></code></pre></div><h4 id="print-the-datetime-for-a-timestamp"><a class="doc-anchor" href="#print-the-datetime-for-a-timestamp">§</a>打印时间戳对应的日期时间</h4>
+<p>此示例展示了如何将毫秒级的 Unix 时间戳转换为系统当前时区的带时区日期时间。这里使用了 <a href="struct.Timestamp.html#method.from_millisecond" title="associated function jiff::Timestamp::from_millisecond"><code>Timestamp::from_millisecond</code></a> 构造函数、用于获取默认时区的 <a href="tz/struct.TimeZone.html#method.system" title="associated function jiff::tz::TimeZone::system"><code>tz::TimeZone::system</code></a>，以及用于将时间戳转换为带时区日期时间的 <a href="struct.Timestamp.html#method.to_zoned" title="method jiff::Timestamp::to_zoned"><code>Timestamp::to_zoned</code></a> 方法。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{tz::TimeZone, Timestamp};
+
+<span class="kw">let </span>ts = Timestamp::from_millisecond(<span class="number">1_720_646_365_567</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>zdt = ts.to_zoned(TimeZone::system());
+<span class="macro">println!</span>(<span class="string">"{zdt}"</span>);
+<span class="comment">// Output: 2024-07-10T17:19:25.567-04:00[America/New_York]
+// Or if you just want the RFC 3339 time without bothering with time zones:
+</span><span class="macro">assert_eq!</span>(ts.to_string(), <span class="string">"2024-07-10T21:19:25.567Z"</span>);
+</code></pre></div><h4 id="create-a-zoned-datetime-from-civil-time"><a class="doc-anchor" href="#create-a-zoned-datetime-from-civil-time">§</a>从民用时间创建带时区的日期时间</h4>
+<p>此示例演示了用于创建 <a href="civil/struct.Date.html" title="struct jiff::civil::Date"><code>civil::Date</code></a>（民用日期）的便捷构造函数 <a href="civil/fn.date.html" title="fn jiff::civil::date"><code>civil::date</code></a>，以及如何使用 <a href="civil/struct.Date.html#method.at" title="method jiff::civil::Date::at"><code>civil::Date::at</code></a> 方法创建一个 <a href="civil/struct.DateTime.html" title="struct jiff::civil::DateTime"><code>civil::DateTime</code></a>（民用日期时间）。有了民用日期时间之后，我们可以使用 <a href="civil/struct.DateTime.html#method.in_tz" title="method jiff::civil::DateTime::in_tz"><code>civil::DateTime::in_tz</code></a> 进行时区查找，并将其转换为精确的时刻：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::civil::date;
+
+<span class="kw">let </span>zdt = date(<span class="number">2023</span>, <span class="number">12</span>, <span class="number">31</span>).at(<span class="number">18</span>, <span class="number">30</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2023-12-31T18:30:00-05:00[America/New_York]"</span>);
+</code></pre></div>
+<p>请注意，<a href="civil/fn.date.html" title="fn jiff::civil::date"><code>civil::date</code></a> 仅应用于已知有效的输入，因为遇到无效日期时它会 panic。如果无法确定日期是否有效，请使用可能失败的 <a href="civil/struct.Date.html#method.new" title="associated function jiff::civil::Date::new"><code>civil::Date::new</code></a> 构造函数。</p>
+<h4 id="change-an-instant-from-one-time-zone-to-another"><a class="doc-anchor" href="#change-an-instant-from-one-time-zone-to-another">§</a>将某一时刻从一个时区转换到另一个时区</h4>
+<p>以下展示了如何查找第一次世界大战结束时纽约的民用时间：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::civil::date;
+
+<span class="kw">let </span>zdt1 = date(<span class="number">1918</span>, <span class="number">11</span>, <span class="number">11</span>).at(<span class="number">11</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"Europe/Paris"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>zdt2 = zdt1.in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(
+    zdt2.to_string(),
+    <span class="string">"1918-11-11T06:00:00-05:00[America/New_York]"</span>,
+);
+</code></pre></div><h4 id="find-the-duration-between-two-zoned-datetimes"><a class="doc-anchor" href="#find-the-duration-between-two-zoned-datetimes">§</a>计算两个带时区日期时间之间的时长</h4>
+<p>这展示了如何计算两个带时区日期时间之间的时间跨度。它利用了 <a href="struct.Zoned.html" title="struct jiff::Zoned"><code>Zoned</code></a> 对 <code>Sub</code> Trait 的实现，允许通过 <code>-</code> 运算符对两个带时区的日期时间相减：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::civil::date;
+
+<span class="kw">let </span>zdt1 = date(<span class="number">2020</span>, <span class="number">8</span>, <span class="number">26</span>).at(<span class="number">6</span>, <span class="number">27</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>zdt2 = date(<span class="number">2023</span>, <span class="number">12</span>, <span class="number">31</span>).at(<span class="number">18</span>, <span class="number">30</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>span = zdt2 - zdt1;
+<span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{span:#}"</span>), <span class="string">"29341h 3m"</span>);
+</code></pre></div>
+<p>上述结果不会返回大于小时的单位，因为这样可以使该运算在所有情况下都是可逆的。但如果你不需要可逆性（即把返回的时间跨度加回 <code>zdt1</code> 能得到 <code>zdt2</code>），则可以通过 <a href="struct.Zoned.html#method.until" title="method jiff::Zoned::until"><code>Zoned::until</code></a> 请求更大的单位，使时间跨度更易于理解：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, Unit};
+
+<span class="kw">let </span>zdt1 = date(<span class="number">2020</span>, <span class="number">8</span>, <span class="number">26</span>).at(<span class="number">6</span>, <span class="number">27</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>zdt2 = date(<span class="number">2023</span>, <span class="number">12</span>, <span class="number">31</span>).at(<span class="number">18</span>, <span class="number">30</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>span = zdt1.until((Unit::Year, <span class="kw-2">&amp;</span>zdt2))<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(<span class="macro">format!</span>(<span class="string">"{span:#}"</span>), <span class="string">"3y 4mo 5d 12h 3m"</span>);
+</code></pre></div><h4 id="add-a-duration-to-a-zoned-datetime"><a class="doc-anchor" href="#add-a-duration-to-a-zoned-datetime">§</a>向带时区的日期时间加上一段时长</h4>
+<p>此示例展示了如何通过 <a href="struct.Zoned.html#method.checked_add" title="method jiff::Zoned::checked_add"><code>Zoned::checked_add</code></a> 将一个 <a href="struct.Span.html" title="struct jiff::Span"><code>Span</code></a> 加到 <a href="struct.Zoned.html" title="struct jiff::Zoned"><code>Zoned</code></a> 上，从而得到一个新的 <code>Zoned</code> 值。为了方便地构造 <code>Span</code> 值，我们使用了 <a href="trait.ToSpan.html" title="trait jiff::ToSpan"><code>ToSpan</code></a> Trait。</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, ToSpan};
+
+<span class="kw">let </span>zdt1 = date(<span class="number">2020</span>, <span class="number">8</span>, <span class="number">26</span>).at(<span class="number">6</span>, <span class="number">27</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>span = <span class="number">3</span>.years().months(<span class="number">4</span>).days(<span class="number">5</span>).hours(<span class="number">12</span>).minutes(<span class="number">3</span>);
+<span class="kw">let </span>zdt2 = zdt1.checked_add(span)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt2.to_string(), <span class="string">"2023-12-31T18:30:00-05:00[America/New_York]"</span>);
+</code></pre></div>
+<p>与 <a href="civil/fn.date.html" title="fn jiff::civil::date"><code>civil::date</code></a> 一样，<a href="trait.ToSpan.html" title="trait jiff::ToSpan"><code>ToSpan</code></a> Trait 仅应用于已知有效的输入。如果你不确定输入是否有效，请使用 <a href="struct.Span.html#method.new" title="associated function jiff::Span::new"><code>Span::new</code></a> 及其可能失败的修改方法，例如 <a href="struct.Span.html#method.try_years" title="method jiff::Span::try_years"><code>Span::try_years</code></a>。</p>
+<h4 id="dealing-with-ambiguity"><a class="doc-anchor" href="#dealing-with-ambiguity">§</a>处理歧义</h4>
+<p>在某些情况下，民用日期时间在特定时区中可能不存在，或者会重复出现。默认情况下，Jiff 在所有情况下都会自动使用 <a href="tz/enum.Disambiguation.html#variant.Compatible" title="variant jiff::tz::Disambiguation::Compatible"><code>tz::Disambiguation::Compatible</code></a> 策略来选择对应时刻：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::civil::date;
+
+<span class="comment">// 2:30 on 2024-03-10 in New York didn't exist. It's a "gap."
+// The compatible strategy selects the datetime after the gap.
+</span><span class="kw">let </span>zdt = date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">10</span>).at(<span class="number">2</span>, <span class="number">30</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2024-03-10T03:30:00-04:00[America/New_York]"</span>);
+
+<span class="comment">// 1:30 on 2024-11-03 in New York appeared twice. It's a "fold."
+// The compatible strategy selects the datetime before the fold.
+</span><span class="kw">let </span>zdt = date(<span class="number">2024</span>, <span class="number">11</span>, <span class="number">3</span>).at(<span class="number">1</span>, <span class="number">30</span>, <span class="number">0</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2024-11-03T01:30:00-04:00[America/New_York]"</span>);
+</code></pre></div>
+<p>要对消歧进行更多控制，请参阅 <a href="tz/struct.TimeZone.html#method.to_ambiguous_zoned" title="method jiff::tz::TimeZone::to_ambiguous_zoned"><code>tz::TimeZone::to_ambiguous_zoned</code></a>。如果你正在解析带时区的日期时间，也可以参阅 <a href="fmt/temporal/struct.DateTimeParser.html#method.disambiguation" title="method jiff::fmt::temporal::DateTimeParser::disambiguation"><code>fmt::temporal::DateTimeParser::disambiguation</code></a>。</p>
+<h4 id="parsing-a-span"><a class="doc-anchor" href="#parsing-a-span">§</a>解析时间跨度</h4>
+<p>Jiff 支持解析 ISO 8601 时长字符串：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Span;
+
+<span class="kw">let </span>span: Span = <span class="string">"P5y1w10dT5h59m"</span>.parse()<span class="question-mark">?</span>;
+<span class="kw">let </span>expected = Span::new().years(<span class="number">5</span>).weeks(<span class="number">1</span>).days(<span class="number">10</span>).hours(<span class="number">5</span>).minutes(<span class="number">59</span>);
+<span class="macro">assert_eq!</span>(span, expected.fieldwise());
+</code></pre></div>
+<p>当启用 <code>serde</code> 功能特性时，<code>Span</code> 值的序列化与反序列化同样使用该格式。</p>
+<p>Jiff 也支持自定义的 <a href="fmt/friendly/index.html" title="mod jiff::fmt::friendly">“友好”格式</a>：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Span;
+
+<span class="kw">let </span>expected = Span::new().years(<span class="number">5</span>).weeks(<span class="number">1</span>).days(<span class="number">10</span>).hours(<span class="number">5</span>).minutes(<span class="number">59</span>);
+<span class="kw">let </span>span: Span = <span class="string">"5 years, 1 week, 10 days, 5 hours, 59 minutes"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(span, expected.fieldwise());
+<span class="kw">let </span>span: Span = <span class="string">"5yrs 1wk 10d 5hrs 59mins"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(span, expected.fieldwise());
+<span class="kw">let </span>span: Span = <span class="string">"5y 1w 10d 5h 59m"</span>.parse()<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(span, expected.fieldwise());
+</code></pre></div><h4 id="parsing-an-rfc-2822-datetime-string"><a class="doc-anchor" href="#parsing-an-rfc-2822-datetime-string">§</a>解析 RFC 2822 日期时间字符串</h4>
+<p>尽管你可能不应为新的设计选择 <a href="https://datatracker.ietf.org/doc/html/rfc2822">RFC 2822</a> 格式，但在其他系统要求使用它时（例如 HTTP 或电子邮件），有时仍然必须使用它。RFC 2822 日期时间的解析与打印通过 <a href="fmt/rfc2822/index.html" title="mod jiff::fmt::rfc2822"><code>fmt::rfc2822</code></a> 模块完成：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::fmt::rfc2822;
+
+<span class="kw">let </span>zdt1 = rfc2822::parse(<span class="string">"Thu, 29 Feb 2024 05:34 -0500"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>zdt2 = zdt1.in_tz(<span class="string">"Australia/Hobart"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(rfc2822::to_string(<span class="kw-2">&amp;</span>zdt2)<span class="question-mark">?</span>, <span class="string">"Thu, 29 Feb 2024 21:34:00 +1100"</span>);
+<span class="kw">let </span>zdt3 = zdt1.in_tz(<span class="string">"Asia/Kolkata"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(rfc2822::to_string(<span class="kw-2">&amp;</span>zdt3)<span class="question-mark">?</span>, <span class="string">"Thu, 29 Feb 2024 16:04:00 +0530"</span>);
+</code></pre></div><h4 id="using-strftime-and-strptime-for-formatting-and-parsing"><a class="doc-anchor" href="#using-strftime-and-strptime-for-formatting-and-parsing">§</a>使用 <code>strftime</code> 和 <code>strptime</code> 进行格式化与解析</h4>
+<p>Jiff 支持类似 C 语言风格的 <a href="https://pubs.opengroup.org/onlinepubs/009695399/functions/strftime.html"><code>strftime</code></a> 和 <a href="https://pubs.opengroup.org/onlinepubs/009695399/functions/strptime.html"><code>strptime</code></a> 函数，用于对日期时间类型进行格式化与解析。Jiff 的所有日期时间类型都提供了用于解析的 <code>strptime</code> 构造函数和用于格式化的 <code>strftime</code> 方法。例如，以下展示了如何使用 <a href="struct.Zoned.html#method.strptime" title="associated function jiff::Zoned::strptime"><code>Zoned::strptime</code></a> 将采用“奇怪”自定义格式的字符串解析为带时区的日期时间：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Zoned;
+
+<span class="kw">let </span>zdt = Zoned::strptime(
+    <span class="string">"%A, %B %d, %Y at %I:%M%p %Q"</span>,
+    <span class="string">"Monday, July 15, 2024 at 5:30pm America/New_York"</span>,
+)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt.to_string(), <span class="string">"2024-07-15T17:30:00-04:00[America/New_York]"</span>);
+</code></pre></div>
+<p>以下展示了如何使用 <a href="struct.Zoned.html#method.strftime" title="method jiff::Zoned::strftime"><code>Zoned::strftime</code></a> 格式化带时区的日期时间。请注意这里使用了 <code>%Z</code>，它会在可用时打印时区缩写，而不是偏移量（<code>%Z</code> 无法用于解析）：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::civil::date;
+
+<span class="kw">let </span>zdt = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">15</span>).at(<span class="number">17</span>, <span class="number">30</span>, <span class="number">59</span>, <span class="number">0</span>).in_tz(<span class="string">"Australia/Hobart"</span>)<span class="question-mark">?</span>;
+<span class="comment">// %-I instead of %I means no padding.
+</span><span class="kw">let </span>string = zdt.strftime(<span class="string">"%A, %B %d, %Y at %-I:%M%P %Z"</span>).to_string();
+<span class="macro">assert_eq!</span>(string, <span class="string">"Monday, July 15, 2024 at 5:30pm AEST"</span>);
+</code></pre></div>
+<p>然而，时区缩写由于存在歧义而无法被解析。例如，<code>CST</code> 可能代表 <code>Central Standard Time</code>、<code>Cuba Standard Time</code> 或 <code>China Standard Time</code>。因此，建议使用 <code>%Q</code> 来格式化 IANA 时区标识符（如上所示，它可以被解析）：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::civil::date;
+
+<span class="kw">let </span>zdt = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">15</span>).at(<span class="number">17</span>, <span class="number">30</span>, <span class="number">59</span>, <span class="number">0</span>).in_tz(<span class="string">"Australia/Hobart"</span>)<span class="question-mark">?</span>;
+<span class="comment">// %-I instead of %I means no padding.
+</span><span class="kw">let </span>string = zdt.strftime(<span class="string">"%A, %B %d, %Y at %-I:%M%P %Q"</span>).to_string();
+<span class="macro">assert_eq!</span>(string, <span class="string">"Monday, July 15, 2024 at 5:30pm Australia/Hobart"</span>);
+</code></pre></div>
+<p>有关支持的转换说明符及其他 API，请参阅 <a href="fmt/strtime/index.html" title="mod jiff::fmt::strtime"><code>fmt::strtime</code></a> 模块的文档。</p>
+<h4 id="serializing-and-deserializing-integer-timestamps-with-serde"><a class="doc-anchor" href="#serializing-and-deserializing-integer-timestamps-with-serde">§</a>使用 Serde 序列化和反序列化整数时间戳</h4>
+<p>有时你需要与使用整数时间戳而非 RFC 3339 这类更规范格式的外部服务交互。由于 <a href="struct.Timestamp.html" title="struct jiff::Timestamp"><code>Timestamp</code></a> 的 Serde 集成使用的是 RFC 3339，你需要覆盖默认设置。尽管你可以手动编写相关代码，但 Jiff 提供了便捷的工具函数来替你完成。不过，你仍需通过 <a href="https://serde.rs/field-attrs.html#with">Serde 的 <code>with</code> 属性</a>将其接入：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::Timestamp;
+
+<span class="attr">#[derive(Debug, serde::Deserialize, serde::Serialize)]
+</span><span class="kw">struct </span>Record {
+    <span class="attr">#[serde(with = <span class="string">"jiff::fmt::serde::timestamp::second::required"</span>)]
+    </span>timestamp: Timestamp,
+}
+
+<span class="kw">let </span>json = <span class="string">r#"{"timestamp":1517644800}"#</span>;
+<span class="kw">let </span>got: Record = serde_json::from_str(<span class="kw-2">&amp;</span>json)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(got.timestamp, Timestamp::from_second(<span class="number">1517644800</span>)<span class="question-mark">?</span>);
+<span class="macro">assert_eq!</span>(serde_json::to_string(<span class="kw-2">&amp;</span>got)<span class="question-mark">?</span>, json);
+</code></pre></div>
+<p>如果你需要通过 <code>Option&lt;Timestamp&gt;</code> 支持可选时间戳，请改用 <code>jiff::fmt::serde::timestamp::second::optional</code>。</p>
+<p>更多信息请参阅 [<code>fmt::serde</code>] 子模块。（这需要启用 Jiff 的 <code>serde</code> crate 功能特性。）</p>
+<h2 id="crate-features"><a class="doc-anchor" href="#crate-features">§</a>Crate 特性</h2><h4 id="ecosystem-features"><a class="doc-anchor" href="#ecosystem-features">§</a>生态系统特性</h4>
+<ul>
+<li><strong>std</strong>（默认启用） - 启用后，Jiff 将依赖 Rust 标准库。对于需要与系统交互的功能（例如在 Unix 系统上读取 <code>/usr/share/zoneinfo</code> 以获取时区信息，或查找系统的默认时区），这是必需的。但如果你不需要这些（或者可以内嵌时区数据库），那么即使不启用 <code>std</code>，Jiff 也具备几乎全部功能，仅缺少诸如 <code>std::error::Error</code> Trait 实现和全局时区数据库等功能（后者是 <a href="struct.Timestamp.html#method.in_tz" title="method jiff::Timestamp::in_tz"><code>Timestamp::in_tz</code></a> 等方法正常工作所必需的）。</li>
+<li><strong>alloc</strong>（默认启用） - 启用后，Jiff 将依赖 <code>alloc</code> crate。特别是，这会启用那些需要动态内存分配或能从中大幅受益的功能。如果条件允许，强烈建议启用它。若不启用，则仅支持固定时区，且错误提示信息会大幅降级，此外某些类型的大小也会变大。如果你在 no-std 且 no-alloc 的场景中有使用 Jiff 的需求，欢迎在 issue 追踪器上反馈你的使用场景。</li>
+<li><strong>logging</strong> - 启用后，会在适当的时候使用 <code>log</code> crate 输出日志消息。一般而言，这仅用于系统交互节点，例如查找系统自带的时区数据库副本或查找系统的默认时区。</li>
+<li><strong>serde</strong> - 启用后，Jiff 中所有的日期时间类型和时间跨度（Span）类型都会实现 serde 的 <code>Serialize</code> 和 <code>Deserialize</code> Trait。所使用的格式由 Temporal 规定，融合了 RFC 3339、RFC 9557 与 ISO 8601 中最优秀的部分。有关所使用格式的更多详情，请参阅 <a href="fmt/temporal/index.html" title="mod jiff::fmt::temporal"><code>fmt::temporal</code></a> 模块。</li>
+<li><strong>js</strong> - <em>仅</em>在 <code>wasm32-unknown-unknown</code> 和 <code>wasm64-unknown-unknown</code> 目标平台上，<code>js</code> 功能特性会添加对 <code>js-sys</code> 和 <code>wasm-bindgen</code> 的依赖。这些依赖用于从 Web 浏览器中获取当前日期时间和时区。在这些目标平台上，如果未启用 <code>js</code> 功能特性，获取当前日期时间将会 panic（因为 <code>std::time::SystemTime::now()</code> 的行为就是如此），并且无法确定时区。此功能特性默认禁用，因为并非 <code>wasm{32,64}-unknown-unknown</code> 的所有使用场景都在 Web 环境中，尽管<em>许多</em>场景确实如此（例如使用 <code>wasm-pack</code> 时）。只有二进制程序、测试和基准测试才应启用此功能特性。更多详情请参阅 <a href="_documentation/platform/index.html" title="mod jiff::_documentation::platform">平台支持</a>。</li>
+<li><strong>defmt</strong> - 启用后，Jiff 会为它的许多类型实现 [<code>defmt::Format</code>] Trait。这对于不适合使用常规 <code>core::fmt</code> 机制的嵌入式环境非常有用。请注意，在撰写本文时（2026-06-12），此 crate 中并非所有公开类型都实现了 [<code>defmt::Format</code>]。如果有某些类型你需要 <code>defmt</code> 支持但 Jiff 尚未提供，请 <a href="https://github.com/BurntSushi/jiff/issues/new">提交一个新的 issue</a>。</li>
+<li><strong>arbitrary</strong> - 启用后，将为 Jiff 的许多核心日期时间基础类型提供 <code>Arbitrary</code> Trait 实现（用于 <code>arbitrary</code> crate）。</li>
+</ul>
+<h4 id="time-zone-features"><a class="doc-anchor" href="#time-zone-features">§</a>时区相关功能特性</h4>
+<ul>
+<li><strong>tz-system</strong>（默认启用） - 启用后，Jiff 会包含尝试确定“系统”时区的代码。例如，在 Unix 系统上，这通常通过查看 <code>/etc/localtime</code> 的符号链接信息来确定。但总体而言，这非常依赖具体平台并且基于启发式规则。</li>
+<li><strong>tz-fat</strong>（默认启用） - 启用后，Jiff 会通过额外的切换记录来“扩充”时区数据，从而使时区查找更快。这可能会导致堆内存占用增加（从 <code>/usr/share/zoneinfo</code> 加载时区时）或二进制文件体积增大（使用 <code>jiff-static</code> 过程宏时）。请注意，根据 <code>/usr/share/zoneinfo</code> 的生成方式，这增加的切换记录数不会超过其中可能已经包含的切换记录数。</li>
+<li><strong>tzdb-bundle-always</strong> - 启用后，Jiff 将强制依赖 <code>jiff-tzdb</code> crate，它会内嵌完整的时区数据库副本。除非你有特殊需求，否则应避免使用此选项，因为最好依赖系统自带的时区信息副本（系统副本每年可能会更新多次）。</li>
+<li><strong>tzdb-bundle-platform</strong>（默认启用） - 启用后，Jiff 仅在已知没有权威时区数据库副本的平台（例如 Windows）上依赖 <code>jiff-tzdb</code>。</li>
+<li><strong>tzdb-zoneinfo</strong>（默认启用） - 启用后，Jiff 会尝试查找系统自带的时区数据库副本。</li>
+<li><strong>tzdb-concatenated</strong>（默认启用） - 启用后，Jiff 会尝试查找系统中的 <a href="https://android.googlesource.com/platform/libcore/+/jb-mr2-release/luni/src/main/java/libcore/util/ZoneInfoDB.java">合并时区数据库（Concatenated Time Zone Database）</a>副本。这主要用于在 Android 平台上读取时区信息。构建查找该数据库的候选路径时会使用 <code>ANDROID_ROOT</code> 和 <code>ANDROID_DATA</code> 环境变量（并配有合理的默认回退值）。有关更多信息，请参阅 <a href="_documentation/platform/index.html#android" title="mod jiff::_documentation::platform">平台支持文档中的 Android 部分</a>。</li>
+<li><strong>static</strong> - 启用后，将在 <code>tz</code> 子模块中新增过程宏，用于在编译时创建静态 <code>TimeZone</code> 值。这会添加对 <a href="https://docs.rs/jiff-static"><code>jiff-static</code></a> 和 <a href="https://docs.rs/jiff-tzdb"><code>jiff-tzdb</code></a> 的依赖。<code>jiff-static</code> 定义了这些宏，并由 Jiff 重新导出。这也会启用 <code>static-tz</code>。</li>
+<li><strong>static-tz</strong> - 启用后，<code>jiff::tz::include</code> 过程宏将可用。它接收诸如 <code>/usr/share/zoneinfo/Asia/Jerusalem</code> 的 TZif 文件路径作为输入，并在编译时返回一个 <code>TimeZone</code> 值。</li>
+</ul>
+<h4 id="performance-features"><a class="doc-anchor" href="#performance-features">§</a>性能特性</h4>
+<ul>
+<li><strong>perf-inline</strong>（默认启用） - 启用后，Jiff 内部会使用若干 <code>inline(always)</code> 标注来提升性能。这尤其会影响日期时间的格式化与解析。如果你不需要额外的性能，或者相比运行时性能更看重更小的二进制体积和更短的编译时间，那么禁用此功能特性会很有用。</li>
+</ul>
+</div></details><h2 id="modules" class="section-header">模块<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="_documentation/index.html" title="mod jiff::_documentation">_documentation</a></dt><dd>Jiff 的详细文档。</dd><dt><a class="mod" href="civil/index.html" title="mod jiff::civil">civil</a></dt><dd>用于处理非精确日期和时间的工具。</dd><dt><a class="mod" href="fmt/index.html" title="mod jiff::fmt">fmt</a></dt><dd>可配置的日期时间与时长打印和解析支持。</dd><dt><a class="mod" href="tz/index.html" title="mod jiff::tz">tz</a></dt><dd>用于与时区及 zoneinfo 数据库交互的例程。</dd></dl><h2 id="structs" class="section-header">结构体<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Error.html" title="struct jiff::Error">Error</a></dt><dd>此 crate 中可能发生的错误。</dd><dt><a class="struct" href="struct.SignedDuration.html" title="struct jiff::SignedDuration">Signed<wbr>Duration</a></dt><dd>以 96 位纳秒整数表示的有符号时长。</dd><dt><a class="struct" href="struct.SignedDurationRound.html" title="struct jiff::SignedDurationRound">Signed<wbr>Duration<wbr>Round</a></dt><dd><a href="struct.SignedDuration.html#method.round" title="method jiff::SignedDuration::round"><code>SignedDuration::round</code></a> 的选项。</dd><dt><a class="struct" href="struct.Span.html" title="struct jiff::Span">Span</a></dt><dd>通过混合日历单位与时钟单位表示的时间跨度（Span）。</dd><dt><a class="struct" href="struct.SpanArithmetic.html" title="struct jiff::SpanArithmetic">Span<wbr>Arithmetic</a></dt><dd><a href="struct.Span.html#method.checked_add" title="method jiff::Span::checked_add"><code>Span::checked_add</code></a> 和 <a href="struct.Span.html#method.checked_sub" title="method jiff::Span::checked_sub"><code>Span::checked_sub</code></a> 的选项。</dd><dt><a class="struct" href="struct.SpanCompare.html" title="struct jiff::SpanCompare">Span<wbr>Compare</a></dt><dd><a href="struct.Span.html#method.compare" title="method jiff::Span::compare"><code>Span::compare</code></a> 的选项。</dd><dt><a class="struct" href="struct.SpanFieldwise.html" title="struct jiff::SpanFieldwise">Span<wbr>Fieldwise</a></dt><dd><a href="struct.Span.html" title="struct jiff::Span"><code>Span</code></a> 的包装类型，实现了 <code>Hash</code>、<code>Eq</code> 和 <code>PartialEq</code> Trait。</dd><dt><a class="struct" href="struct.SpanRelativeTo.html" title="struct jiff::SpanRelativeTo">Span<wbr>Relative<wbr>To</a></dt><dd>供 <a href="struct.Span.html" title="struct jiff::Span"><code>Span</code></a> API 使用的相对日期时间。</dd><dt><a class="struct" href="struct.SpanRound.html" title="struct jiff::SpanRound">Span<wbr>Round</a></dt><dd><a href="struct.Span.html#method.round" title="method jiff::Span::round"><code>Span::round</code></a> 的选项。</dd><dt><a class="struct" href="struct.SpanTotal.html" title="struct jiff::SpanTotal">Span<wbr>Total</a></dt><dd><a href="struct.Span.html#method.total" title="method jiff::Span::total"><code>Span::total</code></a> 的选项。</dd><dt><a class="struct" href="struct.Timestamp.html" title="struct jiff::Timestamp">Timestamp</a></dt><dd>以自 Unix 纪元以来的纳秒数表示的某一时刻。</dd><dt><a class="struct" href="struct.TimestampArithmetic.html" title="struct jiff::TimestampArithmetic">Timestamp<wbr>Arithmetic</a></dt><dd><a href="struct.Timestamp.html#method.checked_add" title="method jiff::Timestamp::checked_add"><code>Timestamp::checked_add</code></a> 和 <a href="struct.Timestamp.html#method.checked_sub" title="method jiff::Timestamp::checked_sub"><code>Timestamp::checked_sub</code></a> 的选项。</dd><dt><a class="struct" href="struct.TimestampDifference.html" title="struct jiff::TimestampDifference">Timestamp<wbr>Difference</a></dt><dd><a href="struct.Timestamp.html#method.since" title="method jiff::Timestamp::since"><code>Timestamp::since</code></a> 和 <a href="struct.Timestamp.html#method.until" title="method jiff::Timestamp::until"><code>Timestamp::until</code></a> 的选项。</dd><dt><a class="struct" href="struct.TimestampDisplayWithOffset.html" title="struct jiff::TimestampDisplayWithOffset">Timestamp<wbr>Display<wbr>With<wbr>Offset</a></dt><dd>用于以特定偏移量格式化 <a href="struct.Timestamp.html" title="struct jiff::Timestamp"><code>Timestamp</code></a> 的类型。</dd><dt><a class="struct" href="struct.TimestampRound.html" title="struct jiff::TimestampRound">Timestamp<wbr>Round</a></dt><dd><a href="struct.Timestamp.html#method.round" title="method jiff::Timestamp::round"><code>Timestamp::round</code></a> 的选项。</dd><dt><a class="struct" href="struct.TimestampSeries.html" title="struct jiff::TimestampSeries">Timestamp<wbr>Series</a></dt><dd>遍历周期性时间戳的迭代器，由 <a href="struct.Timestamp.html#method.series" title="method jiff::Timestamp::series"><code>Timestamp::series</code></a> 创建。</dd><dt><a class="struct" href="struct.Zoned.html" title="struct jiff::Zoned">Zoned</a></dt><dd>带时区的时间点（Zoned）。</dd><dt><a class="struct" href="struct.ZonedArithmetic.html" title="struct jiff::ZonedArithmetic">Zoned<wbr>Arithmetic</a></dt><dd><a href="struct.Timestamp.html#method.checked_add" title="method jiff::Timestamp::checked_add"><code>Timestamp::checked_add</code></a> 和 <a href="struct.Timestamp.html#method.checked_sub" title="method jiff::Timestamp::checked_sub"><code>Timestamp::checked_sub</code></a> 的选项。</dd><dt><a class="struct" href="struct.ZonedDifference.html" title="struct jiff::ZonedDifference">Zoned<wbr>Difference</a></dt><dd><a href="struct.Zoned.html#method.since" title="method jiff::Zoned::since"><code>Zoned::since</code></a> 和 <a href="struct.Zoned.html#method.until" title="method jiff::Zoned::until"><code>Zoned::until</code></a> 的选项。</dd><dt><a class="struct" href="struct.ZonedRound.html" title="struct jiff::ZonedRound">Zoned<wbr>Round</a></dt><dd><a href="struct.Zoned.html#method.round" title="method jiff::Zoned::round"><code>Zoned::round</code></a> 的选项。</dd><dt><a class="struct" href="struct.ZonedSeries.html" title="struct jiff::ZonedSeries">Zoned<wbr>Series</a></dt><dd>遍历周期性带时区时间点的迭代器，由 <a href="struct.Zoned.html#method.series" title="method jiff::Zoned::series"><code>Zoned::series</code></a> 创建。</dd><dt><a class="struct" href="struct.ZonedWith.html" title="struct jiff::ZonedWith">Zoned<wbr>With</a></dt><dd>用于设置 <a href="struct.Zoned.html" title="struct jiff::Zoned"><code>Zoned</code></a> 各字段的构建器。</dd></dl><h2 id="enums" class="section-header">枚举<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.RoundMode.html" title="enum jiff::RoundMode">Round<wbr>Mode</a></dt><dd>在舍入日期时间或时间跨度时处理余数的模式。</dd><dt><a class="enum" href="enum.Unit.html" title="enum jiff::Unit">Unit</a></dt><dd>指代单个日历单位或时钟单位的一种方式。</dd></dl><h2 id="traits" class="section-header">Trait<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.ToSpan.html" title="trait jiff::ToSpan">ToSpan</a></dt><dd>用于启用简洁字面量以创建 <a href="struct.Span.html" title="struct jiff::Span"><code>Span</code></a> 值的 Trait。</dd></dl></section></div></main></body></html>

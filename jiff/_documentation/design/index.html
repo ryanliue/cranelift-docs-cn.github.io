@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Jiff 的 API 设计原理"><title>jiff::_documentation::design - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="jiff" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">Module design</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../jiff/index.html">jiff</a><span class="version">0.2.46</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module design</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#the-api-design-rationale-for-jiff" title="The API design rationale for Jiff">The API design rationale for Jiff</a><ul><li><a href="#why-name-the-library-jiff" title="Why name the library “jiff”?">Why name the library “jiff”?</a></li><li><a href="#why-build-another-datetime-library" title="Why build another datetime library?">Why build another datetime library?</a></li><li><a href="#why-not-contribute-to-an-existing-library-instead-of-building-a-new-one" title="Why not contribute to an existing library instead of building a new one?">Why not contribute to an existing library instead of building a new one?</a></li><li><a href="#are-there-any-published-alternative-perspectives-on-rust-datetime-libraries" title="Are there any published alternative perspectives on Rust datetime libraries?">Are there any published alternative perspectives on Rust datetime libraries?</a></li><li><a href="#why-are-there-two-duration-types" title="Why are there two duration types?">Why are there two duration types?</a></li><li><a href="#why-isnt-there-a-timezone-trait" title="Why isn’t there a `TimeZone` trait?">Why isn’t there a <code>TimeZone</code> trait?</a></li><li><a href="#why-doesnt-timezone-implement-copy" title="Why doesn’t `TimeZone` implement `Copy`?">Why doesn’t <code>TimeZone</code> implement <code>Copy</code>?</a></li><li><a href="#why-isnt-there-a-systemzoned-type-or-a-offsetzoned-type" title="Why isn’t there a `SystemZoned` type? Or a `OffsetZoned` type?">Why isn’t there a <code>SystemZoned</code> type? Or a <code>OffsetZoned</code> type?</a></li><li><a href="#why-doesnt-jiff-support-leap-seconds" title="Why doesn’t Jiff support leap seconds?">Why doesn’t Jiff support leap seconds?</a></li><li><a href="#why-isnt-there-any-integration-with-stdtimeduration" title="Why isn’t there any integration with `std::time::Duration`?">Why isn’t there any integration with <code>std::time::Duration</code>?</a></li><li><a href="#what-are-the-zonedifference-and-zonedround-types-for" title="What are the `ZoneDifference` and `ZonedRound` types for?">What are the <code>ZoneDifference</code> and <code>ZonedRound</code> types for?</a></li><li><a href="#why-isnt-timestamp-called-instant" title="Why isn’t `Timestamp` called `Instant`?">Why isn’t <code>Timestamp</code> called <code>Instant</code>?</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In jiff::<wbr>_<wbr>documentation</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">jiff</a>::<wbr><a href="../index.html">_documentation</a></div><h1>模块 <span>design</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/jiff/lib.rs.html#807">源码</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><h2 id="the-api-design-rationale-for-jiff"><a class="doc-anchor" href="#the-api-design-rationale-for-jiff">§</a>Jiff 的 API 设计初衷</h2>
+<p>本文档讨论了塑造 Jiff API 的若干设计决策。撰写本文档的目的是帮助大家理解 <em>为什么</em> Jiff 的 API 会是现在的样子，而不仅仅停留在“Jiff 这样做是为了与 <a href="https://tc39.es/proposal-temporal/docs/">Temporal</a> 保持一致”。</p>
+<p>本文档以 FAQ 的形式编写，不过范围仅限于 Jiff 的 API 设计。它并不是用来回答诸如“如何给带时区的日期时间加上 1 天？”这类使用问题的 FAQ。</p>
+<p>与“<a href="http://docs.rs/jiff/*/jiff/_documentation/comparison/index.html">与其他 Rust 日期时间 crate 的对比</a>”不同，本文档是 <em>带有明确观点的</em>。也就是说，文中表达了一些基于个人看法的价值判断，理性的人对此可能会有不同意见。</p>
+<h3 id="why-name-the-library-jiff"><a class="doc-anchor" href="#why-name-the-library-jiff">§</a>为什么将这个库命名为“jiff”？</h3>
+<p>我希望这个库的名字简短且与时间有关。大多数“显而易见”的名字都已经被占用了。</p>
+<p>我苦思冥想了许多与时间相关的短语或单词，数量比你想象的要多。我在新英格兰地区长大，小时候常听到一句话：“I’ll be back in a jiff”或者“I’ll be back in a jiffy”。这句话的大致意思是“我很快就回来”。因此“jiff”指的就是“一小段时间”。因为“jiff”比“jiffy”更短，所以我就选定了它。</p>
+<p>Jiff 的发音类似于“gif”中发软音“g”的读法，就像“gem”里的“g”一样。</p>
+<h3 id="why-build-another-datetime-library"><a class="doc-anchor" href="#why-build-another-datetime-library">§</a>为什么还要再造一个日期时间库？</h3>
+<p>在撰写本文时，Rust 已有四个主流的日期时间库：<a href="https://docs.rs/chrono"><code>chrono</code></a>、<a href="https://docs.rs/time"><code>time</code></a>、<a href="https://docs.rs/hifitime"><code>hifitime</code></a> 和 <a href="https://docs.rs/icu"><code>icu</code></a>。“<a href="http://docs.rs/jiff/*/jiff/_documentation/comparison/index.html">与其他 Rust 日期时间 crate 的对比</a>”介绍了这些 crate 之间的“对比事实”（主要针对 <code>chrono</code> 和 <code>time</code>），但有意排除了价值判断。为了回答这个问题，我必须引入价值判断以及我对现有库的个人看法。<strong>这些都是理性的人可能持不同意见的个人观点。</strong>此外，由于这些观点是为了证明另一种选择的合理性，因此它们往往侧重于现有 crate 的缺点（至少在本文作者看来如此），而非它们的优点。</p>
+<p>大体而言，在我看来，Rust 的日期时间库已经陷入了局部最优，似乎没有太大动力突破这个局部最优、迈向一个在本质上更好的方案。我的许多思考不仅围绕所提供的功能，还涉及这些 crate 的 API 设计。因此，我察觉到生态中存在一个空缺，并觉得自己可以填补它。</p>
+<p>我将简要分享对每个 crate 的看法。至于“为什么不向现有库贡献代码并改进它”，我会在下一个问题中说明。</p>
+<h4 id="chrono"><a class="doc-anchor" href="#chrono">§</a><code>chrono</code></h4>
+<p>在我看来，就所提供的功能而言，Chrono 是最接近 Jiff 的。例如，它对夏令时安全的算术运算有一定支持，甚至对日历运算也有一定支持。但它的支持并不完整。虽然可以给 Chrono 日期时间加上天数，但 Chrono 缺少同时对多个日历单位进行运算的能力。此外，Chrono 无法在两个带时区的日期时间之间 <em>生成</em>日历时长。</p>
+<p>此外，Chrono 与 <a href="https://en.wikipedia.org/wiki/Tz_database">IANA 时区数据库</a> 的集成也颇为零散。<code>chrono</code> crate 本身并不包含对它的支持，而是需要你通过额外的 crate 来选择启用，例如 <a href="https://docs.rs/chrono-tz"><code>chrono-tz</code></a> 或 <a href="https://docs.rs/tzfile"><code>tzfile</code></a>。而且每个 crate 都有各自的一套权衡。<code>chrono-tz</code> 将整个数据库嵌入到你的二进制文件中，使时区在编译期即可用；而 <code>tzfile</code> 则从你系统上的数据库副本中读取（即在 Unix 上读取 <code>/usr/share/zoneinfo</code>）。在我看来，这让不熟悉 Chrono 的普通用户陷入了困境，因为“正确”的选择并不显而易见。在我看来，<em>默认</em>做法应当是从磁盘上的系统数据库副本读取时区转换数据，仅在无法可靠获得数据库副本时（例如在 Windows 上）才万不得已将数据打包进二进制文件。这样做的主要原因是数据库会频繁更新（每年数次），因为时区转换规则可能发生变化。如果将时区数据嵌入到你的二进制文件中，那么你就必须：1）等待 <code>chrono-tz</code> 更新其数据，以及 2）重新编译你的应用程序并分发给用户。</p>
+<p>相比之下，Jiff <em>抽象化</em>了时区数据的发现方式。也就是说，“从系统数据库读取时区数据”与“读取内嵌时区数据”在 API 上没有任何区别。当然，Jiff 也提供了选择使用哪种方式的选项（例如在 Unix 上强制使用内置数据），但这一切对 Jiff 用户本身都是透明的。换言之，<em>Jiff 力求默认就做正确的事</em>。你无需再去寻找别的 crate 来为你处理时区数据。</p>
+<p>说到时区，Chrono 也不支持序列化 IANA 时区标识符。这意味着如果你在 Chrono 中有一个带时区的日期时间（无论使用 <code>chrono-tz</code> 还是 <code>tzfile</code>），你就无法对其进行无损的序列化与反序列化。也就是说，序列化会丢失该日期时间所关联的时区，而只包含偏移量。这样在反序列化之后，你得到的只是一个仅含偏移量的日期时间，例如无法再基于原时区提供夏令时安全的算术运算。相比之下，Jiff 遵循 <a href="https://datatracker.ietf.org/doc/rfc9557/">RFC 9557</a>，支持在序列化表示中嵌入 IANA 时区标识符，例如 <code>2024-07-21T17:11-04[America/New_York]</code>。</p>
+<p>Jiff 还支持许多 Chrono 不支持的其他特性，但这部分已在 <a href="https://docs.rs/jiff/*/jiff/_documentation/comparison/index.html#chrono-v0438">Jiff 与 Chrono 的对比章节</a> 中涵盖。</p>
+<p>至于 API 设计，我发现 Chrono 的 API 过度设计且难以使用。这是一个含糊得让人有些无奈的抱怨，不过以下是我认为促成这一看法的几个方面：</p>
+<ul>
+<li>我曾在各种场景中使用过 Chrono，发现很难仅凭它的 API 弄清楚应该使用哪些正确的操作。</li>
+<li>Chrono 一直在逐步弃用其 API 中的大量接口，转而支持可失败（fallible）例程。我觉得由此产生的文档难以阅读，命名也非常笨拙。</li>
+<li>这些可失败例程混用了 <code>Option&lt;T&gt;</code> 和 <code>Result&lt;T, E&gt;</code> 作为返回值。在我的使用经验中这令人很头疼，因为 <code>Option&lt;T&gt;</code> <em>通常</em>需要被转换成人类可读的错误信息，而我认为库本身应当利用其上下文信息替你完成这项工作。事实上，Jiff 很少返回 <code>Option&lt;T&gt;</code>，而是返回带有上下文且人类可读错误信息的 <code>Result&lt;T, E&gt;</code>。（尽管我确信这些错误信息本身还有很多改进空间。）</li>
+<li>我觉得 Chrono 对泛型的使用过度设计了。这固然有一些关键好处，例如让“时区”成为一个可以由 crate 用户自行定义的开放概念。但在我看来，这很少有必要。Chrono 的 crate 生态通过 <code>chrono-tz</code> 和 <code>tzfile</code> 利用了这一点，但 Jiff 自动涵盖了这两种使用场景（大体而言）。</li>
+<li>Chrono 总体上非常强调“固定偏移量”的日期时间，但它们很少是正确的抽象。这可能是因为 IANA 时区支持独立于 Chrono 核心之外。相反，Jiff 只是力求默认就做正确的事，为用户提供开箱即用的 IANA 时区支持。Jiff 当然也支持固定偏移量的日期时间，但并没有将其放在核心位置。</li>
+<li>我觉得像 <code>Datelike</code> 这样的泛型 Trait 同样非常令人困惑，因为它们把 <code>NaiveDate</code> 这类类型的 API 拆分为具体方法和泛型方法，而这些方法的划分方式毫无明显的规律或道理可言。</li>
+<li>Chrono 的 API 没有提供从民用（“朴素”）日期时间顺畅过渡到带时区日期时间的途径。例如，Chrono 提供了 <code>NaiveDate::succ_opt</code> 来获取下一天，但该方法在 <code>NaiveDateTime</code> 或 <code>DateTime</code> 上不可用。相反，要在 <code>DateTime</code> 上正确实现它，你必须先取得朴素日期，通过 <code>succ_opt</code> 获取明天的日期，然后再将其转回相同的 <code>NaiveDateTime</code>，最后应用原时区使其带上时区。相比之下，在 Jiff 中只需调用 <code>Zoned::tomorrow</code> 即可。事实上，在 Jiff 中几乎任何可以在 <code>civil::Date</code> 上调用的方法，在 <code>civil::DateTime</code> 上同样可用，<code>Zoned</code> 也是如此。这使得在不同日期时间类型之间切换非常容易。Chrono 通过 <code>Datelike</code> 之类的 Trait 看起来几乎要提供同样的体验，却没有贯彻到底，在我看来最终结果显得颇为随意。</li>
+<li>Chrono 缺少标准的时间戳类型。你可以用 <code>DateTime&lt;Utc&gt;</code> 来近似表示，但它是一个更复杂的类型，包含了完整的日期时间表示。相比之下，当你只需要自 Unix 纪元以来的秒数时，Jiff 提供了 <code>Timestamp</code> 类型，并且以一致的方式将其与其余日期时间类型集成在一起。</li>
+</ul>
+<h4 id="time"><a class="doc-anchor" href="#time">§</a><code>time</code></h4>
+<p>我对 <code>time</code> crate 最大的不满在于，它对 <a href="https://en.wikipedia.org/wiki/Tz_database">IANA 时区数据库</a> 的支持非常有限。这意味着很难执行夏令时安全的算术运算。因此，它与 Chrono 类似地强调使用“固定偏移量”的日期时间，不同之处在于 <code>time</code> 没有提供像 <code>TimeZone</code> Trait 这样的任何扩展机制。在我看来，固定偏移量的日期时间很少是正确之选。我认为，这使得使用 <code>time</code> crate 编写正确的日期时间代码相当困难。相比之下，Jiff 提供了完整的 <a href="https://en.wikipedia.org/wiki/Tz_database">IANA 时区数据库</a> 支持，极少会需要用到固定偏移量的日期时间（尽管 Jiff 确实通过 <code>TimeZone::fixed</code> 支持它们）。</p>
+<p>（请注意，在撰写本文时，确实存在一个非官方的 <a href="https://docs.rs/time-tz"><code>time-tz</code></a> crate，配合 <code>time</code> crate 提供非常有限的时区支持。然而，它没有带时区的日期时间类型，也无法区分跨越夏令时边界的日历算术和时间算术。<code>time-tz</code> crate 借鉴了 <code>chrono-tz</code> 的设计，因此也兼具其所有缺点。）</p>
+<p>总体而言，我觉得 <code>time</code> 的 API 比 Chrono 更容易理解，这可能是因为泛型更少。但 <code>time</code> 所支持的内容也远少于 Chrono 和 Jiff（因为 <code>time</code> 本身缺少对时区的支持）。</p>
+<p>与 Chrono 一样，我也对 Jiff 和 <code>time</code> 做了 <a href="https://docs.rs/jiff/*/jiff/_documentation/comparison/index.html#time-v0336">更详细的对比</a>。</p>
+<h4 id="hifitime"><a class="doc-anchor" href="#hifitime">§</a><code>hifitime</code></h4>
+<p><code>hifitime</code> 更像是一个面向科学应用的专业日期时间库，因此尽管 Jiff 和 <code>hifitime</code> 存在重叠的使用场景，但 <code>hifitime</code> 的目标受众在本质上与 Jiff 不同。正如在 <a href="https://docs.rs/jiff/*/jiff/_documentation/comparison/index.html#hifitime-v0390">Jiff 与 <code>hifitime</code> 的对比</a> 中所指出的，<code>hifitime</code> 没有任何时区支持，但确实支持多种不同时间尺度之间的转换以及闰秒支持。在此语境下，闰秒支持意味着在 <code>hifitime</code> 中两个时间点之间的时长计算会考虑闰秒，而 Jiff 则假定它们不存在。</p>
+<p>就构建新的日期时间库而言，我觉得 <code>hifitime</code> 并没有真正瞄准我认为 <code>chrono</code> 和 <code>time</code> 所针对的“通用日期时间库”用例。因此，它是否存在，对于是否应该构建另一个 <em>通用</em>日期时间库并没有实质影响。</p>
+<h4 id="icu"><a class="doc-anchor" href="#icu">§</a><code>icu</code></h4>
+<p>据我所知，<code>icu</code> 在日期时间支持方面仍在开发中。例如，它不支持 <a href="https://en.wikipedia.org/wiki/Tz_database">IANA 时区数据库</a>。不过，它确实支持区域设置感知的日期时间格式化以及非公历历法。</p>
+<p>当我开始开发 Jiff 时，我并不十分了解 <code>icu</code> crate 提供了什么。到现在其实依然不太了解。一部分是因为它的 API 对我来说难以理解，另一部分是因为我没有投入大量时间去研究它的 API。但无论如何，我认为它目前还不足以充当通用日期时间库，而且我也不清楚它的目标是什么。</p>
+<p>由于我没有花太多时间使用 <code>icu</code>，因此在 <a href="https://docs.rs/jiff/*/jiff/_documentation/comparison/index.html#icu-v150">它与 Jiff 的对比</a> 中我没有太多可说的。</p>
+<h3 id="why-not-contribute-to-an-existing-library-instead-of-building-a-new-one"><a class="doc-anchor" href="#why-not-contribute-to-an-existing-library-instead-of-building-a-new-one">§</a>为什么不向现有库贡献代码，而要重新构建一个新库？</h3>
+<p>既然 Rust 已经至少有两个主流的日期时间库，再多加一个难道不会让情况变得更糟吗？又为什么不向现有库贡献代码来改进它，而非要从零开始重做呢？</p>
+<p>首先我想说，我承认向生态中投入一个新的 crate、再多提供一种选择，确实伴随着弊端。选择过多本身是有代价的，而且在可能的情况下，我确实认为改进现有项目比另起炉灶更好。</p>
+<p>改进现有项目可能非常困难。Jiff 的设计与 <code>chrono</code> 和 <code>time</code> 都不相同。在我看来，将其中任何一个 crate 演进成 Jiff 现在的样子，都需要消耗巨大的资源——不仅是时间成本，还包括社会资本。因为这并非由一人全权做出设计选择的从零开发，而是由项目外部的人去说服成熟项目的维护者转向一条截然不同的道路。我深知站在维护者一方、为一个拥有大量用户的库维护既有 API 是什么感受。对 API 进行大刀阔斧的变革存在巨大的惯性成本。</p>
+<p>此外，当我着手开发 Jiff 时，我并非日期时间库或通用日期时间处理领域的专家。因此，我认为 <code>chrono</code> 和 <code>time</code> <em>可以</em>做得更好的看法，可以说并没有多少分量。只有通过真正构建一个日期时间库的过程，我才学到了足够的知识，从而对现状形成细致入微的看法。在我刚开始的时候，我的观点要模糊得多（但依然强烈到足以启动这个项目）。</p>
+<p>最重要的是，我有着 <em>发自内心</em>的动力去研究这个问题。我觉得它非常有趣，尤其是因为我察觉到生态中存在一个自认为能够填补的空缺。我对一个日期时间库 <em>应该</em>是什么样子有着自己的愿景，而从最初的愿景到做出一个在实践中切实可用的成果，经历了大量的迭代。在一个已经拥有真实用户的现有日期时间库上完成这件事将会极其困难。</p>
+<p>作为一个也曾经历过别人发布出我所写 crate 的 <em>更好</em>版本的人，我深知身处另一端是什么滋味。有时候你就是不得不重新开始。</p>
+<h3 id="are-there-any-published-alternative-perspectives-on-rust-datetime-libraries"><a class="doc-anchor" href="#are-there-any-published-alternative-perspectives-on-rust-datetime-libraries">§</a>有没有已发表的关于 Rust 日期时间库的其他观点？</h3>
+<p>这里列出了一个清单。未来可能还会添加更多内容：</p>
+<ul>
+<li><a href="https://github.com/BurntSushi/jiff/issues/63">来自 <code>chrono</code> crate 原作者的评论。</a></li>
+</ul>
+<h3 id="why-are-there-two-duration-types"><a class="doc-anchor" href="#why-are-there-two-duration-types">§</a>为什么有两种时长类型？</h3>
+<p>Jiff 提供的两种时长类型是 <code>Span</code> 和 <code>SignedDuration</code>。<code>SignedDuration</code> 实际上与 <code>std::time::Duration</code> 相同，区别在于它是有符号的而非无符号的。<code>Span</code> 同样是一种时长类型，但它可能与你以前用过的大多数其他时长类型都不太一样。</p>
+<p>虽然 <code>SignedDuration</code> 可以被看作一个对应于两个时间点之间纳秒数的单一整数，但 <code>Span</code> 则是一组独立单位值的集合，它们共同表示两个时间点之间的差值。更具体地说，尽管时间跨度 <code>2 hours</code> 和 <code>120 minutes</code> 对应着相同的时间长度，但当表示为 Jiff 的 <code>Span</code> 时，它们对应内存中两个不同的值。这是 <code>SignedDuration</code> 这样的类型在本质上无法表达的——在后者中，<code>2 hours</code> 和 <code>120 minutes</code> 是完全无法区分的。</p>
+<p><code>Span</code> 的关键优势之一在于它能够表示长度非均匀的单位。例如，并非每个月的天数都相同，但 <code>Span</code> 仍然可以表示月这个单位，因为它会独立跟踪每个单位的值。举例来说，Jiff 足够智能，能够知道 <code>2024-03-01</code> 与 <code>2024-04-01</code> 之间的月份差和 <code>2024-04-01</code> 与 <code>2024-05-01</code> 之间的月份差相同，尽管它们的实际天数不同：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, ToSpan, Unit};
+
+<span class="kw">fn </span>main() -&gt; anyhow::Result&lt;()&gt; {
+    <span class="kw">let </span>date1 = date(<span class="number">2024</span>, <span class="number">3</span>, <span class="number">1</span>);
+    <span class="kw">let </span>date2 = date(<span class="number">2024</span>, <span class="number">4</span>, <span class="number">1</span>);
+    <span class="kw">let </span>date3 = date(<span class="number">2024</span>, <span class="number">5</span>, <span class="number">1</span>);
+
+    <span class="comment">// When computing durations between `Date` values,
+    // the spans default to days.
+    </span><span class="macro">assert_eq!</span>(date1.until(date2)<span class="question-mark">?</span>, <span class="number">31</span>.days().fieldwise());
+    <span class="macro">assert_eq!</span>(date2.until(date3)<span class="question-mark">?</span>, <span class="number">30</span>.days().fieldwise());
+
+    <span class="comment">// But we can request bigger units!
+    </span><span class="macro">assert_eq!</span>(date1.until((Unit::Month, date2))<span class="question-mark">?</span>, <span class="number">1</span>.month().fieldwise());
+    <span class="macro">assert_eq!</span>(date2.until((Unit::Month, date3))<span class="question-mark">?</span>, <span class="number">1</span>.month().fieldwise());
+
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>虽然大多数人都很清楚年和月的长度并不均匀，但不那么显而易见的事实是，在涉及时区的情况下，天本身的长度也是不均匀的。例如，<code>America/New_York</code> 中的 <code>2024-03-10</code> 只有 23 小时（该地区进入了夏令时，在时间里造成了间隙），而 <code>2024-11-03</code> 则有 25 小时（该地区退出了夏令时，在时间里造成了重叠）。不了解这一边界情况，会让人们误以为“1 天”和“24 小时”<em>始终</em>完全等价，但事实并非如此。Jiff 的设计直面这一现实并确保：只要你使用 <code>Span</code> 来编码“天”的概念，并用它对 <code>Zoned</code> 值进行算术运算，就绝不会算错。在处理“天”或更大的单位时，Jiff 始终会将时区纳入考量。</p>
+<p><code>Span</code> 的设计源自 <a href="https://tc39.es/proposal-temporal/docs/">Temporal</a>，后者 <a href="https://github.com/tc39/proposal-temporal/issues/2915">只使用一种时长类型</a>。根据该 issue 的讨论，使用 <code>Span</code> 有以下几个显著优势。用我自己的话来说：</p>
+<ul>
+<li>它更贴近 ISO 8601 时长，而 ISO 8601 时长本身就融合了日历单位与时钟单位。</li>
+<li>借助 <code>Span</code>，可以非常轻松地在 <code>5 years 2 months</code> 与同一时间跨度所包含的小时数之间进行转换。</li>
+<li>Jiff 的 <code>Span</code> 类型专门将每个单位作为彼此独立的值来表示。相比之下，大多数绝对时长类型（如 <code>std::time::Duration</code> 以及 Jiff 自身的 <code>SignedDuration</code>）“仅仅”是一个以纳秒计数的 96 位整数。这意味着，例如，<code>1 hour 30 minutes</code> 与 <code>90 minutes</code> 根本无法区分。但根据使用场景的不同，你可能会需要其中之一。Jiff 的 <code>Span</code> 设计（借鉴自 Temporal）使用户能够以任意想要的单位表达时长，并且可以通过 <code>Span::round</code> 等 API 以直观的方式对这种表达进行操作。</li>
+</ul>
+<p><code>SignedDuration</code> 在某些方面仍然很有用。例如，当你需要与标准库的 <code>std::time::Duration</code> 更紧密地集成时（因为 <code>SignedDuration</code> 与其相同，只是带有符号），或者当你需要比 <code>Span</code> 更好的性能时。具体而言，由于 <code>Span</code> 会记录每个独立单位的值，它是一个比 <code>SignedDuration</code> 重得多的类型。它占用更多栈空间，对其进行算术运算也需要更多计算量。</p>
+<h3 id="why-isnt-there-a-timezone-trait"><a class="doc-anchor" href="#why-isnt-there-a-timezone-trait">§</a>为什么没有 <code>TimeZone</code> Trait？</h3>
+<p>首先，让我们从解释什么是 <code>TimeZone</code> 开始。在 Jiff 中，<code>TimeZone</code> 是一个具体类型，Jiff 的用户无法对其进行扩展。相反，Jiff 的用户只能在三种不同类型的时区中进行选择：</p>
+<ul>
+<li>“固定偏移量”时区：其中任意特定时刻的民用时间都通过简单地在 UTC 基础上加上或减去固定秒数来计算。<code>TimeZone::fixed</code> 构造函数允许调用方在 Jiff 施加的限制范围内构造带有任意偏移量的时区。</li>
+<li><a href="https://pubs.opengroup.org/onlinepubs/009695399/basedefs/xbd_chap08.html">POSIX 时区</a>，通常通过 <code>TZ</code> 环境变量设置。终端用户很少使用它们，但它们确实提供了一种规则来指定一年中夏令时切换发生的时间点。（但它不支持可能不符合当前规则的历史转换。）<code>TimeZone::posix</code> 构造函数允许调用方使用 POSIX 时区字符串构建 <code>TimeZone</code>。</li>
+<li><a href="https://datatracker.ietf.org/doc/draft-murchison-rfc8536bis/">TZif 格式的数据</a>，通常来自 <a href="https://en.wikipedia.org/wiki/Tz_database">IANA 时区数据库</a>。这些数据除了包含以 POSIX TZ 字符串形式表示的未来规则外，还包含历史时区转换记录。<code>TimeZone::tzif</code> 构造函数允许调用方使用任意 TZif 格式的数据构建 <code>TimeZone</code>。</li>
+</ul>
+<p><code>jiff::tz::TimeZoneDatabase</code> 会自动在你系统的 IANA 时区数据库副本中查找 TZif 格式的文件，通常位于 <code>/usr/share/zoneinfo</code>。（在 Windows 上，Jiff 会将 IANA 时区数据库的一份副本直接嵌入到编译产物中。）</p>
+<p>那么为什么 <code>TimeZone</code> 不是 Trait 呢？其实，上述设计应当已经涵盖了 <em>绝大多数</em>使用场景。即使这未能覆盖所有情况，调用方也可以通过自行构造 TZif 数据，利用 <code>TimeZone::tzif</code> 来构建任意时区。不过这门槛有些高，因此如果大家普遍需要这样做，我也愿意探索构建自定义时区的其他方案。例如，也许可以引入一种在 Rust 代码中描述时区转换的方法，进而直接用来构建 <code>TimeZone</code>。但 TZif 的好处在于它具备互操作性且是一项标准，并且有现成的工具可以生成它们。</p>
+<p>这里需要注意的一个重要点是，我实际上会把“为什么 <code>TimeZone</code> 不是 Trait？”这样的问题转化为“为什么 <em>应该</em>让 <code>TimeZone</code> 成为 Trait？”来看待。尤其是，我个人认为引入泛型是有代价的，特别是在 crate 的基础类型上。例如，如果 <code>TimeZone</code> 是一个 Trait，那么 <code>Zoned</code> 就不会是具体类型，而会变成对一个实现了 <code>TimeZone</code> Trait 的类型参数泛化的泛型类型。这进而意味着，任何在自己的类型或 API 中 <em>使用</em> <code>Zoned</code> 的人，都不得不考虑 <code>TimeZone</code> Trait，并且很可能要将其纳入自己的类型签名中。这是因为 <code>TimeZone</code> Trait 意味着一个开放系统，它会传染它所触及的一切，复杂性无法被封装隔离。而像 Jiff 所采用的 <code>TimeZone</code> 这样的具体类型，则把与时区相关的一切都封装在内。</p>
+<p>（让 <code>Zoned</code> 对带有 <em>默认</em>类型的类型参数泛化，在某些情况下确实能控制住复杂性，但并非所有情况。我曾在 Jiff 中探索过使用默认类型参数来支持 <a href="https://github.com/BurntSushi/jiff/issues/7">leap seconds</a>，但总体感觉相当别扭。）</p>
+<p>这样做的权衡在于我们确实放弃了一些灵活性。例如，Chrono 采用了 <code>TimeZone</code> Trait 设计，这使得外部 crate 能够自行提供 <code>TimeZone</code> Trait 的实现。但实际发生这种情况的两个主要实例——<code>chrono-tz</code> 和 <code>tzfile</code>——都已经由 Jiff 自身直接支持。话虽如此，Chrono 设计的一个关键优势在于，当 <code>T</code> 是 <code>Copy</code> 时，它允许其带时区的日期时间类型（<code>DateTime&lt;T&gt;</code>）成为 <code>Copy</code>。要让由 TZif 数据支撑的时区实现 <code>Copy</code> 有些困难（尽管并非绝对不可能），但对它的一个 <em>引用</em>则是 <code>Copy</code>，并且对它的引用仍然可以实现 Chrono 的 <code>TimeZone</code> Trait。（事实上，<code>tzfile</code> crate 正是这样做的。）与 Jiff 相比，这最终带来了更高的灵活性——在 Jiff 中，其 <code>Zoned</code> 类型内嵌了一个 <code>TimeZone</code>，而 <code>TimeZone</code> 若要成为 <code>Copy</code>，就很难不牺牲其他方面。</p>
+<p>以我的经验来看，与许多人相比，我往往会高估泛型的代价，因此你在这个问题上的结论可能会见仁见智。但在我看来，能够直接把 <code>Zoned</code> 写成不带任何泛型的具体类型，对可理解性而言是一个巨大的加分项。</p>
+<h3 id="why-doesnt-timezone-implement-copy"><a class="doc-anchor" href="#why-doesnt-timezone-implement-copy">§</a>为什么 <code>TimeZone</code> 没有实现 <code>Copy</code>？</h3>
+<p>最初着手构建 Jiff 时，我 <em>非常</em>希望 <code>TimeZone</code> 类型能实现 <code>Copy</code>。我希望它实现 <code>Copy</code> 的原因是，我希望所有日期时间类型都具备“纯数据（plain old data）”语义。也就是说，我希望调用方将它们视为小巧且不可变的数据片段，可以毫无顾虑地自由复制。这让 API 更加友好一些，因为只要 <code>Zoned</code> 类型足够小，你就可以直接请求 <code>Zoned</code> 而不是 <code>&amp;Zoned</code>。</p>
+<p>但是，要使 <code>Zoned</code> 成为 <code>Copy</code>，就必然要求 <code>TimeZone</code> 也是 <code>Copy</code>。这是因为 <code>Zoned</code> 内嵌了一个 <code>TimeZone</code>。事实上，这正是它存在的意义：它将一个时间时刻与特定地理区域绑定在一起。这使得公开非常符合人体工程学的高层 API 成为可能，调用方无需反复传入 <code>TimeZone</code> 值。</p>
+<p>那么，怎样才能让 <code>TimeZone</code> 成为 <code>Copy</code> 呢？其实，固定偏移量时区和 POSIX 时区都可以是 <code>Copy</code>，这并没有太大难度。（在内部实现中，POSIX 时区目前不是 <code>Copy</code>，原因正是接下来要讨论的内容。）主要挑战在于由 TZif 数据支撑的时区。TZif 格式的数据可以包含任意数量的时区转换记录，根本无法避免某种形式的动态内存分配。</p>
+<p>既然需要动态内存分配，目前要让它成为 <code>Copy</code> 实际上只有一种办法：引入某种带有小型 <code>Copy</code> 标识符的缓存机制，让我们能够在某种全局缓存或线程本地缓存中“查找”对应的时区。我认真思考过如何将它们串联起来，但没能想出令人满意的设计。我认为垃圾回收是最大的难点，同时访问时区时的同步开销也可能是个问题。目前 <code>TimeZone</code> 类型的一个良好优点就是它纯粹是数据。虽然从 <code>TimeZoneDatabase</code> 中 <em>获取</em> <code>TimeZone</code> 可能需要同步操作，并且如果缓存已失效甚至可能涉及 I/O，但使用 <code>TimeZone</code> 本身完全不需要任何同步。它在内部只是一个 <code>Arc</code>，以使其大小与指针相当。</p>
+<h3 id="why-isnt-there-a-systemzoned-type-or-a-offsetzoned-type"><a class="doc-anchor" href="#why-isnt-there-a-systemzoned-type-or-a-offsetzoned-type">§</a>为什么没有 <code>SystemZoned</code> 类型？或者 <code>OffsetZoned</code> 类型？</h3>
+<p>有些日期时间库提供了多种不同的带时区日期时间类型。Jiff 选择只保留一种，并将大多数人所需的各类时区的支持统一嵌入到这一个类型中。Jiff 通过 <code>TimeZone</code> 类型实现了这一点，它可以是固定偏移量、POSIX 时区或由 TZif 数据支撑的时区（通常来自 <a href="https://en.wikipedia.org/wiki/Tz_database">IANA 时区数据库</a>）。</p>
+<h3 id="why-doesnt-jiff-support-leap-seconds"><a class="doc-anchor" href="#why-doesnt-jiff-support-leap-seconds">§</a>为什么 Jiff 不支持闰秒？</h3>
+<p>简而言之，支持闰秒的使用场景相当有限，而它们对整体 API 复杂度的影响却相当大。也就是说，我认为它们会让 Jiff 的 API 变得过于复杂，超出了它们为该领域带来的价值。</p>
+<p>针对闰秒问题中 <em>某一部分</em>的标准变通方案——通常也是人们真正关心的那部分——是使用自定义的 TZif 数据来描述每个闰秒发生的时间。实际上，你可以将 <a href="https://en.wikipedia.org/wiki/International_Atomic_Time">TAI</a> 视为一个独立的时区。这使调用方能够精确计算跨越闰秒（正闰秒或负闰秒）的时长。事实上，只要你构造出相应的 TZif 数据，Jiff 就能通过 <code>TimeZone::tzif</code> 支持这一点。</p>
+<p>我在 issue 追踪器上 <a href="https://github.com/BurntSushi/jiff/issues/7">写了更多关于闰秒的详细说明</a>。</p>
+<h3 id="why-isnt-there-any-integration-with-stdtimeduration"><a class="doc-anchor" href="#why-isnt-there-any-integration-with-stdtimeduration">§</a>为什么没有与 <code>std::time::Duration</code> 进行任何集成？</h3>
+<p><code>jiff 0.1</code> 的首个发布版本最初未包含与 <code>std::time::Duration</code> 的任何集成点。此后，<code>SignedDuration</code> 已被添加到 Jiff 中，并且为 <code>SignedDuration</code> 和 <code>Span</code> 都添加了 <code>TryFrom</code> Trait 实现，以简化它与 <code>std::time::Duration</code> 之间的转换。</p>
+<h3 id="what-are-the-zonedifference-and-zonedround-types-for"><a class="doc-anchor" href="#what-are-the-zonedifference-and-zonedround-types-for">§</a><code>ZoneDifference</code> 和 <code>ZonedRound</code> 类型是做什么用的？</h3>
+<p><code>ZonedDifference</code> 和 <code>ZonedRound</code> 是两个构建器，分别用于向函数 <code>Zoned::{since, until}</code> 和 <code>Zoned::round</code> 传入参数。例如，以下写法：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, ToSpan};
+
+<span class="kw">let </span>zdt1 = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">16</span>).at(<span class="number">22</span>, <span class="number">3</span>, <span class="number">23</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>zdt2 = date(<span class="number">2024</span>, <span class="number">8</span>, <span class="number">16</span>).at(<span class="number">22</span>, <span class="number">3</span>, <span class="number">59</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(zdt1.until(<span class="kw-2">&amp;</span>zdt2)<span class="question-mark">?</span>, <span class="number">744</span>.hours().seconds(<span class="number">36</span>).fieldwise());
+</code></pre></div>
+<p>等价于：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, ToSpan, ZonedDifference};
+
+<span class="kw">let </span>zdt1 = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">16</span>).at(<span class="number">22</span>, <span class="number">3</span>, <span class="number">23</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>zdt2 = date(<span class="number">2024</span>, <span class="number">8</span>, <span class="number">16</span>).at(<span class="number">22</span>, <span class="number">3</span>, <span class="number">59</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(
+  zdt1.until(ZonedDifference::new(<span class="kw-2">&amp;</span>zdt2))<span class="question-mark">?</span>,
+  <span class="number">744</span>.hours().seconds(<span class="number">36</span>).fieldwise(),
+);
+</code></pre></div>
+<p>这样做的关键在于，<code>ZonedDifference</code> 允许指定额外配置，例如对返回的时间跨度进行舍入：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, ToSpan, Unit, ZonedDifference};
+
+<span class="kw">let </span>zdt1 = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">16</span>).at(<span class="number">22</span>, <span class="number">3</span>, <span class="number">23</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>zdt2 = date(<span class="number">2024</span>, <span class="number">8</span>, <span class="number">16</span>).at(<span class="number">22</span>, <span class="number">3</span>, <span class="number">59</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(
+    zdt1.until(ZonedDifference::new(<span class="kw-2">&amp;</span>zdt2).smallest(Unit::Minute))<span class="question-mark">?</span>,
+    <span class="number">744</span>.hours().fieldwise(),
+);
+</code></pre></div>
+<p>通过使用专门的类型来表示参数，我们既能为常见场景提供符合人体工程学的 API 用法（利用 <code>From&lt;&amp;Zoned&gt; for ZonedDifference</code> Trait 实现），又依然允许调用方提供额外配置。</p>
+<p>另一种可选 API 设计是移除 <code>Zoned::until</code> 的额外参数，转而要求调用方自行显式对时间跨度进行舍入。但这样不仅更繁琐，而且必须重复传入正确的带时区日期时间，以指明如何解释非均匀单位。例如，不是这样写：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, ToSpan, Unit, ZonedDifference};
+
+<span class="kw">let </span>zdt1 = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">16</span>).at(<span class="number">22</span>, <span class="number">3</span>, <span class="number">23</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>zdt2 = date(<span class="number">2024</span>, <span class="number">8</span>, <span class="number">16</span>).at(<span class="number">22</span>, <span class="number">3</span>, <span class="number">59</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>diff = ZonedDifference::new(<span class="kw-2">&amp;</span>zdt2)
+    .largest(Unit::Month)
+    .smallest(Unit::Minute);
+<span class="macro">assert_eq!</span>(zdt1.until(diff)<span class="question-mark">?</span>, <span class="number">1</span>.month().fieldwise());
+</code></pre></div>
+<p>而是必须这样做：</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>jiff::{civil::date, RoundMode, SpanRound, ToSpan, Unit};
+
+<span class="kw">let </span>zdt1 = date(<span class="number">2024</span>, <span class="number">7</span>, <span class="number">16</span>).at(<span class="number">22</span>, <span class="number">3</span>, <span class="number">23</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>zdt2 = date(<span class="number">2024</span>, <span class="number">8</span>, <span class="number">16</span>).at(<span class="number">22</span>, <span class="number">3</span>, <span class="number">59</span>, <span class="number">0</span>).in_tz(<span class="string">"America/New_York"</span>)<span class="question-mark">?</span>;
+<span class="kw">let </span>span = zdt1.until(<span class="kw-2">&amp;</span>zdt2)<span class="question-mark">?</span>;
+<span class="kw">let </span>rounded = span.round(
+    SpanRound::new()
+        .largest(Unit::Month)
+        .smallest(Unit::Minute)
+        .relative(<span class="kw-2">&amp;</span>zdt1)
+        .mode(RoundMode::Trunc),
+)<span class="question-mark">?</span>;
+<span class="macro">assert_eq!</span>(rounded, <span class="number">1</span>.month().fieldwise());
+</code></pre></div>
+<p>这样写颇为繁琐且容易出错。此外，<code>Zoned::until</code> API 在启用舍入时会自动使用 <code>RoundMode::Trunc</code>，因为在计算两个日期时间之间的时间跨度时，通常期望采用这种舍入策略。不过，时间跨度舍入默认使用 <code>RoundMode::HalfExpand</code>，对应你在学校里学到的常见舍入方式（舍入到最接近的单位，恰好居中时远离零舍入）。</p>
+<p>类似的理由也适用于 <code>civil::DateTimeDifference</code> 等其他“参数构建器”类型。</p>
+<h3 id="why-isnt-timestamp-called-instant"><a class="doc-anchor" href="#why-isnt-timestamp-called-instant">§</a>为什么 <code>Timestamp</code> 不叫 <code>Instant</code>？</h3>
+<p>主要原因是 <code>std::time::Instant</code> 的存在。虽然这本身并不妨碍 Jiff 使用 <code>Instant</code> 这个名字，但它会与某个 <em>相似</em>却又不同的概念产生命名冲突。具体而言，Jiff 的 <code>Timestamp</code> 对应来自系统时钟的时间，而 <code>Instant</code> 表示 <em>单调</em>时间。系统时钟可能会发生变化甚至倒退，而单调时刻产生的时间则始终大于或等于先前的时刻。</p>
+<p>例如，<code>Instant</code> 可用于测量程序中某段操作所花费的时间，就像在基准测试中采集计时数据一样。相反，<code>Timestamp</code> 用于表示系统所呈现的时间。具体而言，<code>Timestamp</code> 类似于 <code>std::time::SystemTime</code>，而 <em>并非</em> <code>std::time::Instant</code>。</p>
+<p>虽然 <a href="https://tc39.es/proposal-temporal/docs/">Temporal</a> 用 <code>Instant</code> 来命名与 Jiff 的 <code>Timestamp</code> 类型对应的类型，但在 Jiff 中使用 <code>Instant</code> 这一名称，在有人想要于同一命名空间中同时使用 <code>Instant</code> 和 <code>Timestamp</code> 时，很可能会导致严重的混淆和命名冲突。</p>
+</div></details></section></div></main></body></html>

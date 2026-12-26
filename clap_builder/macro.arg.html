@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="从用法字符串创建 `Arg`。"><title>arg 位于 clap_builder - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="clap_builder" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc macro"><a class="skip-main-content" href="#main-content">跳转到主要内容</a><!--[if lte IE 11]><div class="warning">此旧版浏览器已不受支持，页面可能会显示异常。</div><![endif]--><rustdoc-topbar><h2><a href="#">arg</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><a class="logo-container" href="../clap_builder/index.html"><img src="https://raw.githubusercontent.com/clap-rs/clap/master/assets/clap.png" alt="logo"></a><h2><a href="../clap_builder/index.html">clap_<wbr>builder</a><span class="version">4.6.7</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">arg</a></h2><h3><a href="#">章节</a></h3><ul class="block top-toc"><li><a href="#syntax" title="Syntax">Syntax</a><ul><li><a href="#explicit-name" title="Explicit Name">Explicit Name</a></li><li><a href="#short" title="Short">Short</a></li><li><a href="#long" title="Long">Long</a></li><li><a href="#values-value-notation" title="Values (Value Notation)">Values (Value Notation)</a></li><li><a href="#" title="`...`"><code>...</code></a></li><li><a href="#help-string" title="Help String">Help String</a></li></ul></li><li><a href="#examples" title="Examples">Examples</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">所属 Crate clap_<wbr>builder</a></h2></div></div></nav><div class="sidebar-resizer" title="拖动以调整侧边栏宽度"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">clap_builder</a></div><h1>宏 <span class="macro">arg</span>&nbsp;<button id="copy-path" title="复制条目路径到剪贴板">复制条目路径</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/clap_builder/macros.rs.html#530-561">源码</a> </span></div><pre class="rust item-decl"><code>macro_rules! arg {
+    ( -$($tail:tt)+ ) =&gt; { ... };
+    ( $name:ident: $($tail:tt)+ ) =&gt; { ... };
+    ( $name:literal: $($tail:tt)+ ) =&gt; { ... };
+    ( $($tail:tt)+ ) =&gt; { ... };
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>展开描述</span></summary><div class="docblock"><p>从用法字符串创建 <a href="builder/struct.Arg.html" title="struct clap_builder::builder::Arg"><code>Arg</code></a>。</p>
+<p>允许为 <a href="builder/struct.Arg.html" title="struct clap_builder::builder::Arg"><code>Arg</code></a> 创建基本设置。</p>
+<div class="warning">
+<p><strong>注意</strong>：并非所有设置都能通过用法字符串方式进行配置。某些属性只能通过构建器模式设置。</p>
+</div>
+<h2 id="syntax"><a class="doc-anchor" href="#syntax">§</a>语法</h2>
+<p>用法字符串通常遵循以下形式：</p>
+<div class="example-wrap"><pre class="language-notrust"><code>[explicit name] [short] [long] [value names] [...] [help string]</code></pre></div><h4 id="explicit-name"><a class="doc-anchor" href="#explicit-name">§</a>显式名称</h4>
+<p>名称可以是裸词或字符串，后跟 <code>:</code>，例如 <code>name:</code> 或 <code>"name":</code>。</p>
+<p><em>注意：</em> 这是一个可选字段，如果省略，参数将按以下优先级顺序使用其他字段之一作为名称：</p>
+<ol>
+<li>显式名称</li>
+<li>长标志</li>
+<li>值名称</li>
+</ol>
+<p>参见 <a href="builder/struct.Arg.html#method.id" title="method clap_builder::builder::Arg::id"><code>Arg::id</code></a>。</p>
+<h4 id="short"><a class="doc-anchor" href="#short">§</a>短标志</h4>
+<p>短标志由 <code>-</code> 后接裸字符或带引号的字符组成，例如 <code>-f</code> 或 <code>-'f'</code>。</p>
+<p>参见 <a href="builder/struct.Arg.html#method.short" title="method clap_builder::builder::Arg::short"><code>Arg::short</code></a>。</p>
+<h4 id="long"><a class="doc-anchor" href="#long">§</a>长标志</h4>
+<p>长标志由 <code>--</code> 后接裸词或字符串组成，例如 <code>--foo</code> 或 <code>--"foo"</code>。</p>
+<div class="warning">
+<p><strong>注意：</strong> 长名称中不支持短划线（例如 <code>--foo-bar</code>），必须加引号（例如 <code>--"foo-bar"</code>）。</p>
+</div>
+<p>参见 <a href="builder/struct.Arg.html#method.long" title="method clap_builder::builder::Arg::long"><code>Arg::long</code></a>。</p>
+<h4 id="values-value-notation"><a class="doc-anchor" href="#values-value-notation">§</a>值（值记法）</h4>
+<p>这是通过将裸词置于以下符号之间来设置的：</p>
+<ul>
+<li><code>[]</code>，例如 <code>[FOO]</code>
+<ul>
+<li>Positional argument: optional</li>
+<li>Named argument: optional value</li>
+</ul>
+</li>
+<li><code>&lt;&gt;</code>，例如 <code>&lt;FOO&gt;</code>：必需</li>
+</ul>
+<p>参见 <a href="builder/struct.Arg.html#method.value_name" title="method clap_builder::builder::Arg::value_name"><code>Arg::value_name</code></a>。</p>
+<h4 id=""><a class="doc-anchor" href="#">§</a><code>...</code></h4>
+<p><code>...</code>（三个连续的点）指定此参数可以出现多次（请勿与单次出现包含多个值相混淆）。</p>
+<p>参见 <a href="builder/enum.ArgAction.html#variant.Count" title="variant clap_builder::builder::ArgAction::Count"><code>ArgAction::Count</code></a> 和 <a href="builder/enum.ArgAction.html#variant.Append" title="variant clap_builder::builder::ArgAction::Append"><code>ArgAction::Append</code></a>。</p>
+<h4 id="help-string"><a class="doc-anchor" href="#help-string">§</a>帮助字符串</h4>
+<p>帮助字符串表示在一对双引号 <code>""</code> 之间，可以包含任意字符。</p>
+<h2 id="examples"><a class="doc-anchor" href="#examples">§</a>示例</h2>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>cmd = Command::new(<span class="string">"prog"</span>)
+    .args(<span class="kw-2">&amp;</span>[
+        <span class="macro">arg!</span>(--config &lt;FILE&gt; <span class="string">"a required file for the configuration and no short"</span>),
+        <span class="macro">arg!</span>(-d --debug ... <span class="string">"turns on debugging information and allows multiples"</span>),
+        <span class="macro">arg!</span>([input] <span class="string">"an optional input file to use"</span>)
+    ]);
+
+<span class="kw">let </span>m = cmd.try_get_matches_from([<span class="string">"prog"</span>, <span class="string">"--config"</span>, <span class="string">"file.toml"</span>]).unwrap();
+<span class="macro">assert_eq!</span>(m.get_one::&lt;String&gt;(<span class="string">"config"</span>).unwrap(), <span class="string">"file.toml"</span>);
+<span class="macro">assert_eq!</span>(<span class="kw-2">*</span>m.get_one::&lt;u8&gt;(<span class="string">"debug"</span>).unwrap(), <span class="number">0</span>);
+<span class="macro">assert_eq!</span>(m.get_one::&lt;String&gt;(<span class="string">"input"</span>), <span class="prelude-val">None</span>);</code></pre></div></div></details></section></div></main></body></html>
